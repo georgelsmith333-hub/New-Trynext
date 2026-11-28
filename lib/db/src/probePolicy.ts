@@ -4,6 +4,20 @@ export const RECOVERY_RETRY_MAX_MS = 6 * 60 * 60 * 1_000;
 export const FAILBACK_RETRY_INITIAL_MS = 6 * 60 * 60 * 1_000;
 export const FAILBACK_RETRY_MAX_MS = 24 * 60 * 60 * 1_000;
 
+/** Resolve the transactional database candidates in the operator-approved authority order. */
+export function resolveCandidateUrls(env: Record<string, string | undefined>): string[] {
+  const candidates = [
+    env.DATABASE_URL_MAIN,
+    env.DATABASE_FAILOVER,
+    env.DATABASE_ANALYTICS,
+    env.DATABASE_URL_TRYNEXT_DB,
+    env.DATABASE_URL,
+  ].filter((url): url is string => typeof url === "string" && url.trim().length > 0);
+
+  // Preserve authority order while avoiding duplicate entries for exact aliases.
+  return [...new Set(candidates)];
+}
+
 /** Return candidate indexes with higher authority priority than the active one. */
 export function higherPriorityCandidateIndexes(activeIndex: number): number[] {
   if (!Number.isInteger(activeIndex) || activeIndex <= 0) return [];

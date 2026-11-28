@@ -101,6 +101,30 @@ describe("Categories API", () => {
     mockLogActivity.mockClear();
   });
 
+  it("GET /api/categories preserves each category's product count", async () => {
+    const rows = [
+      { id: 1, name: "Caps", slug: "caps", productCount: 2 },
+      { id: 2, name: "Custom Orders", slug: "custom-orders", productCount: 1 },
+      { id: 3, name: "Hoodies", slug: "hoodies", productCount: 2 },
+      { id: 4, name: "Mugs", slug: "mugs", productCount: 2 },
+      { id: 5, name: "T-Shirts", slug: "t-shirts", productCount: 3 },
+    ];
+    vi.mocked(db.select).mockImplementationOnce((() => ({
+      from: () => ({ orderBy: () => Promise.resolve(rows) }),
+    })) as any);
+
+    const res = await request(app).get("/api/categories");
+
+    expect(res.status).toBe(200);
+    expect(res.body.categories.map((category: any) => [category.name, category.productCount])).toEqual([
+      ["Caps", 2],
+      ["Custom Orders", 1],
+      ["Hoodies", 2],
+      ["Mugs", 2],
+      ["T-Shirts", 3],
+    ]);
+  });
+
   it("POST /api/categories validates required fields with Zod", async () => {
     const res = await request(app).post("/api/categories").send({ description: "Missing name and slug" });
     expect(res.status).toBe(400);

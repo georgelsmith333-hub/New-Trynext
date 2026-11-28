@@ -36,25 +36,13 @@ import {
   findFirstReachable,
   higherPriorityCandidateIndexes,
   nextBackoffDelayMs,
+  resolveCandidateUrls,
 } from "./probePolicy";
 
 const { Pool } = pg;
 
 /* ─── Candidate URL resolution ───────────────────────────────────────────── */
-function getCandidateUrls(): string[] {
-  const candidates = [
-    process.env.DATABASE_URL_MAIN,      // Neon primary — preferred production DB
-    process.env.DATABASE_FAILOVER,      // Neon failover — ep-crimson-dawn
-    process.env.DATABASE_ANALYTICS,     // Full mirror — preserves historical orders/admin data
-    process.env.DATABASE_URL_TRYNEXT_DB, // Neon secondary (if configured)
-    process.env.DATABASE_URL,           // Replit built-in — last resort
-  ].filter((url): url is string => typeof url === "string" && url.trim().length > 0);
-
-  // Preserve insertion order, deduplicate
-  return [...new Set(candidates)];
-}
-
-const urls = getCandidateUrls();
+const urls = resolveCandidateUrls(process.env);
 
 if (urls.length === 0) {
   throw new Error(

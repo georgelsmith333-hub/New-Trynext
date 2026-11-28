@@ -7,9 +7,32 @@ import {
   findFirstReachable,
   higherPriorityCandidateIndexes,
   nextBackoffDelayMs,
+  resolveCandidateUrls,
 } from "../src/probePolicy";
 
 describe("database probe policy", () => {
+  it("resolves transactional database candidates in approved authority order", () => {
+    const candidates = resolveCandidateUrls({
+      DATABASE_URL: "legacy",
+      DATABASE_URL_TRYNEXT_DB: "secondary",
+      DATABASE_ANALYTICS: "mirror",
+      DATABASE_FAILOVER: "failover",
+      DATABASE_URL_MAIN: "primary",
+      DATABASE_PRODUCTS: "catalog-only",
+    });
+
+    expect(candidates).toEqual(["primary", "failover", "mirror", "secondary", "legacy"]);
+  });
+
+  it("omits blank candidates and deduplicates exact aliases without changing priority", () => {
+    expect(resolveCandidateUrls({
+      DATABASE_URL_MAIN: "primary",
+      DATABASE_FAILOVER: "primary",
+      DATABASE_ANALYTICS: "  ",
+      DATABASE_URL: "legacy",
+    })).toEqual(["primary", "legacy"]);
+  });
+
   it("probes candidates sequentially and stops at the first approved reachable target", async () => {
     const calls: number[] = [];
     const result = await findFirstReachable([0, 1, 2], async (index) => {
