@@ -1,6 +1,6 @@
 import { Router, type IRouter, type Request, type Response } from "express";
 import { sql } from "drizzle-orm";
-import { db } from "@workspace/db";
+import { db, pool } from "@workspace/db";
 import { getConfiguredGoogleClientId } from "./auth";
 import { ObjectStorageService } from "../lib/objectStorage";
 import { getRedisStatus } from "../lib/redis";
@@ -21,6 +21,98 @@ async function checkCatalog(): Promise<void> {
   `);
 }
 
+type BlogDiagnostics = {
+  status: "ok" | "error";
+  totalPosts: number | null;
+  publishedPosts: number | null;
+};
+
+const BLOG_DIAGNOSTIC_TIMEOUT_MS = 1_500;
+const BLOG_DIAGNOSTIC_ERROR: BlogDiagnostics = {
+  status: "error",
+  totalPosts: null,
+  publishedPosts: null,
+};
+let blogDiagnosticsInFlight: Promise<BlogDiagnostics> | null = null;
+
+function hasBlogDiagnosticPoolCapacity(): boolean {
+  const stats = pool as unknown as {
+    idleCount: number;
+    totalCount: number;
+    waitingCount: number;
+    options?: { max?: number };
+  };
+  const configuredMax = stats.options?.max;
+  const max = Number.isSafeInteger(configuredMax) && (configuredMax ?? 0) > 0
+    ? configuredMax as number
+    : 10;
+  // One idle client at max capacity is reserved for ordinary/readiness queries;
+  // otherwise this diagnostic could take the only immediately available slot.
+  return stats.waitingCount === 0 && (stats.idleCount > 1 || stats.totalCount < max);
+}
+
+function parsePublishedBlogResult(result: unknown): BlogDiagnostics {
+  const rows = Array.isArray(result)
+    ? result
+    : (result as { rows?: unknown[] } | null)?.rows;
+  const row = rows?.[0] as { total_count?: unknown; published_count?: unknown } | undefined;
+  if (!row) throw new Error("blog diagnostics returned no aggregate row");
+  const totalPosts = Number(row.total_count);
+  const publishedPosts = Number(row.published_count);
+  if (!Number.isSafeInteger(totalPosts) || totalPosts < 0 ||
+      !Number.isSafeInteger(publishedPosts) || publishedPosts < 0 || publishedPosts > totalPosts) {
+    throw new Error("blog diagnostics returned invalid counts");
+  }
+  return { status: "ok", totalPosts, publishedPosts };
+}
+
+async function loadPublishedBlog(): Promise<BlogDiagnostics> {
+  try {
+    const result = await db.transaction(async (tx) => {
+      // Bound server work even if a health request times out at the API layer.
+      await tx.execute(sql`SET LOCAL statement_timeout = 1000`);
+      return tx.execute(sql`
+        SELECT COUNT(*)::int AS total_count,
+               COUNT(*) FILTER (WHERE published = TRUE)::int AS published_count
+        FROM blog_posts
+      `);
+    });
+    return parsePublishedBlogResult(result);
+  } catch {
+    // Blog visibility is reported independently; a diagnostic failure must not
+    // alter the established DB/catalog readiness decision or leak SQL details.
+    return BLOG_DIAGNOSTIC_ERROR;
+  }
+}
+
+async function checkPublishedBlog(): Promise<BlogDiagnostics> {
+  // Do not queue optional diagnostics behind a saturated shared pool. Pool
+  // acquisition can otherwise outlive the response deadline before PostgreSQL
+  // sees the transaction-local statement timeout.
+  if (!blogDiagnosticsInFlight && !hasBlogDiagnosticPoolCapacity()) return BLOG_DIAGNOSTIC_ERROR;
+
+  if (!blogDiagnosticsInFlight) {
+    const pending = loadPublishedBlog();
+    blogDiagnosticsInFlight = pending;
+    void pending.then(() => {
+      if (blogDiagnosticsInFlight === pending) blogDiagnosticsInFlight = null;
+    });
+  }
+
+  const pending = blogDiagnosticsInFlight;
+  let timeout: NodeJS.Timeout | undefined;
+  try {
+    return await Promise.race([
+      pending,
+      new Promise<BlogDiagnostics>((resolve) => {
+        timeout = setTimeout(() => resolve(BLOG_DIAGNOSTIC_ERROR), BLOG_DIAGNOSTIC_TIMEOUT_MS);
+      }),
+    ]);
+  } finally {
+    if (timeout) clearTimeout(timeout);
+  }
+}
+
 router.get("/healthz", async (_req, res) => {
   res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
 
@@ -31,13 +123,15 @@ router.get("/healthz", async (_req, res) => {
     db.execute(sql`SELECT 1`),
     getRedisStatus(),
   ]);
+  // Start the optional aggregate only after the primary health probes finish;
+  // it must not take a scarce client from the required DB reachability check.
+  const blog = await checkPublishedBlog();
 
   const dbStatus = dbResult.status === "fulfilled" ? "ok" : "error";
 
   // Extract Redis mode — default to "error" if the check itself threw (shouldn't happen).
   const redisMode = redisResult.status === "fulfilled" ? redisResult.value.mode : "error";
   const redisDetail = redisResult.status === "fulfilled" ? redisResult.value.detail : undefined;
-
   const storageBackend = new ObjectStorageService().getBackendName();
 
   // Overall status hierarchy:
@@ -58,6 +152,7 @@ router.get("/healthz", async (_req, res) => {
     db: dbStatus,
     redis: redisMode,
     ...(redisDetail ? { redis_detail: redisDetail } : {}),
+    blog,
     storage: storageBackend,
     runtimeRole: process.env.TRYNEXT_RUNTIME_ROLE ?? "primary",
     schedulerEnabled: process.env.SCHEDULER_ENABLED !== "false",
@@ -152,11 +247,15 @@ const readinessHandler = async (_req: Request, res: Response) => {
 
   const overall = dbOk && catalogOk ? "ok" : "error";
   const httpStatus = dbOk && catalogOk ? 200 : 503;
+  // Start the optional query after the readiness-critical DB/catalog work so it
+  // cannot consume a connection before this request performs its core checks.
+  const blog = await checkPublishedBlog();
 
   res.status(httpStatus).json({
     status: overall,
     db: dbOk,
     catalog: catalogOk,
+    blog,
     dbLatencyMs,
     uptime: Math.floor(process.uptime()),
     memoryMB: Math.round(process.memoryUsage().rss / 1024 / 1024),

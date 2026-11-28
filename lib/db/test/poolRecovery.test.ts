@@ -47,4 +47,20 @@ describe("watchPoolConnectionErrors", () => {
     expect(onError).toHaveBeenCalledTimes(1);
     expect(onError).toHaveBeenCalledWith(error);
   });
+
+  it("keeps one error listener per reused pooled client", async () => {
+    const client = new EventEmitter() as unknown as pg.PoolClient;
+    const pool = fakePool(() => Promise.resolve(client));
+    const onError = vi.fn();
+    watchPoolConnectionErrors(pool, onError);
+    watchPoolConnectionErrors(pool, onError);
+
+    for (let checkout = 0; checkout < 100; checkout += 1) await pool.connect();
+
+    expect((client as unknown as EventEmitter).listenerCount("error")).toBe(1);
+    const error = new Error("client socket failed");
+    (client as unknown as EventEmitter).emit("error", error);
+    expect(onError).toHaveBeenCalledTimes(1);
+    expect(onError).toHaveBeenCalledWith(error);
+  });
 });
