@@ -5681,3 +5681,36 @@ Verification: CDN HEAD/GET checks passed for 60/60 URLs with HTTP 200 image MIME
   readiness, sitemap, and /admin/products returned 200; and the existing
   non-mutating critical-flow verifier passed 30/30 on https://trynext.shop.
 ```
+
+
+## Unique catalog image rollout completion (2026-12-05)
+
+```text
+Status: complete — unique catalog image rollout merged and live
+Last completed: Merged PR #124 into main as 8de1130 after all four PR checks
+  passed; post-merge CI and active-app verification also passed. The live API now
+  serves the 60 unique CDN image URLs for the 60 activated products.
+Stopped at: After final public verification. The production _migrations ledger
+  still shows 010 only because the API startup migration runner has not yet run
+  011 on a fresh API deployment; the equivalent guarded data update is already
+  applied and live, and 011 is present in main for the next normal startup.
+Files/areas changed: .gitignore; AGENT_HANDOFF.md; generated-product-images/
+  catalog_image_urls.json; lib/db/migrations/011_attach_catalog_image_urls.sql;
+  scripts/build_fallback_catalog_mockups.py; scripts/upload_catalog_images.py.
+  No large generated binaries were committed.
+Remaining work: None for the requested unique-image catalog scope. On the next
+  API restart/deploy, confirm the normal migration runner records
+  011_attach_catalog_image_urls.sql in _migrations; this is a bookkeeping/fresh
+  startup confirmation, not an image-data gap.
+Blocker: None.
+Next safe action: Keep the merged main deployment path active; optionally recheck
+  _migrations after the next API restart and keep the existing non-mutating live
+  smoke verifier as the regression check.
+Verification: PR #124 checks passed: Cloudflare Pages, active app verification,
+  CI build-and-check, and security scan. Post-merge main CI and active-app runs
+  passed on 8de1130. Live final checks passed: 70 products total; 60 activated;
+  60 unique activated image URLs; 0 missing images; 60/60 CDN URLs HTTP 200 with
+  image MIME; pages 1/2/3 HTTP 200; water-bottles filter HTTP 200; readiness,
+  sitemap, and /admin/products HTTP 200; six representative family detail routes
+  HTTP 200; and critical-flow smoke checks 30/30. Orders/customers remain 74/40.
+```
