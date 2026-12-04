@@ -5568,3 +5568,41 @@ Verification: PR #119 hosted checks passed; main-branch Active App verification,
   and the local worktree contains no unintended changes. No orders, payments,
   customer data, stock, categories, database rows, or provider settings changed.
 ```
+
+
+## Product draft database staging checkpoint (2026-12-04)
+
+```text
+Status: complete for review-only database staging; activation remains gated
+Last completed: Added the protected `product_draft_proposals` Drizzle table and
+  idempotent migration `009_add_product_draft_proposals.sql`; rehearsed the
+  additive migration on a temporary Neon branch; applied the verified table and
+  exact 60-row seed transaction to Neon project `trynex` production branch;
+  changed the authenticated admin draft list/detail routes to read database rows
+  with the typed manifest as a safe fallback; published through PR #120 and
+  follow-up PR #121.
+Stopped at: Final live verification after main merge `8d6cc30`; Cloudflare
+  production deployment for the staging implementation is healthy from commit
+  `6a8f67a`, and the API is serving the merged runtime with healthy readiness.
+Files/areas changed: `lib/db/src/schema/index.ts`,
+  `lib/db/migrations/009_add_product_draft_proposals.sql`,
+  `artifacts/api-server/src/routes/productDraftProposals.ts`, and this handoff.
+Remaining work: Owner review of the 60 proposals and collection/approval of
+  supplier, imagery, material, dimension/capacity, fit/variant, print method,
+  production time, stock, SKU, delivery, and exact-price facts before any
+  customer-facing activation.
+Blocker: None for review-only database staging. Product activation is correctly
+  blocked by unresolved commercial/product facts and must use a separate import
+  approval after backup, duplicate detection, idempotency, row-count checks, and
+  rollback evidence.
+Next safe action: Review the 60 database-backed rows in Admin -> Products. Do
+  not insert them into `products` until the owner approves complete product facts.
+Verification: Neon production baseline after transaction: 60 draft rows, 10
+  products, 5 categories, 74 orders, 40 customers, 0 unsafe draft flags, 0
+  invalid price ranges, and 6 families. Temporary-branch rehearsal passed the
+  same checks and was discarded. API typecheck and bundle build passed; hosted
+  PR #121 checks passed for active-app verification, CI build-and-check,
+  security scan, and Cloudflare Pages. Live `trynext.shop` readiness returned
+  200 with `db=true` and `catalog=true`; public products returned exactly 10;
+  unauthenticated draft endpoint returned the expected 401.
+```
