@@ -5408,3 +5408,108 @@ Remaining work: Perform only reversible authenticated checkout-detail inspection
 Blocker: None for the Pages API outage. Migration 008 remains unapplied and `DURABLE_ORDER_IDEMPOTENCY` remains disabled. Do not submit an order, payment, proof, upload, or other mutation.
 Next safe action: Run the non-mutating browser checkout inspection against the repaired custom domain, then document whether bKash/Nagad/uPay/Rocket/bank/card-on-delivery/full-payment/25%-advance details render before confirmation. If browser inspection requires a real submission, stop before it.
 Verification: PR #115 hosted checks 4/4 passed; Pages deployment `34eeda67` live; all three hosts passed API/settings/categories/readiness/sitemap GET-only probes; exact public catalog result 70 products and 6 categories on deployment and custom domain.
+
+
+## Product draft proposal recovery checkpoint (2026-12-04)
+
+```text
+Status: ready for review — local only, uncommitted, not deployed, not imported
+Last completed: Added a deterministic file-backed proposal manifest for exactly 60
+  additional product drafts: 10 short-sleeve T-shirts, 10 long-sleeve shirts,
+  10 hoodies, 10 caps, 10 mugs, and 10 canonical white sublimation water bottles.
+  Added the supplied BDT family price ranges as proposal values only. Added an
+  admin-authenticated, paginated review API and a read-only proposal panel inside
+  the existing Admin → Products page. Draft records explicitly remain
+  customerFacing=false, importable=false, and purchasable=false; no products table
+  rows, categories, stock, SKU, image, supplier, or commercial facts were created.
+Stopped at: After local validation, API bundle build, focused API tests, full
+  storefront tests, typechecks, and handoff update. The source remains on the
+  recovery/trynext-products-draft-2026-12-04 branch with no push, merge, import,
+  deployment, production database change, or publication.
+Files/areas changed:
+  - scripts/product_draft_source.py — six family definitions, ten concepts per
+    family, supplied ranges, and explicit unresolved-fact list.
+  - scripts/build_product_draft_proposals.py — reproducible manifest generator.
+  - scripts/validate_product_draft_proposals.py — exact count/range/fail-closed
+    validator.
+  - artifacts/api-server/src/catalog/productDraftProposals.ts — generated typed
+    60-draft manifest.
+  - artifacts/api-server/src/routes/productDraftProposals.ts — admin-only list
+    pagination and draft-detail endpoints; customer product routes are unchanged.
+  - artifacts/api-server/src/routes/productDraftProposals.test.ts — auth,
+    counts, ranges, pagination, detail, and unknown-draft tests.
+  - artifacts/api-server/src/routes/index.ts — mounts the review-only router.
+  - artifacts/trynex-storefront/src/pages/admin/AdminProducts.tsx — read-only
+    review panel with family range cards, pages 1–5, and unresolved-fact detail.
+Remaining work: Owner review of the 60 concepts and exact commercial values;
+  creation/review of real product imagery and any supplier/fit/material/stock/SKU
+  facts; explicit owner authorization before any approved draft is converted into
+  live product rows or customer-facing pages. Customer listing/detail APIs still
+  intentionally expose only existing persisted products.
+Blocker: Storefront production build was not completed in this ARM64 sandbox
+  because the environment is missing the pre-existing optional native module
+  lightningcss.linux-arm64-gnu.node. This is an environment dependency issue,
+  not a source error. API bundle build completed successfully. The temporary
+  Rollup ARM64 package used for local tests was not retained in package.json or
+  pnpm-lock.yaml.
+Next safe action: Review the local diff and proposal manifest, then explicitly
+  authorize any later approval/import step. If a production build is needed here,
+  restore the ARM64 lightningcss optional dependency through the package manager,
+  rerun the storefront build, and keep dependency metadata changes separate from
+  this recovery unless intentionally approved.
+Verification: product draft validator passed (60 drafts, 6 families, 10 each,
+  all supplied ranges and review-only flags); workspace library build passed;
+  API typecheck passed; storefront typecheck passed; API bundle build passed;
+  focused API tests passed (2 files, 12 tests); full storefront tests passed (40 files,
+  264 tests); git diff --check passed. No production data, orders, payments,
+  categories, or existing catalog rows changed.
+```
+
+## Product draft publication readiness checkpoint (2026-12-04)
+
+```text
+Status: ready for controlled publication — review-only source, no catalog activation
+Last completed: Re-read the complete local diff and project rules; inspected the
+  enabled GitHub connector and relevant disabled provider connectors; checked the
+  bound Manus Webdev project; compared all 60 draft names/slugs with the current
+  live catalog; and ran fresh non-mutating production GET checks.
+Stopped at: Before creating the publication commit, pushing the recovery branch,
+  opening/merging a PR, or applying any database migration/import.
+Files/areas changed: This handoff only after the prior proposal implementation.
+Remaining work: Publish the review-only admin/API source through the normal GitHub
+  PR and CI gate. Do not create sellable rows until the owner approves exact facts,
+  images, supplier/material/fit/stock/SKU data, and final prices. If a durable
+  database staging table is later required, add it separately with an idempotent,
+  rollback-safe migration and preserve the products table unchanged.
+Blocker: The current 60 drafts are intentionally not customer-facing and do not
+  contain enough verified commercial data for safe public activation. Neon, Render,
+  and Cloudflare built-in connectors are currently disabled/authorization-required
+  in this task, so no provider mutation or database import is claimed. The bound
+  Manus Webdev project is not the Trynext deployment: it reports no declared server,
+  database, domain, or deployment.
+Next safe action: Commit and push only the review-only recovery branch to
+  `georgelsmith333-hub/New-Trynext`; open a PR and wait for hosted checks. Merge or
+  trigger production only through the normal review gate, then verify that the live
+  public catalog remains unchanged and the admin panel/API is available.
+Provider identity findings (non-secret): GitHub remote is
+  `georgelsmith333-hub/New-Trynext`; the enabled GitHub connector permits read
+  access, but its metadata does not expose the authenticated email. The previously
+  verified Render target is service `trynext-lifestyle-main-render` in `Azim's
+  workspace` (`srv-da9pl91f2nfc7388d150`); no Render login email is exposed. The
+  previously verified Render-linked Neon source is project `trynex-main-backup`
+  (`small-mouse-64402656`) under the organization named
+  `improvewithamit@gmail.com`; current Neon connector authorization is not active.
+  The previously verified Cloudflare account ID is
+  `060a0f28c7f62affa5ac09be3b1dd1a9`; its login email is not exposed. These
+  identities are recorded for targeting only; no provider settings changed here.
+Live read-only baseline: `https://trynext.shop/api/health/readiness` returned 200
+  with `db:true` and `catalog:true`; `/api/products?limit=100&includeTotal=true`
+  returned exactly 10 products across T-Shirts, Hoodies, Mugs, Caps, and Custom
+  Orders; `/api/categories` returned those 5 categories; sitemap returned 200 XML.
+  The 60 draft names and slugs had zero collisions with the 10 live products.
+Verification: proposal validator and git diff check passed; API/storefront
+  typechecks passed; API bundle build passed. The focused Vitest command is blocked
+  only by the sandbox's missing pre-existing ARM64 Rollup optional module, and the
+  earlier full storefront test result remains 264/264 from the prior checkpoint;
+  CI on the x64 hosted runner is the authoritative test/build gate.
+```
