@@ -8,7 +8,7 @@ import { Loader } from "@/components/ui/Loader";
 import { getAuthHeaders, formatPrice, getApiUrl } from "@/lib/utils";
 import { uploadToStorage } from "@/lib/storageUpload";
 import {
-  AlertTriangle, ArrowUpDown, Check, CheckCircle, CloudUpload,
+  AlertTriangle, ArrowUpDown, Check, CheckCircle, ChevronLeft, ChevronRight, ClipboardCheck, CloudUpload,
   Edit3, FileText, ImageIcon, Link as LinkIcon, Loader2, Package, Plus, Search, SlidersHorizontal,
   Trash2, ToggleLeft, ToggleRight, Upload, Wand2, X, Zap,
 } from "lucide-react";
@@ -56,6 +56,28 @@ type Variant = {
 type EditingProduct = { id: number } & ProductForm;
 type ColorVariant = { name: string; inStock: boolean };
 
+type ProductDraftProposal = {
+  draftId: string;
+  family: string;
+  categoryName: string;
+  name: string;
+  designConcept: string;
+  priceProposal: { min: number; max: number; currency: string };
+  reviewStatus: string;
+  customerFacing: false;
+  importable: false;
+  purchasable: false;
+  unresolvedFacts: string[];
+};
+
+type ProductDraftPage = {
+  drafts: ProductDraftProposal[];
+  families: Array<{ family: string; categoryName: string; count: number; priceProposal: ProductDraftProposal["priceProposal"] }>;
+  page: number;
+  total: number;
+  totalPages: number;
+};
+
 const inputClass = "w-full rounded-xl border border-[#dfe5dd] bg-white px-3.5 py-2.5 text-sm font-medium text-[#172019] placeholder:text-[#9aa39a] transition focus:border-[#e85d04] focus:outline-none focus:ring-4 focus:ring-[#e85d04]/10";
 const labelClass = "mb-1.5 block text-[10px] font-black uppercase tracking-[.13em] text-[#788277]";
 
@@ -67,6 +89,12 @@ function readError(error: unknown, fallback: string) {
 
 function parseList(value: string | undefined) {
   return value?.split(",").map((entry) => entry.trim()).filter(Boolean) ?? [];
+}
+
+function formatProposalRange(proposal: ProductDraftProposal["priceProposal"]) {
+  return proposal.min === proposal.max
+    ? `৳${proposal.min.toLocaleString()}`
+    : `৳${proposal.min.toLocaleString()}–${proposal.max.toLocaleString()}`;
 }
 
 export default function AdminProducts() {
@@ -96,6 +124,10 @@ export default function AdminProducts() {
   const [bulkUploading, setBulkUploading] = useState(false);
   const [bulkResult, setBulkResult] = useState<{ success: number; failed: number; errors: string[] } | null>(null);
   const [isAiGenerating, setIsAiGenerating] = useState(false);
+  const [draftPage, setDraftPage] = useState(1);
+  const [draftReview, setDraftReview] = useState<ProductDraftPage | null>(null);
+  const [draftReviewLoading, setDraftReviewLoading] = useState(true);
+  const [selectedDraft, setSelectedDraft] = useState<ProductDraftProposal | null>(null);
 
   const { data, isLoading, isError, refetch } = useListProducts(
     { limit: 200 },
@@ -118,6 +150,29 @@ export default function AdminProducts() {
   const watchedColors = watch("colors") ?? "";
   const watchedImage = watch("imageUrl") ?? "";
   const isSaving = isCreating || isUpdating;
+
+  useEffect(() => {
+    let cancelled = false;
+    setDraftReviewLoading(true);
+    fetch(getApiUrl(`/api/admin/catalog/product-drafts?page=${draftPage}&limit=12`), {
+      headers: getAuthHeaders(),
+      cache: "no-store",
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Could not load draft proposals");
+        return response.json() as Promise<ProductDraftPage>;
+      })
+      .then((payload) => {
+        if (!cancelled) setDraftReview(payload);
+      })
+      .catch(() => {
+        if (!cancelled) setDraftReview(null);
+      })
+      .finally(() => {
+        if (!cancelled) setDraftReviewLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, [draftPage]);
 
   useEffect(() => {
     if (editingProduct) return;
@@ -378,6 +433,29 @@ export default function AdminProducts() {
             </button>
           </div>
         </div>
+
+        <section className="admin-panel border-[#f2c6a5] bg-[#fffaf5] p-4 sm:p-5" aria-label="Review-only product draft proposals" data-testid="panel-product-draft-proposals">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+            <div>
+              <p className="admin-kicker text-[#c94e00]">Quarantine · review only</p>
+              <h2 className="mt-1 flex items-center gap-2 font-display text-xl font-black text-[#172019]"><ClipboardCheck className="h-5 w-5 text-[#e85d04]" /> 60 additional product drafts</h2>
+              <p className="mt-1 max-w-3xl text-xs leading-5 text-[#786e65]">These design concepts and family price ranges are proposals only. They are not customer-facing, importable, purchasable, or assigned stock/SKUs.</p>
+            </div>
+            <span className="rounded-full border border-[#f2c6a5] bg-white px-3 py-1 text-[10px] font-black uppercase tracking-[.12em] text-[#c94e00]">No live changes</span>
+          </div>
+          {draftReviewLoading ? <div className="mt-4 space-y-2"><div className="skeleton h-12 w-full" /><div className="skeleton h-12 w-full" /></div> : draftReview ? <>
+            <div className="mt-4 grid gap-2 sm:grid-cols-3 lg:grid-cols-6">
+              {draftReview.families.map((family) => <div key={family.family} className="rounded-xl border border-[#f1dfd0] bg-white p-3"><p className="truncate text-[10px] font-black uppercase tracking-[.08em] text-[#8b948a]">{family.categoryName}</p><p className="mt-1 text-sm font-black text-[#172019]">{family.count}/10 drafts</p><p className="mt-1 text-xs font-bold text-[#c94e00]">{formatProposalRange(family.priceProposal)}</p></div>)}
+            </div>
+            <div className="mt-4 overflow-x-auto rounded-xl border border-[#f1dfd0] bg-white">
+              <table className="w-full min-w-[700px] text-sm"><thead><tr className="border-b border-[#f1dfd0] text-left"><th className="px-4 py-3 text-[10px] font-black uppercase tracking-[.12em] text-[#8b948a]">Draft</th><th className="px-4 py-3 text-[10px] font-black uppercase tracking-[.12em] text-[#8b948a]">Family</th><th className="px-4 py-3 text-[10px] font-black uppercase tracking-[.12em] text-[#8b948a]">Price proposal</th><th className="px-4 py-3 text-right text-[10px] font-black uppercase tracking-[.12em] text-[#8b948a]">Review</th></tr></thead>
+                <tbody className="divide-y divide-[#f5e8dd]">{draftReview.drafts.map((draft) => <tr key={draft.draftId} className="hover:bg-[#fffaf5]" data-testid={`row-product-draft-${draft.draftId}`}><td className="px-4 py-3"><p className="font-bold text-[#172019]">{draft.name}</p><p className="font-mono text-[10px] text-[#9a8f85]">{draft.draftId} · {draft.designConcept}</p></td><td className="px-4 py-3 text-xs font-semibold text-[#687468]">{draft.categoryName}</td><td className="px-4 py-3 font-bold text-[#c94e00]">{formatProposalRange(draft.priceProposal)} <span className="text-[10px] font-medium text-[#9a8f85]">BDT</span></td><td className="px-4 py-3 text-right"><button type="button" onClick={() => setSelectedDraft(draft)} className="rounded-lg border border-[#f2c6a5] px-2.5 py-1.5 text-[11px] font-bold text-[#c94e00] hover:bg-[#fff0e5]">View facts</button></td></tr>)}</tbody></table>
+            </div>
+            <div className="mt-3 flex items-center justify-between gap-3"><p className="text-xs text-[#8b948a]">Page {draftReview.page} of {draftReview.totalPages} · {draftReview.total} review-only drafts</p><div className="flex gap-1"><button type="button" aria-label="Previous draft page" disabled={draftPage <= 1} onClick={() => setDraftPage((page) => Math.max(1, page - 1))} className="rounded-lg border border-[#e1e8df] bg-white p-2 text-[#687468] disabled:opacity-35"><ChevronLeft className="h-4 w-4" /></button><button type="button" aria-label="Next draft page" disabled={draftPage >= draftReview.totalPages} onClick={() => setDraftPage((page) => Math.min(draftReview.totalPages, page + 1))} className="rounded-lg border border-[#e1e8df] bg-white p-2 text-[#687468] disabled:opacity-35"><ChevronRight className="h-4 w-4" /></button></div></div>
+          </> : <p className="mt-4 rounded-xl border border-dashed border-[#f2c6a5] bg-white p-4 text-xs text-[#8b948a]">Draft proposals are unavailable right now. Existing sellable products were not changed.</p>}
+        </section>
+
+        {selectedDraft && <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#111811]/65 p-4" role="dialog" aria-modal="true" aria-labelledby="draft-proposal-title" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedDraft(null); }}><div className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl sm:p-7"><div className="flex items-start justify-between gap-4"><div><p className="admin-kicker text-[#c94e00]">{selectedDraft.reviewStatus}</p><h2 id="draft-proposal-title" className="mt-1 font-display text-2xl font-black">{selectedDraft.name}</h2><p className="mt-1 text-xs text-[#8b948a]">{selectedDraft.draftId} · {selectedDraft.designConcept}</p></div><button type="button" aria-label="Close draft proposal" onClick={() => setSelectedDraft(null)} className="rounded-xl p-2 text-[#788277] hover:bg-[#f0f4ee]"><X className="h-5 w-5" /></button></div><div className="mt-5 rounded-2xl border border-[#f2c6a5] bg-[#fffaf5] p-4"><p className="text-[10px] font-black uppercase tracking-[.12em] text-[#8b948a]">Proposed family range</p><p className="mt-1 text-xl font-black text-[#c94e00]">{formatProposalRange(selectedDraft.priceProposal)} BDT</p><p className="mt-1 text-xs text-[#786e65]">Not an approved live price.</p></div><div className="mt-5"><p className="text-[10px] font-black uppercase tracking-[.12em] text-[#8b948a]">Still unresolved before approval</p><ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-5 text-[#687468]">{selectedDraft.unresolvedFacts.map((fact) => <li key={fact}>{fact}</li>)}</ul></div></div></div>}
 
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <div className="admin-panel p-4" data-testid="card-inventory-total"><div className="flex items-center justify-between"><span className="text-xs font-bold text-[#788277]">Catalogue</span><Package className="h-4 w-4 text-[#e85d04]" /></div><p className="mt-3 font-display text-3xl font-black">{products.length}</p><p className="mt-1 text-xs text-[#8b948a]">active products loaded</p></div>
