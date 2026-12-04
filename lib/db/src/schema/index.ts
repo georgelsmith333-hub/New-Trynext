@@ -119,6 +119,8 @@ export const productDraftProposalsTable = pgTable("product_draft_proposals", {
   sourceNote: text("source_note").notNull(),
   familyPosition: integer("family_position").notNull(),
   manifestVersion: text("manifest_version").notNull(),
+  activatedProductId: integer("activated_product_id"),
+  activatedAt: timestamp("activated_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 }, (table) => ({
