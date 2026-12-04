@@ -5513,3 +5513,58 @@ Verification: proposal validator and git diff check passed; API/storefront
   earlier full storefront test result remains 264/264 from the prior checkpoint;
   CI on the x64 hosted runner is the authoritative test/build gate.
 ```
+
+## Product draft release and live verification checkpoint (2026-12-04)
+
+```text
+Status: complete for review-only publication; product activation remains gated
+Last completed: Committed `1cce191` on the recovery branch, pushed it to GitHub,
+  opened PR #119, passed Cloudflare Pages plus Active App verification plus CI,
+  merged normally into `main` as `5a42e7e2b93f991f7aee1058a2eb8ab52d7a0bd5`,
+  and verified the merged deployment on both public hosts.
+Stopped at: Before any database migration/import, staging-table activation,
+  customer-facing product-row creation, stock/SKU assignment, or exact-price
+  approval. The published change is intentionally review-only.
+Files/areas changed: The merged source includes the deterministic 60-draft
+  manifest, admin-authenticated paginated review API/detail route, existing Admin
+  → Products review panel, proposal validator/tests, and this handoff. No
+  `products` or `categories` rows were inserted or updated.
+Remaining work: Obtain owner-approved imagery and verified supplier/material,
+  dimensions/capacity, fit/variants, print method, production time, stock, SKU,
+  delivery, and exact price facts. Only then design and separately approve an
+  idempotent staging/import migration that preserves the existing 10 products and
+  all other business data, with backup, duplicate detection, row-count checks, and
+  rollback evidence before any customer-facing activation.
+Blocker: The 60 concepts still lack the verified commercial facts required for
+  safe sellable listings. Neon, Render, and Cloudflare connectors were not mutated
+  in this task; the source code deployment succeeded through the existing GitHub-
+  connected paths. No database migration or catalog import was run.
+Next safe action: Owner reviews the 60 proposals in Admin → Products. If the
+  owner approves specific drafts with complete facts/assets, implement a separate
+  staging-table/import PR and rehearse it against a verified database source before
+  requesting/performing production activation. Do not treat proposal ranges as
+  final customer prices.
+Live verification: On `https://trynext.shop` and
+  `https://trynex-lifestyle-main-render.onrender.com`, the new
+  `/api/admin/catalog/product-drafts` route returns the expected unauthenticated
+  401; readiness returns 200 with `status:ok`, `db:true`, and `catalog:true`; the
+  public products endpoint returns exactly 10 products in one page; categories
+  returns exactly 5 categories; and sitemap returns 200 XML. The public storefront,
+  `/products`, and `/admin/products` routes return 200 and the Pages HTML exposes
+  the 2026-12-04 build marker. This confirms deployment without exposing draft
+  proposals publicly or changing the live catalog.
+Provider/account reporting: GitHub target is
+  `georgelsmith333-hub/New-Trynext`, PR #119 is merged, and the enabled connector's
+  authenticated email is not exposed by metadata. The verified Render target is
+  `trynext-lifestyle-main-render` in `Azim's workspace`; its login email is not
+  exposed. The verified Render-linked Neon source is
+  `trynex-main-backup` under the organization named `improvewithamit@gmail.com`;
+  the current Neon connector is not active. The verified Cloudflare account ID is
+  `060a0f28c7f62affa5ac09be3b1dd1a9`; its login email is not exposed. No secret
+  values were recorded.
+Verification: PR #119 hosted checks passed; main-branch Active App verification,
+  CI build-and-check, and security-scan passed; the Pages check passed; both live
+  hosts passed the final GET-only smoke matrix; public catalog count remained 10;
+  and the local worktree contains no unintended changes. No orders, payments,
+  customer data, stock, categories, database rows, or provider settings changed.
+```
