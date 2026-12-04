@@ -5714,3 +5714,38 @@ Verification: PR #124 checks passed: Cloudflare Pages, active app verification,
   sitemap, and /admin/products HTTP 200; six representative family detail routes
   HTTP 200; and critical-flow smoke checks 30/30. Orders/customers remain 74/40.
 ```
+
+
+## Checkout promo redemption incident checkpoint (2026-12-05)
+
+```text
+Status: ready for review — focused source fix verified locally, not yet deployed
+Last completed: Traced the customer-facing POST /api/orders HTTP 500 to
+  PROMO_ALREADY_USED at the virtual spin-promo redemption check. The checkout
+  auto-applied a stale localStorage spin_reward because successful checkout never
+  removed that browser copy; the API correctly found a prior redemption by the
+  customer's phone/email but incorrectly fell through to the generic 500 handler.
+Stopped at: After implementing and locally verifying the focused fix, before the
+  normal GitHub PR, merge, and Render production deployment.
+Files/areas changed: artifacts/api-server/src/routes/orders.ts now returns HTTP
+  409 promo_already_used with a safe retry message; orders.create.test.ts adds a
+  mocked non-mutating regression test; artifacts/trynex-storefront/src/pages/
+  Checkout.tsx clears the virtual reward after success or already-used rejection
+  and shows an actionable message after removing it.
+Remaining work: Commit, open the normal PR to main, wait for hosted checks, merge
+  normally, confirm the Render deployment, then repeat live readiness and the
+  non-mutating critical-flow checks. Recheck the separate studio NoSuchKey warning
+  independently; it was not the cause of this checkout failure.
+Blocker: None in source or local verification. The first local Vitest invocation
+  was blocked by a missing pnpm optional Rollup symlink; the existing package was
+  present and a temporary node_modules-only symlink restored test execution. No
+  tracked dependency or lockfile change was made.
+Next safe action: Publish only the three focused source/test changes through the
+  connected GitHub repository and verify the deployed customer path.
+Verification: API order suite passed 41 files / 281 tests including the new
+  already-used virtual-promo 409 regression; API typecheck and bundle build passed;
+  storefront typecheck passed; storefront tests passed 40 files / 264 tests;
+  git diff --check passed; and the non-mutating live critical-flow verifier passed
+  30/30 against https://trynext.shop before deployment. No order, payment,
+  customer, stock, or production database data was mutated.
+```

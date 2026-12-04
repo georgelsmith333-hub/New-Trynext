@@ -11,6 +11,7 @@ const fake = vi.hoisted(() => {
     product: { id: 5, name: "Test Tee", price: "500", discountPrice: null, imageUrl: null, stock: 50, variants: [] as unknown[] },
     promo: null as null | Record<string, unknown>,
     promoClaimed: true,
+    priorSpinUse: false,
     stockLeft: true,
     noProduct: false,
     settings: [] as Array<{ key: string; value: string }>,
@@ -37,6 +38,7 @@ vi.mock("@workspace/db", async (importActual) => {
   const rowsFor = (table: unknown): unknown[] => {
     if (table === actual.productsTable) return fake.noProduct ? [] : [fake.product];
     if (table === actual.promoCodesTable) return fake.promo ? [fake.promo] : [];
+    if (table === actual.ordersTable) return fake.priorSpinUse ? [{ id: 99 }] : [];
     if (table === actual.settingsTable) return fake.settings;
     return [];
   };
@@ -89,6 +91,7 @@ beforeEach(() => {
   fake.product = { id: 5, name: "Test Tee", price: "500", discountPrice: null, imageUrl: null, stock: 50, variants: [] };
   fake.promo = null;
   fake.promoClaimed = true;
+  fake.priorSpinUse = false;
   fake.stockLeft = true;
   fake.noProduct = false;
   fake.settings = [];
@@ -233,6 +236,15 @@ describe("POST /orders promo codes", () => {
       expect(res.body.error).toBe("promo_invalid");
       expect(fake.promoUpdates).toBe(0);
     }
+    expect(fake.inserted).toHaveLength(0);
+  });
+
+  it("answers 409 when a virtual spin reward was already redeemed by this customer", async () => {
+    fake.priorSpinUse = true;
+    const res = await request(app).post("/api/orders").send({ ...customer, promoCode: "SPIN10", items: [catalogItem(2)] });
+    expect(res.status).toBe(409);
+    expect(res.body.error).toBe("promo_already_used");
+    expect(res.body.message).toContain("already been used");
     expect(fake.inserted).toHaveLength(0);
   });
 
