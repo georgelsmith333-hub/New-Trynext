@@ -580,6 +580,11 @@ export default function Checkout() {
         // creation DB transaction. Calling it again would double-count earnings.
         localStorage.removeItem("trynext_ref_code");
       }
+      // Spin rewards are single-redemption virtual promos. Remove the browser
+      // copy after a successful order so a refresh cannot auto-apply it again.
+      if (promoApplied) {
+        try { localStorage.removeItem("spin_reward"); } catch { /* storage may be unavailable */ }
+      }
 
       if (wakingTimerRef.current) { clearTimeout(wakingTimerRef.current); wakingTimerRef.current = null; }
       setServerWaking(false);
@@ -628,6 +633,14 @@ export default function Checkout() {
         toast({
           title: "Promo code is no longer valid",
           description: "It may have expired or reached its limit. Your order total has been updated — please try again.",
+          variant: "destructive",
+        });
+      } else if (code === "promo_already_used") {
+        removePromo();
+        try { localStorage.removeItem("spin_reward"); } catch { /* storage may be unavailable */ }
+        toast({
+          title: "Promo reward already used",
+          description: serverMessage || "The saved promo reward was removed. Your total has been updated — please review it and try again.",
           variant: "destructive",
         });
       } else if (code === "self_referral") {

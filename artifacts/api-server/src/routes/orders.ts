@@ -1323,6 +1323,10 @@ router.post("/orders", orderIdempotencyMiddleware, async (req, res) => {
       res.status(400).json({ error: "promo_invalid", message: "Promo code is invalid, expired, or has reached its usage limit" });
       return;
     }
+    if (err?.message === "PROMO_ALREADY_USED") {
+      res.status(409).json({ error: "promo_already_used", message: "This promo reward has already been used. It has been removed from your order; please review the updated total and try again." });
+      return;
+    }
     if (err?.message === "SELF_REFERRAL") {
       res.status(400).json({ error: "self_referral", message: "You cannot use your own referral code" });
       return;
