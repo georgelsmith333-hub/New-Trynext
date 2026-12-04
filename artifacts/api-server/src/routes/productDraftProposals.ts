@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
-import { db, productDraftProposalsTable } from "@workspace/db";
 import { asc, eq, sql } from "drizzle-orm";
+import type { ProductDraftProposal } from "@workspace/db";
 import { requireAdmin } from "../middlewares/adminAuth";
 import { productDraftProposalManifest } from "../catalog/productDraftProposals";
 
@@ -26,7 +26,7 @@ export function getProductDraftPage(page: number, limit: number) {
   };
 }
 
-function mapDraftRow(row: typeof productDraftProposalsTable.$inferSelect) {
+function mapDraftRow(row: ProductDraftProposal) {
   return {
     draftId: row.draftId,
     family: row.family,
@@ -52,6 +52,7 @@ function mapDraftRow(row: typeof productDraftProposalsTable.$inferSelect) {
 }
 
 async function getDatabaseProductDraftPage(page: number, limit: number) {
+  const { db, productDraftProposalsTable } = await import("@workspace/db");
   const countResult = await db.select({ count: sql<number>`count(*)::int` }).from(productDraftProposalsTable);
   const total = Number(countResult[0]?.count ?? 0);
   if (total === 0) return null;
@@ -102,6 +103,7 @@ router.get("/admin/catalog/product-drafts/:draftId", requireAdmin, async (req, r
   const draftId = String(req.params.draftId);
   let draft;
   try {
+    const { db, productDraftProposalsTable } = await import("@workspace/db");
     const rows = await db
       .select()
       .from(productDraftProposalsTable)
