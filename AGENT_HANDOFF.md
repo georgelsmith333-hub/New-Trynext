@@ -5749,3 +5749,34 @@ Verification: API order suite passed 41 files / 281 tests including the new
   30/30 against https://trynext.shop before deployment. No order, payment,
   customer, stock, or production database data was mutated.
 ```
+
+
+## Checkout promo redemption fix rollout completion (2026-12-05)
+
+```text
+Status: complete — checkout recovery fix merged and live
+Last completed: Merged PR #126 normally after all four hosted checks passed and
+  confirmed Render deployment dep-dc9jh9sipgvc738ra2a0 is live for main merge
+  commit 6f7bb5d8562836f9dcb25c757c3e1ecb381721ec.
+Stopped at: After post-deploy readiness and non-mutating customer/admin smoke
+  verification.
+Files/areas changed: API promo error mapping, storefront stale spin-reward
+  cleanup and actionable error handling, focused API regression coverage, and
+  this handoff. No database migration was required.
+Remaining work: None for the checkout promo incident. The previously observed
+  NoSuchKey studio-original warnings remain a separate storage-data limitation;
+  they were not involved in this HTTP 500 and were not changed by this release.
+Blocker: None for the approved checkout scope.
+Next safe action: Keep the live smoke verifier as the regression check. If desired,
+  investigate missing studio originals separately without coupling that work to
+  order placement.
+Verification: PR #126 checks passed for Cloudflare Pages, active-app verification,
+  CI build-and-check, and security scan. Render deployment finished live at
+  2026-12-04T22:07:49.528Z. Production readiness returned HTTP 200 with the
+  Render origin; the post-deploy non-mutating critical-flow verifier passed 30/30
+  against https://trynext.shop. Local API tests passed 41 files/281 tests,
+  storefront tests passed 40 files/264 tests, API typecheck/build passed, and
+  storefront typecheck passed. The regression test confirms already-redeemed
+  virtual promos return 409 and insert no order. No production order, payment,
+  customer, stock, or catalog data was mutated during diagnosis or verification.
+```
