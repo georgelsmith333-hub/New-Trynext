@@ -5636,3 +5636,48 @@ Verification: Temporary Neon rehearsal passed with 70 products, 70 unique slugs,
   Cloudflare Pages, active app verification, CI build-and-check, and security
   scan. Main merge commit: 34ef48a8a816a2bd3c45439d4ea0c3717ddd8d7b.
 ```
+
+
+## Unique catalog image checkpoint (2026-12-05)
+
+```text
+Status: in progress — production image attachment complete; source publication pending
+Last completed: Created and reviewed 60 distinct Bangladesh-focused catalog mockups,
+  uploaded each to a unique public CDN URL, and applied a guarded slug-based
+  production update to image_url and images for exactly the 60 activated products.
+Stopped at: After live database/API/customer/admin smoke verification, before the
+  normal GitHub PR, merge, and deployment freshness check.
+Files/areas changed: lib/db/migrations/011_attach_catalog_image_urls.sql;
+  generated-product-images/catalog_image_urls.json; scripts/
+  upload_catalog_images.py; scripts/build_fallback_catalog_mockups.py;
+  scripts/generate_missing_product_images.py; .gitignore; this handoff.
+  Large local image binaries remain ignored and were not committed.
+Asset provenance: 10 built-in image-generator assets, 1 Pollinations-generated
+  product asset, and 49 deterministic fallback illustrated mockups. The unused
+  Pollinations test asset was excluded. The built-in generator quota reset string
+  remains exactly 2026-12-05 06:00 UTC+06:00; do not claim all 60 assets are AI
+  generated or retry the built-in generator before that reset.
+Database change: the guarded update required exactly 60 activated slug/draft
+  matches, rejected collisions with non-target products, and changed only
+  products.image_url, products.images, and products.updated_at for those rows.
+  No original product, price, category, stock, order, customer, payment, or
+  variant data was changed. The committed migration is idempotent and will be
+  recorded by the normal migration runner on the next deployed startup.
+Remaining work: Stage/review the focused migration, manifest, uploader/fallback
+  scripts, and ignore rule; commit on the recovery branch; open the normal PR to
+  main; wait for hosted checks; merge through GitHub; then verify the deployed
+  source/edge freshness and repeat the live checks.
+Blocker: None for the image attachment or live runtime. Raw generated binaries are
+  intentionally not in Git because they are large; the stable CDN URLs are stored
+  in the migration and manifest.
+Next safe action: Run git diff --check and focused manifest/migration checks, commit
+  only the intended source artifacts, and publish through the normal PR path.
+Verification: CDN HEAD/GET checks passed for 60/60 URLs with HTTP 200 image MIME;
+  local manifest has 60 slugs and 60 unique URLs; production has 70 products,
+  60 activated products, 60 unique CDN image URLs, 60 matching images arrays, 0
+  missing activated images, 10 original products, 74 orders, and 40 customers.
+  Live /api/products returned 70 rows; pages 1/2/3 returned 200; water-bottles
+  filtering returned 200; six representative product details returned 200;
+  readiness, sitemap, and /admin/products returned 200; and the existing
+  non-mutating critical-flow verifier passed 30/30 on https://trynext.shop.
+```
