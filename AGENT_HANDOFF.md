@@ -5780,3 +5780,28 @@ Verification: PR #126 checks passed for Cloudflare Pages, active-app verificatio
   virtual promos return 409 and insert no order. No production order, payment,
   customer, stock, or catalog data was mutated during diagnosis or verification.
 ```
+
+
+## Claude Code full-site audit and polish plan (2026-12-05)
+
+```text
+Status: audit complete (local + committed on branch; not pushed to main, not deployed)
+Last completed: Synced claude/nice-carson-nxjq7q with origin/main (25c0743), ran
+  install/typecheck/storefront tests/storefront build (all green), and audited the
+  product-image pipeline, catalogue sources, storefront performance and admin tools.
+  Findings and a phased plan are in claude/AUDIT_AND_POLISH_PLAN_2026-12-05.md.
+Stopped at: Plan written; waiting on owner decisions (image strategy, location of
+  the 60 draft-product original images, dress-shirt category, "Birthaay" artwork,
+  which products should be live) before any catalogue/data change.
+Files/areas changed: claude/AUDIT_AND_POLISH_PLAN_2026-12-05.md (new),
+  AGENT_HANDOFF.md. No source, data, schema, provider or live setting changed.
+Remaining work: Plan steps 1-8 in the audit file (image integrity guard, asset
+  cleanup, branded fallback, gallery derivatives, performance pass, product page
+  polish, admin image-coverage panel, owner-gated live catalogue work).
+Blocker: trynext.shop is not reachable from the sandbox; the 60 draft images are
+  only on an external Manus CDN that is also blocked; live work needs owner approval.
+Next safe action: Step 1 (image integrity guard script + test) and Step 3
+  (branded fallback), both repo-only.
+Verification: pnpm install --frozen-lockfile, pnpm run typecheck, storefront vitest
+  and vite build all passed locally on the merged branch. No live verification.
+```
