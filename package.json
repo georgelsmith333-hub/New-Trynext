@@ -9,6 +9,7 @@
     "mockups:audit-psd": "node tools/audit_psd_masters.mjs",
     "mockups:validate-matrix": "node tools/validate-smart-matrix.mjs",
     "validate:mockups": "node scripts/validate-mockup-matrix.mjs",
+    "audit:product-images": "node scripts/audit-product-images.mjs",
     "verify:critical-flows": "node scripts/verify-critical-flows.mjs",
     "check:deployment-source-parity": "node scripts/check-deployment-source-parity.mjs",
     "preinstall": "sh -c 'rm -f package-lock.json yarn.lock; case \"$npm_config_user_agent\" in pnpm/*) ;; *) echo \"Use pnpm instead\" >&2; exit 1 ;; esac'",

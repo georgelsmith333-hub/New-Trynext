@@ -1,6 +1,6 @@
 # Trynext Lifestyle — Full-site audit and polish plan (2026-12-05)
 
-Status: **audit complete, no site behaviour changed yet.** Everything below was
+Status: **audit complete. Repo-side fixes for steps 1, 3, 5 (partly) and 7 are implemented in the follow-up PR; live-data steps stay unapplied (see section 6).** Everything below was
 found by reading the current `main` (merged into `claude/nice-carson-nxjq7q`) and
 by looking at the actual image files. The live site `trynext.shop` is not
 reachable from the Claude Code sandbox (egress proxy refuses it), so nothing here
@@ -190,3 +190,35 @@ needed).
 No production data, settings, schema, order, payment or storage change was made.
 COD advance stays 25%. Water-bottle hold and the 94 candidate side-view surfaces are
 untouched. No secrets written. No force-push.
+
+## 6. Progress log (updated 2026-12-05, owner said "do what is best, don't wait")
+
+Implemented in the repo (tests, typecheck and build pass):
+
+- **Step 1 — image integrity guard:** `scripts/audit-product-images.mjs`
+  (`pnpm run audit:product-images`) fails on missing files or two seeded products
+  sharing one picture; reports redundant copies, unused finished designs and the
+  known "Birthaay" defect.
+- **Step 2 (part) — seed fix:** "Modern Geometric Long Sleeve" now uses its own
+  picture (`longsleeve_abstract.png`) in `add-trendy-products.ts`. Redundant
+  byte-identical copies were **kept on purpose**: older live records may still point
+  at those file names, and deleting them could break live images. They are reported
+  by the audit script and can be removed once the live report (below) shows no use.
+- **Step 3 — branded fallback:** `product-placeholder.svg` now says "Photo coming
+  soon" on a branded tile instead of a bare shirt outline.
+- **Step 5 — performance:** service-worker install precache cut from **6.5 MB to
+  2.2 MB** by leaving on-demand chunks (background removal, invoice PDF, charts,
+  canvas export) and large decorative PNGs to the runtime cache.
+- **Step 7 — admin "Image health" panel** in Admin → Products. It reads the live
+  catalogue the admin already loads and flags: no image, placeholder, retired mockup
+  URL, shared picture, stock photo, external host, single image — with filters and an
+  Edit shortcut. This is how the live problems can be seen without database access.
+
+Prepared but **not applied** (guardrail: live data needs a dry run and owner approval):
+`claude/pending-live-changes/` — a read-only live image report and a guarded
+one-product image fix. They are kept outside `lib/db/migrations/` because that folder
+auto-runs on deploy.
+
+Still open: steps 4 and 6 (gallery derivatives / product-page polish) and the
+owner-gated live work in step 8. No credible way to create new product angles exists
+without an approved image source (see decisions in section 4).

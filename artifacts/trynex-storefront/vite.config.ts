@@ -150,6 +150,18 @@ export default defineConfig({
           "**/assets/vendor-editor-*.js",
           "**/assets/ort*.js",
           "**/assets/*Admin*.js",
+          // On-demand features (background removal, invoice PDF, charts,
+          // canvas export) and large decorative images are fetched when used;
+          // the runtime image cache in src/sw.ts keeps images afterwards. This
+          // keeps the first-visit install light on slow mobile connections.
+          "**/assets/backgroundRemoval-*.js",
+          "**/assets/order-invoice-*.js",
+          "**/assets/BarChart-*.js",
+          "**/assets/html2canvas*.js",
+          "**/assets/index.es-*.js",
+          "**/images/pattern.png",
+          "**/images/cat-*.png",
+          "**/images/hero-bg.png",
         ],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         additionalManifestEntries: [{ url: `${basePath}offline.html`, revision: null }],

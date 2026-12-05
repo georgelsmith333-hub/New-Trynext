@@ -5805,3 +5805,29 @@ Next safe action: Step 1 (image integrity guard script + test) and Step 3
 Verification: pnpm install --frozen-lockfile, pnpm run typecheck, storefront vitest
   and vite build all passed locally on the merged branch. No live verification.
 ```
+
+
+## Claude Code polish implementation, round 1 (2026-12-05)
+
+```text
+Status: local + committed on claude/nice-carson-nxjq7q; PR opened; not merged, not deployed
+Last completed: Owner said to proceed without waiting. Implemented repo-side steps:
+  image-health library + tests, admin Image health panel, scripts/audit-product-images.mjs,
+  seed fix for the shared long-sleeve picture, branded placeholder, service-worker
+  precache cut from 6.5 MB to 2.2 MB, and unapplied live-change proposals.
+Stopped at: Round 1 verified; gallery derivatives and product-page polish not started.
+Files/areas changed: artifacts/trynex-storefront (lib/product-image-health*.ts,
+  pages/admin/ProductImageHealthPanel.tsx + AdminProducts.tsx, vite.config.ts,
+  public/images/product-placeholder.svg), artifacts/api-server/add-trendy-products.ts,
+  scripts/audit-product-images.mjs, package.json (audit:product-images),
+  claude/pending-live-changes/, claude/AUDIT_AND_POLISH_PLAN_2026-12-05.md.
+Remaining work: steps 4 and 6 in the audit plan; owner-gated live catalogue work.
+Blocker: live site and Manus CDN not reachable from sandbox; live data changes need
+  explicit owner approval and a dry run. Files in lib/db/migrations auto-run on deploy,
+  so live fixes live in claude/pending-live-changes instead.
+Next safe action: run claude/pending-live-changes/01_image_health_report.sql (read-only)
+  in Neon to see the real live image gaps, then review 02 before applying.
+Verification: pnpm run typecheck exit 0; storefront vitest 41 files / 274 tests passed;
+  vite build passed (precache 116 entries, 2233 KiB); audit script passes (failed on
+  the old seed); git diff --check clean. No live verification, no production change.
+```

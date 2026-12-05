@@ -19,6 +19,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useSearch } from "wouter";
+import { ProductImageHealthPanel } from "./ProductImageHealthPanel";
 
 const productSchema = z.object({
   name: z.string().min(2, "Name needs at least 2 characters"),
@@ -463,6 +464,8 @@ export default function AdminProducts() {
           <div className="admin-panel border-[#f2c98d] bg-[#fffaf0] p-4" data-testid="card-inventory-low-stock"><div className="flex items-center justify-between"><span className="text-xs font-bold text-[#9a6815]">Needs attention</span><AlertTriangle className="h-4 w-4 text-[#d89017]" /></div><p className="mt-3 font-display text-3xl font-black text-[#9a6815]">{lowStockCount}</p><p className="mt-1 text-xs text-[#aa7d35]">at or below 5 units</p></div>
           <div className="admin-panel p-4" data-testid="card-inventory-value"><div className="flex items-center justify-between"><span className="text-xs font-bold text-[#788277]">Stock value</span><CheckCircle className="h-4 w-4 text-[#3d8c65]" /></div><p className="mt-3 font-display text-2xl font-black">{formatPrice(inventoryValue)}</p><p className="mt-1 text-xs text-[#8b948a]">retail value at current price</p></div>
         </div>
+
+        <ProductImageHealthPanel products={products} onEdit={(productId) => { const target = products.find((item) => item.id === productId); if (target) openEditModal(target); }} />
 
         <section className="admin-panel overflow-hidden" aria-label="Product inventory">
           <div className="flex flex-col gap-3 border-b border-[#e8ede6] p-4 lg:flex-row lg:items-center">
