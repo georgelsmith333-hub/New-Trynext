@@ -281,7 +281,7 @@ async function run() {
       price: "899",
       discountPrice: "749",
       categoryId: catMap["long-sleeves"],
-      imageUrl: "/assets/products/longsleeve_artistic.png",
+      imageUrl: "/assets/products/longsleeve_abstract.png",
       featured: true,
       customizable: true,
       tags: ["modern", "geometric", "abstract"],

@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
       slug: { name: "products.slug" },
       updatedAt: { name: "products.updated_at" },
       imageUrl: { name: "products.image_url" },
+      images: { name: "products.images" },
       name: { name: "products.name" },
       createdAt: { name: "products.created_at" },
     },
@@ -48,7 +49,7 @@ vi.mock("../lib/storefrontUrl", () => ({
   getStorefrontUrl: () => "https://trynext.shop",
 }));
 
-import sitemapRouter from "./sitemap";
+import sitemapRouter, { isIndexableSitemapImage, productSitemapImages } from "./sitemap";
 
 const app = express();
 app.use("/api", sitemapRouter);
@@ -135,3 +136,26 @@ describe("sitemap route", () => {
     expect(mocks.error).not.toHaveBeenCalled();
   });
 });
+
+describe("sitemap product images", () => {
+  it("skips placeholders, data URIs and retired /mockups/ paths but keeps approved ones", () => {
+    expect(isIndexableSitemapImage("/images/product-placeholder.svg")).toBe(false);
+    expect(isIndexableSitemapImage("data:image/png;base64,AAAA")).toBe(false);
+    expect(isIndexableSitemapImage("/mockups/black-hoodie-front.png")).toBe(false);
+    expect(isIndexableSitemapImage("/mockups/psd-master-v10/runtime-roles/hoodie/black/front-base.png")).toBe(true);
+    expect(isIndexableSitemapImage("/assets/products/hoodie_abstract.png")).toBe(true);
+    expect(isIndexableSitemapImage("https://cdn.example.com/a.jpg")).toBe(true);
+    expect(isIndexableSitemapImage(null)).toBe(false);
+  });
+
+  it("lists the primary image first, then the gallery, without duplicates, capped at 5", () => {
+    const urls = productSitemapImages("/a.png", ["/a.png?v=2", "/b.png", "/mockups/old.png", "/c.png", "/d.png", "/e.png", "/f.png"]);
+    expect(urls).toEqual(["/a.png", "/b.png", "/c.png", "/d.png", "/e.png"]);
+  });
+
+  it("returns nothing when there is no usable image", () => {
+    expect(productSitemapImages(null, undefined)).toEqual([]);
+    expect(productSitemapImages("/images/product-placeholder.svg", [])).toEqual([]);
+  });
+});
+
