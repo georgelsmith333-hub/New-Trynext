@@ -34,6 +34,19 @@ export const settingsTable = pgTable("settings", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+export const orderIdempotencyKeysTable = pgTable("order_idempotency_keys", {
+  key: text("key").primaryKey(),
+  fingerprint: text("fingerprint").notNull(),
+  state: text("state").notNull().default("pending"),
+  responseStatus: integer("response_status"),
+  responseBody: jsonb("response_body"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  expiresAt: timestamp("expires_at").notNull(),
+}, (table) => ({
+  expiresAtIdx: index("order_idempotency_keys_expires_at_idx").on(table.expiresAt),
+  stateCheck: check("order_idempotency_keys_state_check", sql`${table.state} IN ('pending', 'done')`),
+}));
+
 export const categoriesTable = pgTable("categories", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
@@ -79,6 +92,46 @@ export const productsTable = pgTable("products", {
   stockCheck: check("products_stock_check", sql`${table.stock} >= 0`),
   ratingCheck: check("products_rating_check", sql`${table.rating} >= 0 AND ${table.rating} <= 5`),
   reviewCountCheck: check("products_review_count_check", sql`${table.reviewCount} >= 0`),
+  }));
+
+/**
+ * Review-only product proposals. These rows are deliberately separate from
+ * products so unresolved commercial facts cannot enter the public catalogue,
+ * stock, sitemap, cart, checkout, or order flows.
+ */
+export const productDraftProposalsTable = pgTable("product_draft_proposals", {
+  draftId: text("draft_id").primaryKey(),
+  family: text("family").notNull(),
+  categorySlug: text("category_slug").notNull(),
+  categoryName: text("category_name").notNull(),
+  name: text("name").notNull(),
+  slug: text("slug").notNull().unique(),
+  designConcept: text("design_concept").notNull(),
+  priceMin: numeric("price_min", { precision: 10, scale: 2 }).notNull(),
+  priceMax: numeric("price_max", { precision: 10, scale: 2 }).notNull(),
+  currency: text("currency").notNull().default("BDT"),
+  reviewStatus: text("review_status").notNull().default("draft-proposal"),
+  customerFacing: boolean("customer_facing").notNull().default(false),
+  importable: boolean("importable").notNull().default(false),
+  purchasable: boolean("purchasable").notNull().default(false),
+  imageStatus: text("image_status").notNull().default("not-supplied"),
+  unresolvedFacts: jsonb("unresolved_facts").notNull().default([]),
+  sourceNote: text("source_note").notNull(),
+  familyPosition: integer("family_position").notNull(),
+  manifestVersion: text("manifest_version").notNull(),
+  activatedProductId: integer("activated_product_id"),
+  activatedAt: timestamp("activated_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  familyIdx: index("product_draft_proposals_family_idx").on(table.family),
+  categorySlugIdx: index("product_draft_proposals_category_slug_idx").on(table.categorySlug),
+  reviewStatusIdx: index("product_draft_proposals_review_status_idx").on(table.reviewStatus),
+  priceRangeCheck: check("product_draft_proposals_price_range_check", sql`${table.priceMin} >= 0 AND ${table.priceMax} >= ${table.priceMin}`),
+  reviewOnlyCheck: check(
+    "product_draft_proposals_review_only_check",
+    sql`${table.customerFacing} = false AND ${table.importable} = false AND ${table.purchasable} = false`,
+  ),
 }));
 
 export const ordersTable = pgTable("orders", {
@@ -380,6 +433,8 @@ export type Category = typeof categoriesTable.$inferSelect;
 export type InsertCategory = typeof categoriesTable.$inferInsert;
 export type Product = typeof productsTable.$inferSelect;
 export type InsertProduct = typeof productsTable.$inferInsert;
+export type ProductDraftProposal = typeof productDraftProposalsTable.$inferSelect;
+export type InsertProductDraftProposal = typeof productDraftProposalsTable.$inferInsert;
 export type Order = typeof ordersTable.$inferSelect;
 export type InsertOrder = typeof ordersTable.$inferInsert;
 export type BlogPost = typeof blogPostsTable.$inferSelect;

@@ -5155,3 +5155,628 @@ Verification: storefront `functions/seo-guides.test.ts` and `product-options.tes
 Remaining work: Manus branch `manus/seo-category-guides-2026-11-10` has a newer unmerged commit (`d25d66d`, mockup-queue retry hardening, touching `mockupQueue.ts`, its test, `TODO.md` and this handoff). It is not merged and I have not reviewed it for `main`. Owner/Manus-blocked items N1, N2/N3/N8, N4 and N13-N15 are unchanged.
 Blocker: none for this change. Live cache, SEO routes and Pages Functions behavior still need a check on the deployed site; the DB failover change from #103 is not live-verified.
 Next safe action: Keep watching `claude/reports.md`, root `reports.md` and `ANSWER:` lines; do not merge `manus/*` branches.
+
+## 2026-11-26 checkpoint — comprehensive remediation continuation
+
+The first remediation batch remains committed as `52ea33a` (`fix: harden checkout storage and deployment paths`). It covered free-shipping persistence, card-on-delivery semantics, mobile checkout shipping/idempotency behavior, payment labels, sitemap routes, admin terminal error states, gateway parity checks, mobile production host correction, Studio curvature consistency, staging cleanup, and storage authorization regression coverage.
+
+The second remediation batch is committed as `48b2c39` (`harden cache accessibility and idempotency release path`). It adds authenticated catalog cache privacy, explicit public cache policies, category/product cache invalidation after mutations and committed stock decrements, a reusable storefront focus trap applied to the Design Studio picker and shared admin ConfirmDialog, and a release-gated database-backed order idempotency middleware with migration `lib/db/migrations/008_add_order_idempotency_keys.sql`.
+
+Verification completed for this checkpoint: API and storefront TypeScript checks passed after dependency cleanup; API production bundling passed; focused cache/category/order tests passed (3 files, 28 tests); existing memory idempotency/order tests passed (2 files, 25 tests); focused storage authorization/staging cleanup coverage passed (2 files, 16 tests); focused Studio/accessibility coverage passed (22 tests); the mockup matrix passed with 188 expected surfaces and 1,128 runtime roles; deployment-source parity passed; and `git diff --check` passed. Temporary root Rollup manifest/lockfile churn and the unintended `artifacts/api-server/pnpm-lock.yaml` were removed. No `@rollup/rollup-linux-arm64-gnu` dependency remains in committed manifests.
+
+Durable idempotency is intentionally not production-active. Migration 008 has not been applied to the approved production database, and `DURABLE_ORDER_IDEMPOTENCY` remains disabled by default. The route falls back to the existing memory guard when the database table is unavailable. Before enabling it, review the insert/replay/fingerprint-mismatch/pending-timeout/cleanup behavior, apply the migration only under a separately controlled release gate, and perform release testing against the exact approved database target. No production migration, catalog, settings, orders, payments, customer data, Render service, Cloudflare configuration, or R2 asset was changed during this checkpoint.
+
+Remaining release work: push both commits through the authorized GitHub integration; wait for CI and active-app checks; merge only after checks pass; let the exact Render service `srv-da9pl91f2nfc7388d150` auto-deploy from merged `main`; verify exact commit identity and both production hosts; check readiness/health aliases, sitemap/robots/routes, storage/R2 reachability, deterministic 70-product pagination, Studio assets, checkout/payment descriptions, and a reversible browser-local empty-cart smoke test without submitting an order or payment. Remaining measured P2 work includes responsive image derivatives, byte-aware/path-scoped service-worker cache sizing, explicit Studio ONNX/WASM resource handling, and provider-aware deployment verification.
+
+### Required status fields for this checkpoint
+
+```text
+Status: ready for review — local remediation verified; publication pending
+Last completed: Committed 52ea33a and 48b2c39; cleaned temporary dependency churn; updated TODO and handoff; API/storefront typechecks and focused regression checks passed.
+Stopped at: Before GitHub push/PR review and production deployment verification.
+Files/areas changed: API cache policies/invalidation, release-gated durable idempotency and migration 008, storefront focus trap integrations, TODO.md, AGENT_HANDOFF.md.
+Remaining work: Publish and merge after CI/review; deploy and verify exact Render SHA and both production hosts; complete live non-mutating smoke checks; separately gate migration 008/flag activation; continue measured P2 performance work.
+Blocker: None for local code; GitHub connector/authorized publication path and CI result still need confirmation.
+Next safe action: Use the authorized GitHub integration to push the branch, open/review the PR, and merge only after checks pass; do not apply migration 008 or submit orders/payments.
+Verification: API/storefront typechecks passed; focused cache/category/order, idempotency/order, storage, and Studio/accessibility tests passed; API bundle, deployment parity, mockup matrix, and git diff checks passed.
+```
+
+## 2026-11-26 — Production deployment and live smoke verification
+
+PR #107 (`Complete full-stack remediation and release hardening`) passed Cloudflare Pages, active-app verification, CI/build-and-check, and security-scan checks, then merged at `2026-11-26T20:47:10Z` as `8433f68dd2b5d96f58c84acaa6128f69f3758c75`. The exact approved Render service `trynex-lifestyle-main-render` (`srv-da9pl91f2nfc7388d150`) in `Azim's workspace` (`tea-d5uiuknfte5s73c3b0f0`) auto-deployed branch `main` from that SHA. Deployment `dep-dc49lk0ae00c73demn6g` completed `live` at `2026-11-26T20:51:20Z`; Render build and deploy events both succeeded.
+
+Read-only checks passed on both `https://trynext.shop` and `https://trynex-lifestyle-main-render.onrender.com` for liveness, readiness, readyz, categories, public settings, sitemap, robots, and catalog pagination. Readiness returned HTTP 200 with `db:true`, `catalog:true`, and `status:"ok"`. Both hosts returned six categories and exactly 70 distinct products across pages of 24/24/22 with no duplicates. Public commerce settings showed shipping ৳100, free-shipping threshold ৳1,500, COD enabled, and the corrected card-on-delivery note. Representative T-shirt, long-sleeve, hoodie, mug, cap, and water-bottle Studio runtime PNGs returned HTTP 200 from the custom domain.
+
+The browser-local cart smoke test was reversible and non-mutating: one ordinary catalog item was added, the cart drawer showed one item, the item was removed, and the drawer ended with `Cart` / `Your bag is empty`. No checkout, order, payment, customer data, or production write was submitted.
+
+Open production limitation: `GET /api/health/storage` returned HTTP 200 but reported `backend:"r2"`, `reachable:false`, and stable `storage_unavailable` on both hosts. Static Studio assets are reachable, but the configured R2 bucket did not pass the backend `HeadBucket` probe. This leaves customer upload/private-object and R2-backed storage readiness unproven; do not claim full A-to-Z production readiness until the approved Render R2 credentials/bucket permissions are privately verified and the health check returns reachable. No Render environment variable or R2 setting was changed during this verification.
+
+Status: live release verified with one explicit storage blocker
+Last completed: Merged PR #107, verified exact Render SHA/deployment, ran both-host GET-only smoke checks, verified 70-product pagination and six categories, and completed the reversible empty-cart browser test.
+Stopped at: Before any R2 credential/bucket repair or environment-variable change.
+Files/areas changed: This handoff and TODO records only after deployment; no application or production data change.
+Remaining work: Privately diagnose/fix the approved R2 bucket access on Render, then re-run storage health and upload/private-object checks; durable idempotency migration 008 remains staged but unapplied and disabled; continue measured P2 performance work.
+Blocker: Render production R2 `HeadBucket` reachability is false; the available read-only Render tools did not expose secret values for diagnosis, and no secret was changed or requested in chat.
+Next safe action: Verify the exact R2 account/key/bucket permissions in the authorized Render environment without exposing values, make the smallest approved env correction if needed, redeploy, and repeat the storage and live smoke checks. Do not submit an order/payment or apply migration 008 during that repair.
+Verification: PR checks 4/4 passed; Render build/deploy succeeded; both hosts readiness/liveness/catalog/SEO checks passed; 70 products were unique across 3 pages; six Studio family PNGs returned 200; browser cart returned to empty; storage health alone remains failing.
+
+
+## 2026-11-26 — Provider diagnosis and Pages SEO root-function correction
+
+The owner-connected provider checks were read-only. Render reconfirmed the approved free service `trynex-lifestyle-main-render` (`srv-da9pl91f2nfc7388d150`) in `Azim's workspace` (`tea-d5uiuknfte5s73c3b0f0`), tracking `main` with auto-deploy enabled. The older `trynex-lifestyle` service is suspended and was not touched. Cloudflare account `060a0f28c7f62affa5ac09be3b1dd1a9` contains the expected `trynex` R2 bucket in APAC/Standard with an enabled managed domain and existing upload/mockup objects. No Render, Cloudflare, Neon, database, order, payment, or customer setting was changed.
+
+The R2 blocker remains precise: both live hosts report backend `r2`, `reachable:false`, and `storage_unavailable` from the backend `HeadBucket` probe. The bucket exists, so the remaining likely causes are the exact Render R2 account/bucket values or the R2 access key's bucket permission. The owner must privately verify, in the exact Render service, that `R2_ACCOUNT_ID` is the Cloudflare account ID, `R2_BUCKET` is `trynex`, and the key/secret are an R2 API token with bucket-scoped Object Read/Write access. No secret value should be pasted into chat or recorded here.
+
+A production SEO path defect was found and corrected in source. The active Cloudflare Pages project is `trynext-shop-new`, built from the repository-root `functions/` directory, but the route-aware middleware existed only under `artifacts/trynex-storefront/functions/`. This explained why live `/design-studio` and unknown paths still exposed the homepage shell. The verified middleware was copied to `functions/_middleware.ts`, preserving the existing behavior while making the real 404/noindex, Design Studio noindex, and bot metadata paths available to the deployed Pages runtime.
+
+Read-only Google evidence was also recorded: Search Console owner property `sc-domain:trynext.shop` has a submitted sitemap last downloaded 2026-11-23 with 101 web URLs and 69 image URLs submitted and 0 indexed in the returned sitemap report. The prior 30-day page report returned 2 clicks/152 impressions for the home page and impressions for `/blog`, one blog article, a product, and `/shop`. GA4 property `533850165` returned 128 sessions, 94 active users, 110 engaged sessions, and 3 key events for the preceding 28-day range; Organic Search contributed 40 sessions and all 3 key events. These figures are diagnostic only and do not prove ranking or approval.
+
+Status: in progress — source correction verified locally; publication and R2 repair remain open
+Last completed: Read-only Render/Cloudflare/Neon/Google provider inventory; confirmed the expected R2 bucket; added root Pages middleware; focused SEO tests passed 13/13; storefront typecheck, parity guard, and diff check passed.
+Stopped at: Before committing/pushing the root middleware and before any Render environment-variable or R2 permission change.
+Files/areas changed: `functions/_middleware.ts`, `TODO.md`, and this handoff. No production data or provider configuration changed.
+Remaining work: Run a clean CI-like build where ARM64 optional native packages are available; commit and publish the root middleware through the authorized GitHub path; wait for Pages checks; repeat raw normal-user/Googlebot route checks; privately repair and verify Render R2 access; continue the broader SEO/product/content and admin/Studio audits.
+Blocker: Render R2 `HeadBucket` is unreachable; local Vite build is also blocked by missing sandbox ARM64 optional native binaries (Rollup, Lightning CSS, Tailwind Oxide), while focused tests and typecheck pass.
+Next safe action: Review the root middleware diff, commit it with the existing controlled release process, and do not deploy until CI/active-app checks pass. Separately, the owner should verify the four R2 configuration values and bucket-scoped permissions in Render without exposing secrets. Do not apply migration 008 or submit an order/payment.
+Verification: Cloudflare bucket metadata/listing and Pages project reads succeeded; Search Console sitemap and analytics reads succeeded; storefront middleware/SEO tests 13/13 passed; storefront typecheck passed; deployment-source parity passed; `git diff --check` passed; production Vite build was blocked only by sandbox optional native dependencies.
+
+
+## 2026-11-26 — PR #109 checks complete
+
+The root middleware correction was committed as `ad47e65` (`fix: wire Pages SEO middleware at deployment root`), pushed to `manus/az-remediation`, and opened as PR #109: https://github.com/georgelsmith333-hub/New-Trynext/pull/109. GitHub reports the PR open, non-draft, and merge state `CLEAN`. All four checks passed: Active app verification (typecheck/test/build), CI build-and-check, CI security-scan, and the Cloudflare Pages preview deployment for `trynext-shop-new`. The Pages check is a preview/deployment check; production custom-host verification is intentionally deferred until an approved merge and production deployment.
+
+Status: ready for review
+Last completed: Pushed commit `ad47e65`; PR #109 opened; all required checks passed.
+Stopped at: Before merge, because the project requires the normal review gate and the PR has no recorded review decision yet.
+Files/areas changed: Repository-root `functions/_middleware.ts`, `TODO.md`, and `AGENT_HANDOFF.md` in commit `ad47e65`.
+Remaining work: Obtain the required review/approval, merge through GitHub if approved, verify the exact production deployment, and run raw normal-user/Googlebot GET checks for `/design-studio`, an unknown route, representative product/category/blog routes, sitemap, and robots on both public hosts. R2 repair and the broader SEO/product/content audit remain open.
+Blocker: Review approval is pending. The independent Render R2 `HeadBucket` blocker remains unresolved and no provider configuration was changed.
+Next safe action: Review PR #109. After approval, merge normally and wait for the active production deployment before any live claim. Do not apply migration 008 or submit an order/payment.
+Verification: GitHub check rollup is 4 successful, 0 failing, 0 pending; Cloudflare Pages preview check succeeded; local root/storefront middleware parity, focused tests (13/13), typecheck, and diff check were already successful.
+
+
+## 2026-11-26 — R2 access repaired and live-verified
+
+The owner approved a narrowly scoped R2 credential repair through the connected Cloudflare browser. The `trynex` bucket was confirmed in account `060a0f28c7f62affa5ac09be3b1dd1a9`, APAC/Standard, with existing objects preserved. Cloudflare's dedicated R2 API-token flow created account token `Trynext Production R2 Recovery`, restricted to bucket `trynex` with Object Read & Write. The dashboard's available short TTL choice was 30 days, active through 2026-12-26. Secret values and access-key values were not written to this handoff, source files, logs, or chat.
+
+Only the four R2 environment variables were merged into the exact Render production service `srv-da9pl91f2nfc7388d150` in workspace `tea-d5uiuknfte5s73c3b0f0`; no replacement of the existing environment-variable set occurred. Render deployment `dep-dc4a7rei0phs739jlt1g` was triggered and became live. Render logs confirmed the new instance had all required R2 variable names present and started the R2 backend. A pre-live storage check still reflected the prior instance; after the new instance was live, both public hosts returned `backend:r2`, `reachable:true`, `error:null` from `/api/health/storage`. Both hosts also continued to return readiness `status:ok`, `db:true`, and `catalog:true`.
+
+Status: in progress — R2 blocker resolved; SEO PR review/deployment and broader A-to-Z work remain open
+Last completed: Created the trynex-only R2 credential, updated only the four exact Render variables, waited for deployment `dep-dc4a7rei0phs739jlt1g`, and verified R2 reachability on custom and Render hosts.
+Stopped at: After successful GET-only R2 verification; no upload or customer/private-object mutation was attempted.
+Files/areas changed: Render production environment variables only (four R2 values); `TODO.md` and this handoff. Cloudflare bucket data, CORS, public access, DNS, Pages, Neon, catalog, orders, payments, and customers were not changed.
+Remaining work: Preserve the token until controlled rotation before 2026-12-26; complete PR #109 review/merge and production SEO route checks; continue product/SEO/content/admin/Design Studio audit.
+Blocker: No active R2 reachability blocker. PR #109 still awaits normal review approval; local broader work remains pending that release gate.
+Next safe action: Review and approve PR #109 through GitHub. After merge, verify the active production Pages deployment and raw metadata/404 behavior. Separately schedule a controlled R2 credential rotation before expiry; do not submit an order/payment or apply migration 008.
+Verification: Cloudflare bucket/token metadata was read in the authenticated browser; Render deployment became live; both `https://trynext.shop/api/health/storage` and the Render origin returned `{"backend":"r2","portable":true,"reachable":true,"error":null}`; both readiness endpoints remained healthy. No secrets were persisted.
+
+
+## 2026-11-26 — Post-repair Render log audit
+
+Read-only Render log and event inspection covered the exact production service `srv-da9pl91f2nfc7388d150` from the R2 repair deployment through 2026-11-26T21:35:30Z. Deployment `dep-dc4a7rei0phs739jlt1g` ended with `deployStatus:succeeded`; the build also ended successfully. The new instance started on port 8082, connected to the approved Neon primary with the transactional schema verified, reported all required R2 variable names present, selected the `r2` backend, and served readiness/storage/liveness requests with HTTP 200. R2 health checks remained successful after the restart.
+
+No lingering R2 connection error, Neon connection failure, request 5xx, crash loop, or unclean shutdown was found. The log audit did find one non-fatal startup database migration error: the application attempted to add `utm_source`, `utm_medium`, and `utm_campaign` to `orders`, but the Neon runtime role is not the table owner (`must be owner of table orders`). The application logged that UTM columns may be missing, then continued; the separate migration runner completed with `appliedCount:0` and `totalFiles:8`. This was not changed during the log-only inspection because changing schema ownership or applying a migration requires a separate controlled database decision.
+
+Known non-fatal warnings were also present: optional `GOOGLE_CLIENT_ID` and `FACEBOOK_APP_ID` are unset, and node-postgres warned that `sslmode=prefer`, `require`, and `verify-ca` are treated as aliases for `verify-full` in the current driver. These did not prevent startup or database connectivity. Render's informational port-detection notice on 8082 is expected and not an application error.
+
+Status: in progress — post-repair service healthy; non-fatal startup warnings documented
+Last completed: Read-only Render application logs and service events audited after the R2 deployment.
+Stopped at: No production code, schema, credentials, OAuth configuration, or provider settings changed during this audit.
+Files/areas changed: This handoff only.
+Remaining work: Decide separately whether to address the table-owner/UTM migration path, normalize the PostgreSQL SSL configuration, or configure optional social-login credentials. Do not treat these as R2 blockers.
+Blocker: None for current R2 connectivity or service availability. The UTM-column ownership issue remains a separate database migration follow-up.
+Next safe action: Keep the current healthy deployment unchanged; create a separate reviewed migration/configuration task for the UTM ownership and SSL warning if those features are required. Do not apply schema ownership changes or submit an order/payment from this log audit.
+Verification: Render events showed build and deploy succeeded; post-restart logs showed Neon primary connection, required R2 variables present, `storageBackend:r2`, server listening, and HTTP 200 health requests. No secret values were recorded.
+
+
+## 2026-11-27 — Checkout/payment remediation completed locally
+
+The checkout recovery changes are complete in the local worktree on branch `manus/az-remediation`; production has not yet received this code. The frontend now protects the acknowledged post-order gateway/success flow from the empty-cart redirect, while failed order creation releases the guard. COD and card-on-delivery semantics remain preserved, including zero due now and the full card amount due at delivery. Wallet and bank flows continue retaining the cart until evidence submission.
+
+Payment instructions are now visible before confirmation and repeated in the review step. bKash, Nagad, Rocket, and uPay show the configured receiver number, the selected full-payment or 25%-advance amount, and the remaining balance when applicable. Bank transfer shows configured bank/account details and the amount/balance. Card explicitly communicates card-on-delivery timing and that no card details are collected online. COD communicates its advance and delivery balance. Gateway copy distinguishes full payment from 25% advance, and bank transfer no longer shows the irrelevant wallet sender-last-four field.
+
+The backend now uses `buildPaymentEvidenceNotes()` to normalize and replace prior payment-evidence fields deterministically on retry instead of appending duplicate evidence. Existing contact verification, payment-method validation, private proof-path validation, and order/payment status behavior were preserved. Focused regressions cover the frontend post-order/cart guard, review payment details, and backend evidence replacement/sanitization.
+
+Status: checkout/payment remediation implemented and verified locally; awaiting controlled commit, PR review, CI, merge, and production deployment.
+Last completed: Reviewed the scoped four-file diff; restored tracked manifests after the temporary ARM64 build dependency; updated TODO; confirmed no real order, payment, evidence upload, inventory, setting, customer, or provider mutation occurred.
+Stopped at: Before creating the release commit or opening the checkout PR.
+Files/areas changed: `artifacts/trynex-storefront/src/pages/Checkout.tsx`, `artifacts/trynex-storefront/src/commerce-recovery.regressions.test.ts`, `artifacts/api-server/src/routes/orders.ts`, `artifacts/api-server/src/routes/orders.create.test.ts`, plus this handoff and `TODO.md`.
+Remaining work: Re-run final status/diff checks, create a controlled attributed commit on `manus/az-remediation`, push through the authorized GitHub integration, open the scoped PR, wait for active-app/CI/security/preview checks, and merge only through normal review. After approved deployment, verify the exact Render SHA and repeat GET-only health/readiness/storage/catalog/SEO checks plus a reversible browser checkout-entry/payment-detail smoke test. Continue the broader A-to-Z frontend/backend/SEO/content/admin/Design Studio work separately.
+Blocker: No active local checkout blocker. Production still runs the pre-remediation checkout until review and deployment. Durable order-idempotency migration `008_add_order_idempotency_keys.sql` remains unapplied and `DURABLE_ORDER_IDEMPOTENCY=true` remains disabled. Do not submit an order or payment.
+Next safe action: Run the final repository checks, commit only the scoped checkout files and documentation with `Co-authored-by: Manus <dev-agent@manus.ai>` if required by the repository attribution rule, then open the controlled PR without force-pushing or merging outside normal review.
+Verification: Storefront typecheck passed; full storefront suite passed (40 files / 264 tests); API typecheck and production bundle passed; API order/idempotency tests passed (27/27); focused storefront checkout tests passed (13 tests); focused backend order/payment-evidence tests passed (16 tests); storefront production build passed after a temporary ARM64-only optional binding install and tracked manifests were restored unchanged; `git diff --check` passed; live empty-cart checkout-entry smoke test routed to `/cart` without submitting an order/payment.
+
+## 2026-11-27 — PR #109 checks passed for checkout remediation
+
+Commit `9fec08d8ba423c189cf8af932a01562830d71d7a` was pushed normally to the existing authorized `manus/az-remediation` branch and PR #109 was updated to cover SEO and checkout payment recovery. On the exact commit, all four required checks passed: Cloudflare Pages, Active app verification, CI build-and-check, and CI security-scan. No order, payment, proof upload, production data, provider setting, or credential was changed.
+
+Status: ready for review — PR #109 open, checks green, not merged.
+Last completed: Pushed the corrected checkout commit, updated the PR title/body, and waited for the refreshed check suite; 4 successful, 0 failing, 0 pending.
+Stopped at: Before normal human review/approval and merge.
+Files/areas changed: PR metadata plus the existing checkout remediation files and durable records already committed in `9fec08d`; no new application change after the green checks.
+Remaining work: Obtain review approval and merge normally; wait for the exact production Render deployment; then perform GET-only verification of the exact SHA, health/readiness/storage/catalog/SEO endpoints on both public hosts and a reversible browser checkout-entry/payment-detail smoke test. Continue broader A-to-Z work after this release gate.
+Blocker: Review/approval is pending. Durable order-idempotency migration `008_add_order_idempotency_keys.sql` remains unapplied and `DURABLE_ORDER_IDEMPOTENCY=true` remains disabled. Do not submit an order or payment.
+Next safe action: Review PR #109 at https://github.com/georgelsmith333-hub/New-Trynext/pull/109 and merge only through the normal GitHub review path after approval; then verify the active deployment before making any production claim.
+Verification: Exact PR head `9fec08d8ba423c189cf8af932a01562830d71d7a`; Cloudflare Pages, Active app verification, CI build-and-check, and CI security-scan all passed; local typechecks/builds/tests and live empty-cart GET-only smoke evidence remain recorded above.
+
+
+## 2026-11-27 — Pages API fall-through diagnosis
+
+The merged checkout release is live on Render deployment `dep-dc4aq68473hc739d6eb0` and Pages production deployment `8b8a0538-cd3d-4e62-9c0b-67a0c6987e11`, both at merge SHA `9524d2dc4714a550b5e46543ce0dbc887aa5fc28`. GET-only checks showed the Render origin returning the expected JSON catalog/settings/health, while the Pages production, Pages preview, and `trynext.shop` `/api/*` paths returned the SPA HTML with HTTP 200 and no gateway headers. This is why the browser showed zero products and why checkout could not be live-verified through the custom domain.
+
+The confirmed source cause is `artifacts/trynex-storefront/public/_redirects`: its global `/* /index.html 200` rule intercepted `/api/*` before the Pages Function gateway. The narrow correction removes only that wildcard and preserves `/sitemap.xml -> /api/sitemap.xml 301`. No provider or application data was changed.
+
+Status: in progress — routing correction ready for controlled PR
+Last completed: Confirmed Pages deployment/project configuration read-only; compared production/preview/custom-domain API responses with the healthy Render origin; removed the API-intercepting wildcard redirect locally; storefront TypeScript and focused Pages middleware/gateway/SEO tests passed (13/13).
+Stopped at: Before committing/pushing the routing-only correction from a fresh branch based on merged `origin/main`.
+Files/areas changed: `artifacts/trynex-storefront/public/_redirects`, `TODO.md`, and this handoff.
+Remaining work: Create the fresh controlled PR; wait for CI/Pages checks; verify JSON API responses, 70-product catalog, settings, health/readiness/storage, sitemap/robots, and the reversible browser checkout/payment-detail smoke test without submitting an order or payment.
+Blocker: Local Vite production build is blocked by the known missing ARM64 optional `@tailwindcss/oxide` binding; CI/Pages builds use the correct environment. Do not add the temporary native package to tracked manifests.
+Next safe action: Branch from `origin/main`, commit the one-line redirect correction with the required attribution, push normally, and open the routing PR. Keep migration 008 unapplied and durable order idempotency disabled.
+Verification: Direct GETs showed Pages production/preview/custom-domain `/api/*` HTML fall-through and Render JSON success; storefront typecheck passed; `functions/middleware.test.ts`, `functions/seo-guides.test.ts`, and `functions/gateway.test.ts` selection passed 13/13; `git diff --check` passed. No order, payment, proof upload, upload, inventory, customer, settings, database, or provider mutation occurred.
+
+
+## 2026-11-27 — Pages API duplicate-route follow-up
+
+PR #110 merged as `de997a6c08146f271844ad3bf91406a9213f0657`, and Pages deployment `9d9d0386-9d43-4b24-ae3e-da095a926437` completed successfully. GET-only verification showed the root Pages Functions bundle is active: `/custom-mugs-bangladesh` returned the route-aware HTML, but `/api/*` returned a Pages 404 on the deployment URL. The custom domain still served the previous SPA response while its alias propagated.
+
+The remaining source anomaly is two identical API catch-all Function files: the authoritative root `functions/api/[[path]].ts` and a duplicate nested `artifacts/trynex-storefront/functions/api/[[path]].ts`. The root Functions bundle is demonstrably active because the root custom-category Function and middleware work. A follow-up branch removes only the nested duplicate and points its unit test to the root gateway, leaving one authoritative `/api` route and preserving gateway behavior. No provider setting or production data was changed.
+
+Status: in progress — duplicate-route correction ready for controlled PR
+Last completed: Verified Cloudflare’s official `[[catchall]]` multipath convention; confirmed root Pages Functions are active; isolated the API-only 404; created the follow-up branch and removed the duplicate nested API Function source.
+Stopped at: Before focused test, commit, PR, and deployment verification for the duplicate-route correction.
+Files/areas changed: `artifacts/trynex-storefront/functions/api/[[path]].ts` removed; `artifacts/trynex-storefront/functions/api/gateway.test.ts` now imports the root gateway; this handoff.
+Remaining work: Run focused tests; commit/push/open PR; wait for green checks; merge normally; verify the new Pages deployment and custom-domain JSON APIs before browser checkout verification.
+Blocker: The custom-domain Pages alias has not yet propagated the previous deployment, and `/api` remains unverified until the duplicate-route correction is deployed. Local Vite build remains blocked by the known sandbox ARM64 Tailwind Oxide binding.
+Next safe action: Complete the duplicate-route PR and repeat GET-only API, catalog, settings, health, sitemap, robots, and reversible browser checks. Do not submit an order/payment or apply migration 008.
+Verification: Pages deployment `9d9d0386` is live; root category Function/middleware route works; deployment `/api/*` returns 404; Render origin remains healthy JSON. No order, payment, proof upload, upload, inventory, customer, settings, database, or provider mutation occurred.
+
+
+## 2026-11-27 — Pages duplicate-route PR gate correction
+
+PR #111 was opened from commit `f890ded` after removing the duplicate nested API Function and redirecting its gateway test to the root gateway. Cloudflare Pages and security checks passed, but CI/build and active-app verification failed at `check:deployment-source-parity` because that checker still required the intentionally deleted nested API Function path.
+
+Status: in progress — corrective commit ready to push
+Last completed: Updated `scripts/check-deployment-source-parity.mjs` to validate the repository-root `functions/api/[[path]].ts` as the sole authoritative gateway, while retaining root/nested gateway-config parity and the retired mobile-host guard. No duplicate route was restored.
+Stopped at: After local parity and focused gateway/middleware/SEO/cache verification; before pushing the corrective commit and waiting for refreshed PR checks.
+Files/areas changed: `scripts/check-deployment-source-parity.mjs`, plus the PR #111 duplicate-route correction files and this handoff.
+Remaining work: Commit/push the parity-gate correction; wait for refreshed Cloudflare Pages, Active app verification, CI build, and security checks; merge normally only when green; then verify deployment/custom-domain JSON APIs and the reversible checkout payment-detail flow without submitting an order or payment.
+Blocker: PR #111 is not mergeable until refreshed CI and active-app checks pass. Local Vite build remains blocked by the known sandbox ARM64 optional Tailwind Oxide binding; do not add temporary native packages to tracked manifests.
+Next safe action: Push the corrective commit to PR #111, wait for all checks, then perform only GET/read-only live verification before browser checkout inspection. Keep migration 008 unapplied and durable order idempotency disabled.
+Verification: `pnpm run check:deployment-source-parity` passed; focused Pages gateway/middleware/SEO/cache tests passed 39/39; `git diff --check` passed. No order, payment, proof upload, upload, inventory, customer, settings, database, or provider mutation occurred.
+
+
+## 2026-11-27 — Pages stale-build-output follow-up
+
+The duplicate-route PR #111 merged normally as `c77015c5fb16a53be8cb853ddd3a166244af19ea`. Pages deployment `20fe6d19-7c6a-4209-8df1-095e01a8c33c` eventually became active, and its build log confirmed the root Functions directory was uploaded. However, GET-only probes still returned SPA HTML for `/api/*` and `/sitemap.xml` on both the deployment URL and `trynext.shop`.
+
+Diagnosis: the deployed build artifact still contained `artifacts/trynex-storefront/dist/_redirects` with the old `/* /index.html 200` rule, even though the tracked source `public/_redirects` now contains only the sitemap redirect. This is consistent with stale Pages/build-cache output because Vite does not remove arbitrary old files from an existing `dist` directory before copying `public/`. No provider setting or production data was changed.
+
+Status: in progress — clean-build follow-up ready for PR
+Last completed: Created branch `fix/pages-clean-build` from merged `origin/main` and changed the storefront build script to run `rm -rf dist` before Vite build, preventing stale redirect artifacts from surviving a cached build directory.
+Stopped at: Before local validation, commit, PR, deployment, and final live JSON verification.
+Files/areas changed: `artifacts/trynex-storefront/package.json`, plus this handoff.
+Remaining work: Verify the clean-build behavior and focused tests; commit/push/open a controlled follow-up PR; wait for Pages/CI/active-app/security checks; then verify the new deployment URL and custom domain for JSON API, sitemap, robots, catalog, readiness, and storage before any checkout browser inspection.
+Blocker: Current merged deployment still serves SPA HTML for API paths until the clean-build follow-up deploys. Local Vite build remains blocked by the known sandbox ARM64 optional Tailwind Oxide binding; do not add temporary native packages to tracked manifests.
+Next safe action: Complete the clean-build follow-up through normal PR review and perform GET-only live verification. Do not submit an order/payment, apply migration 008, or enable durable idempotency.
+Verification: Cloudflare deployment logs show `Found Functions directory at /functions. Uploading.` and successful deployment, while direct GET probes show `/api/*` and `/sitemap.xml` still rewritten to `index.html`. No order, payment, proof upload, upload, inventory, customer, settings, database, or provider mutation occurred.
+
+
+## 2026-11-27 — Pages API named-catchall follow-up
+
+The PR #112 clean-build deployment `ecaea2dc-c046-46f1-99dd-8ad272b7b3fd` completed successfully, but GET-only probes still returned the SPA HTML for `/api/*` and `/sitemap.xml` on both the deployment URL and custom domain. The deployment logs confirm `/functions` was found and uploaded; the tracked source redirect contains only `/sitemap.xml -> /api/sitemap.xml 301`, and the clean build removes stale `dist` files. The remaining evidence points to the nested API route filename not matching in the Pages runtime.
+
+Status: in progress — named-catchall follow-up ready for controlled PR
+Last completed: Created `fix/pages-api-catchall` from merged `origin/main`, renamed the authoritative root route from `functions/api/[[path]].ts` to `functions/api/[[catchall]].ts` following Cloudflare’s documented named multipath convention, updated the gateway test and parity checker, and made the handler accept both `params.catchall` and legacy `params.path`.
+Stopped at: Before focused validation, commit, PR, deployment, and live GET-only verification.
+Files/areas changed: `functions/api/[[catchall]].ts` renamed/updated, `artifacts/trynex-storefront/functions/api/gateway.test.ts`, `scripts/check-deployment-source-parity.mjs`, plus this handoff.
+Remaining work: Run parity/typecheck/focused tests; commit/push/open a controlled PR; wait for all hosted checks; merge normally only when green; then verify deployment/custom-domain JSON API, sitemap, robots, catalog, readiness, and storage before browser checkout inspection.
+Blocker: API JSON remains unavailable through Pages until the named-catchall correction is deployed. Do not perform checkout submission, payment, proof upload, or any production mutation. Keep migration 008 unapplied and durable idempotency disabled.
+Next safe action: Complete the named-catchall PR and repeat GET-only live verification. If API paths still fall through after this explicit route correction, stop and inspect the Pages project’s route/build configuration rather than making further speculative source changes.
+Verification: PR #112 hosted Pages, active-app, CI, and security checks passed; its deployment served the storefront but not API JSON. No order, payment, proof upload, upload, inventory, customer, settings, database, or provider mutation occurred.
+
+
+## 2026-11-27 — Post-merge Pages routing diagnosis
+
+PR #113 (`fix/pages-api-catchall`) merged normally as commit `657b2ab0d9c56d3812ec9e5c92815e06dccd4f56`. The resulting production Pages deployment is `97e7d2b7-d2a8-4ab2-86c6-fd5b647cd226` at `https://97e7d2b7.trynext-shop-new.pages.dev`; its queued, initialize, clone, build, and deploy stages all completed successfully. The deployment is tied exactly to the merged commit and reports `uses_functions: true`.
+
+Local release verification passed: deployment-source parity, storefront typecheck, 39/39 focused gateway/middleware/SEO/cache tests, stale `[[path]]` reference scan, and `git diff --check`. All four required hosted checks passed: Cloudflare Pages, Active App verification, CI build-and-check, and security scan. No order, payment, payment-proof, upload, inventory, customer, settings, database, or provider mutation occurred.
+
+GET-only probes against both the deployment URL and `https://trynext.shop` still return `200 text/html` SPA HTML for `/api/products`, `/api/settings`, `/api/categories`, `/api/health/readiness`, `/api/health/storage`, and `/sitemap.xml`. `/robots.txt` returns `200 text/plain` as expected. This means the named-catchall rename and clean-build correction did not restore API route invocation.
+
+Configuration inspection confirms the live Pages project is configured with root `/`, destination `artifacts/trynex-storefront/dist`, the expected GitHub repository and `main` production branch, `uses_functions: true`, and the expected Wrangler configuration hash. Deployment logs confirm Wrangler found `/functions`, uploaded the Functions bundle, parsed one redirect rule, and completed deployment successfully. The authoritative Cloudflare routing documentation confirms `functions/api/[[catchall]].ts` is the correct multipath filename convention. The remaining blocker is therefore Pages runtime route invocation/route configuration or another platform-level precedence issue, not stale build output or an unverified source filename.
+
+Status: blocked — source-level routing hypotheses exhausted; Pages configuration/runtime investigation required
+Last completed: Merged PR #113, verified deployment success and hosted checks, ran the required GET-only matrix on deployment and custom-domain hosts, and inspected the live Pages project configuration and deployment logs.
+Stopped at: After confirming API and sitemap still fall through to SPA HTML; before any further source edit or checkout browser inspection.
+Files/areas changed: Named catch-all route and related tests/parity/handoff files were merged in PR #113; this handoff and TODO now record the live blocker.
+Remaining work: Inspect Pages route/invocation configuration and deployment route manifest using Cloudflare-supported diagnostics; only after `/api/*` returns JSON may authenticated browser checkout-detail inspection resume. Broader A-to-Z work remains deferred behind this production API gate.
+Blocker: Pages serves the SPA for all tested API and sitemap paths despite successful Functions upload and `uses_functions: true`. Do not make speculative source route edits, submit an order/payment/proof/upload mutation, apply migration 008, or enable durable order idempotency.
+Next safe action: Diagnose the live Pages invocation boundary/configuration, preferably by inspecting the generated `_routes.json`/function route manifest or using an isolated supported Pages deployment configuration check. If a configuration change is required, make it as a separately reviewed, reversible release.
+Verification: PR #113 hosted checks 4/4 passed; deployment `97e7d2b7` stage success; live GET-only matrix: API 5/5 HTML fallback on both hosts, sitemap HTML fallback on both hosts, robots plain text on both hosts. No production mutation occurred.
+
+## 2026-11-27 — Pages API routing incident resolved
+The production outage was isolated to Cloudflare Pages API invocation: the Render origin remained healthy, but Pages served the SPA shell for `/api/*` and `/sitemap.xml`. PR #115 merged normally as commit `16ad1f3dd8d8f880762b683ae91b8c4c064a35f8` (short `16ad1f3`) after all four hosted checks passed: Cloudflare Pages, Active App verification, CI build-and-check, and CI security scan. The focused repair dispatches `/api`, `/api/*`, and `/sitemap.xml` through the authoritative root gateway from the global Pages middleware before static fallback; ordinary site, crawler, and non-API behavior remains unchanged.
+
+Pages production deployment `34eeda67-571f-4a61-a4b2-b5165ce021ff` (`https://34eeda67.trynext-shop-new.pages.dev`) was created from the exact merge commit. It briefly returned a propagation 404, then became active. GET-only probes now pass on the deployment hostname, `https://trynext.shop`, and `https://www.trynext.shop`: `/api/products`, `/api/settings`, `/api/categories`, and `/api/health/readiness` return HTTP 200 JSON; `/sitemap.xml` returns HTTP 200 XML. With `limit=100`, both the deployment hostname and custom domain return exactly 70 products and 6 categories. The readiness response reports `status=ok`, `db=true`, and `catalog=true`. No order, payment, proof upload, upload, inventory, customer, settings, database, or provider mutation occurred.
+
+Status: in progress — production API outage resolved; checkout-detail verification remains
+Last completed: Merged PR #115, waited for deployment `34eeda67`, and verified JSON/XML responses and the approved 70-product/6-category catalog on all three public hosts.
+Stopped at: Before the allowed authenticated reversible checkout-detail inspection; no order/payment/proof/upload submission is allowed.
+Files/areas changed: `functions/_middleware.ts` and this handoff; PR #115 / commit `16ad1f3`.
+Remaining work: Perform only reversible authenticated checkout-detail inspection for payment instructions and post-order gateway protection; continue broader A-to-Z work after that release gate.
+Blocker: None for the Pages API outage. Migration 008 remains unapplied and `DURABLE_ORDER_IDEMPOTENCY` remains disabled. Do not submit an order, payment, proof, upload, or other mutation.
+Next safe action: Run the non-mutating browser checkout inspection against the repaired custom domain, then document whether bKash/Nagad/uPay/Rocket/bank/card-on-delivery/full-payment/25%-advance details render before confirmation. If browser inspection requires a real submission, stop before it.
+Verification: PR #115 hosted checks 4/4 passed; Pages deployment `34eeda67` live; all three hosts passed API/settings/categories/readiness/sitemap GET-only probes; exact public catalog result 70 products and 6 categories on deployment and custom domain.
+
+
+## Product draft proposal recovery checkpoint (2026-12-04)
+
+```text
+Status: ready for review — local only, uncommitted, not deployed, not imported
+Last completed: Added a deterministic file-backed proposal manifest for exactly 60
+  additional product drafts: 10 short-sleeve T-shirts, 10 long-sleeve shirts,
+  10 hoodies, 10 caps, 10 mugs, and 10 canonical white sublimation water bottles.
+  Added the supplied BDT family price ranges as proposal values only. Added an
+  admin-authenticated, paginated review API and a read-only proposal panel inside
+  the existing Admin → Products page. Draft records explicitly remain
+  customerFacing=false, importable=false, and purchasable=false; no products table
+  rows, categories, stock, SKU, image, supplier, or commercial facts were created.
+Stopped at: After local validation, API bundle build, focused API tests, full
+  storefront tests, typechecks, and handoff update. The source remains on the
+  recovery/trynext-products-draft-2026-12-04 branch with no push, merge, import,
+  deployment, production database change, or publication.
+Files/areas changed:
+  - scripts/product_draft_source.py — six family definitions, ten concepts per
+    family, supplied ranges, and explicit unresolved-fact list.
+  - scripts/build_product_draft_proposals.py — reproducible manifest generator.
+  - scripts/validate_product_draft_proposals.py — exact count/range/fail-closed
+    validator.
+  - artifacts/api-server/src/catalog/productDraftProposals.ts — generated typed
+    60-draft manifest.
+  - artifacts/api-server/src/routes/productDraftProposals.ts — admin-only list
+    pagination and draft-detail endpoints; customer product routes are unchanged.
+  - artifacts/api-server/src/routes/productDraftProposals.test.ts — auth,
+    counts, ranges, pagination, detail, and unknown-draft tests.
+  - artifacts/api-server/src/routes/index.ts — mounts the review-only router.
+  - artifacts/trynex-storefront/src/pages/admin/AdminProducts.tsx — read-only
+    review panel with family range cards, pages 1–5, and unresolved-fact detail.
+Remaining work: Owner review of the 60 concepts and exact commercial values;
+  creation/review of real product imagery and any supplier/fit/material/stock/SKU
+  facts; explicit owner authorization before any approved draft is converted into
+  live product rows or customer-facing pages. Customer listing/detail APIs still
+  intentionally expose only existing persisted products.
+Blocker: Storefront production build was not completed in this ARM64 sandbox
+  because the environment is missing the pre-existing optional native module
+  lightningcss.linux-arm64-gnu.node. This is an environment dependency issue,
+  not a source error. API bundle build completed successfully. The temporary
+  Rollup ARM64 package used for local tests was not retained in package.json or
+  pnpm-lock.yaml.
+Next safe action: Review the local diff and proposal manifest, then explicitly
+  authorize any later approval/import step. If a production build is needed here,
+  restore the ARM64 lightningcss optional dependency through the package manager,
+  rerun the storefront build, and keep dependency metadata changes separate from
+  this recovery unless intentionally approved.
+Verification: product draft validator passed (60 drafts, 6 families, 10 each,
+  all supplied ranges and review-only flags); workspace library build passed;
+  API typecheck passed; storefront typecheck passed; API bundle build passed;
+  focused API tests passed (2 files, 12 tests); full storefront tests passed (40 files,
+  264 tests); git diff --check passed. No production data, orders, payments,
+  categories, or existing catalog rows changed.
+```
+
+## Product draft publication readiness checkpoint (2026-12-04)
+
+```text
+Status: ready for controlled publication — review-only source, no catalog activation
+Last completed: Re-read the complete local diff and project rules; inspected the
+  enabled GitHub connector and relevant disabled provider connectors; checked the
+  bound Manus Webdev project; compared all 60 draft names/slugs with the current
+  live catalog; and ran fresh non-mutating production GET checks.
+Stopped at: Before creating the publication commit, pushing the recovery branch,
+  opening/merging a PR, or applying any database migration/import.
+Files/areas changed: This handoff only after the prior proposal implementation.
+Remaining work: Publish the review-only admin/API source through the normal GitHub
+  PR and CI gate. Do not create sellable rows until the owner approves exact facts,
+  images, supplier/material/fit/stock/SKU data, and final prices. If a durable
+  database staging table is later required, add it separately with an idempotent,
+  rollback-safe migration and preserve the products table unchanged.
+Blocker: The current 60 drafts are intentionally not customer-facing and do not
+  contain enough verified commercial data for safe public activation. Neon, Render,
+  and Cloudflare built-in connectors are currently disabled/authorization-required
+  in this task, so no provider mutation or database import is claimed. The bound
+  Manus Webdev project is not the Trynext deployment: it reports no declared server,
+  database, domain, or deployment.
+Next safe action: Commit and push only the review-only recovery branch to
+  `georgelsmith333-hub/New-Trynext`; open a PR and wait for hosted checks. Merge or
+  trigger production only through the normal review gate, then verify that the live
+  public catalog remains unchanged and the admin panel/API is available.
+Provider identity findings (non-secret): GitHub remote is
+  `georgelsmith333-hub/New-Trynext`; the enabled GitHub connector permits read
+  access, but its metadata does not expose the authenticated email. The previously
+  verified Render target is service `trynext-lifestyle-main-render` in `Azim's
+  workspace` (`srv-da9pl91f2nfc7388d150`); no Render login email is exposed. The
+  previously verified Render-linked Neon source is project `trynex-main-backup`
+  (`small-mouse-64402656`) under the organization named
+  `improvewithamit@gmail.com`; current Neon connector authorization is not active.
+  The previously verified Cloudflare account ID is
+  `060a0f28c7f62affa5ac09be3b1dd1a9`; its login email is not exposed. These
+  identities are recorded for targeting only; no provider settings changed here.
+Live read-only baseline: `https://trynext.shop/api/health/readiness` returned 200
+  with `db:true` and `catalog:true`; `/api/products?limit=100&includeTotal=true`
+  returned exactly 10 products across T-Shirts, Hoodies, Mugs, Caps, and Custom
+  Orders; `/api/categories` returned those 5 categories; sitemap returned 200 XML.
+  The 60 draft names and slugs had zero collisions with the 10 live products.
+Verification: proposal validator and git diff check passed; API/storefront
+  typechecks passed; API bundle build passed. The focused Vitest command is blocked
+  only by the sandbox's missing pre-existing ARM64 Rollup optional module, and the
+  earlier full storefront test result remains 264/264 from the prior checkpoint;
+  CI on the x64 hosted runner is the authoritative test/build gate.
+```
+
+## Product draft release and live verification checkpoint (2026-12-04)
+
+```text
+Status: complete for review-only publication; product activation remains gated
+Last completed: Committed `1cce191` on the recovery branch, pushed it to GitHub,
+  opened PR #119, passed Cloudflare Pages plus Active App verification plus CI,
+  merged normally into `main` as `5a42e7e2b93f991f7aee1058a2eb8ab52d7a0bd5`,
+  and verified the merged deployment on both public hosts.
+Stopped at: Before any database migration/import, staging-table activation,
+  customer-facing product-row creation, stock/SKU assignment, or exact-price
+  approval. The published change is intentionally review-only.
+Files/areas changed: The merged source includes the deterministic 60-draft
+  manifest, admin-authenticated paginated review API/detail route, existing Admin
+  → Products review panel, proposal validator/tests, and this handoff. No
+  `products` or `categories` rows were inserted or updated.
+Remaining work: Obtain owner-approved imagery and verified supplier/material,
+  dimensions/capacity, fit/variants, print method, production time, stock, SKU,
+  delivery, and exact price facts. Only then design and separately approve an
+  idempotent staging/import migration that preserves the existing 10 products and
+  all other business data, with backup, duplicate detection, row-count checks, and
+  rollback evidence before any customer-facing activation.
+Blocker: The 60 concepts still lack the verified commercial facts required for
+  safe sellable listings. Neon, Render, and Cloudflare connectors were not mutated
+  in this task; the source code deployment succeeded through the existing GitHub-
+  connected paths. No database migration or catalog import was run.
+Next safe action: Owner reviews the 60 proposals in Admin → Products. If the
+  owner approves specific drafts with complete facts/assets, implement a separate
+  staging-table/import PR and rehearse it against a verified database source before
+  requesting/performing production activation. Do not treat proposal ranges as
+  final customer prices.
+Live verification: On `https://trynext.shop` and
+  `https://trynex-lifestyle-main-render.onrender.com`, the new
+  `/api/admin/catalog/product-drafts` route returns the expected unauthenticated
+  401; readiness returns 200 with `status:ok`, `db:true`, and `catalog:true`; the
+  public products endpoint returns exactly 10 products in one page; categories
+  returns exactly 5 categories; and sitemap returns 200 XML. The public storefront,
+  `/products`, and `/admin/products` routes return 200 and the Pages HTML exposes
+  the 2026-12-04 build marker. This confirms deployment without exposing draft
+  proposals publicly or changing the live catalog.
+Provider/account reporting: GitHub target is
+  `georgelsmith333-hub/New-Trynext`, PR #119 is merged, and the enabled connector's
+  authenticated email is not exposed by metadata. The verified Render target is
+  `trynext-lifestyle-main-render` in `Azim's workspace`; its login email is not
+  exposed. The verified Render-linked Neon source is
+  `trynex-main-backup` under the organization named `improvewithamit@gmail.com`;
+  the current Neon connector is not active. The verified Cloudflare account ID is
+  `060a0f28c7f62affa5ac09be3b1dd1a9`; its login email is not exposed. No secret
+  values were recorded.
+Verification: PR #119 hosted checks passed; main-branch Active App verification,
+  CI build-and-check, and security-scan passed; the Pages check passed; both live
+  hosts passed the final GET-only smoke matrix; public catalog count remained 10;
+  and the local worktree contains no unintended changes. No orders, payments,
+  customer data, stock, categories, database rows, or provider settings changed.
+```
+
+
+## Product draft database staging checkpoint (2026-12-04)
+
+```text
+Status: complete for review-only database staging; activation remains gated
+Last completed: Added the protected `product_draft_proposals` Drizzle table and
+  idempotent migration `009_add_product_draft_proposals.sql`; rehearsed the
+  additive migration on a temporary Neon branch; applied the verified table and
+  exact 60-row seed transaction to Neon project `trynex` production branch;
+  changed the authenticated admin draft list/detail routes to read database rows
+  with the typed manifest as a safe fallback; published through PR #120 and
+  follow-up PR #121.
+Stopped at: Final live verification after main merge `8d6cc30`; Cloudflare
+  production deployment for the staging implementation is healthy from commit
+  `6a8f67a`, and the API is serving the merged runtime with healthy readiness.
+Files/areas changed: `lib/db/src/schema/index.ts`,
+  `lib/db/migrations/009_add_product_draft_proposals.sql`,
+  `artifacts/api-server/src/routes/productDraftProposals.ts`, and this handoff.
+Remaining work: Owner review of the 60 proposals and collection/approval of
+  supplier, imagery, material, dimension/capacity, fit/variant, print method,
+  production time, stock, SKU, delivery, and exact-price facts before any
+  customer-facing activation.
+Blocker: None for review-only database staging. Product activation is correctly
+  blocked by unresolved commercial/product facts and must use a separate import
+  approval after backup, duplicate detection, idempotency, row-count checks, and
+  rollback evidence.
+Next safe action: Review the 60 database-backed rows in Admin -> Products. Do
+  not insert them into `products` until the owner approves complete product facts.
+Verification: Neon production baseline after transaction: 60 draft rows, 10
+  products, 5 categories, 74 orders, 40 customers, 0 unsafe draft flags, 0
+  invalid price ranges, and 6 families. Temporary-branch rehearsal passed the
+  same checks and was discarded. API typecheck and bundle build passed; hosted
+  PR #121 checks passed for active-app verification, CI build-and-check,
+  security scan, and Cloudflare Pages. Live `trynext.shop` readiness returned
+  200 with `db=true` and `catalog=true`; public products returned exactly 10;
+  unauthenticated draft endpoint returned the expected 401.
+```
+
+
+## Product activation checkpoint (2026-12-05)
+
+```text
+Status: complete — 60 staged products activated and published
+Last completed: Rehearsed the idempotent activation on a temporary Neon branch,
+  applied it to production, linked every staged draft to its product row, merged
+  PR #122 into main, and completed live customer/admin-boundary verification.
+Stopped at: After production activation, normal GitHub merge, hosted checks, and
+  live API/page verification.
+Files/areas changed: lib/db/src/schema/index.ts; lib/db/migrations/
+  010_activate_product_draft_proposals.sql; this handoff.
+Remaining work: None for the requested 60-product activation scope.
+Blocker: None.
+Next safe action: Manage launch stock, imagery, prices, and featured status from
+  the existing Admin Products panel as ordinary products; do not rerun the
+  activation migration manually outside the migration runner.
+Verification: Temporary Neon rehearsal passed with 70 products, 70 unique slugs,
+  10 activated rows per family, accurate category counts, valid prices/stock,
+  zero invalid draft links, and unchanged 74 orders/40 customers. Production
+  matched those checks. Live readiness returned HTTP 200 with db=true and
+  catalog=true; public product listing returned 70 products; pages 1/2/3
+  returned 24/24/22 products; one detail route per family returned HTTP 200;
+  water-bottles filtering returned 10 products; sitemap returned HTTP 200 with
+  60 activated product URLs; /admin/products returned HTTP 200; protected draft
+  API returned the expected HTTP 401. PR #122 hosted checks all passed:
+  Cloudflare Pages, active app verification, CI build-and-check, and security
+  scan. Main merge commit: 34ef48a8a816a2bd3c45439d4ea0c3717ddd8d7b.
+```
+
+
+## Unique catalog image checkpoint (2026-12-05)
+
+```text
+Status: in progress — production image attachment complete; source publication pending
+Last completed: Created and reviewed 60 distinct Bangladesh-focused catalog mockups,
+  uploaded each to a unique public CDN URL, and applied a guarded slug-based
+  production update to image_url and images for exactly the 60 activated products.
+Stopped at: After live database/API/customer/admin smoke verification, before the
+  normal GitHub PR, merge, and deployment freshness check.
+Files/areas changed: lib/db/migrations/011_attach_catalog_image_urls.sql;
+  generated-product-images/catalog_image_urls.json; scripts/
+  upload_catalog_images.py; scripts/build_fallback_catalog_mockups.py;
+  scripts/generate_missing_product_images.py; .gitignore; this handoff.
+  Large local image binaries remain ignored and were not committed.
+Asset provenance: 10 built-in image-generator assets, 1 Pollinations-generated
+  product asset, and 49 deterministic fallback illustrated mockups. The unused
+  Pollinations test asset was excluded. The built-in generator quota reset string
+  remains exactly 2026-12-05 06:00 UTC+06:00; do not claim all 60 assets are AI
+  generated or retry the built-in generator before that reset.
+Database change: the guarded update required exactly 60 activated slug/draft
+  matches, rejected collisions with non-target products, and changed only
+  products.image_url, products.images, and products.updated_at for those rows.
+  No original product, price, category, stock, order, customer, payment, or
+  variant data was changed. The committed migration is idempotent and will be
+  recorded by the normal migration runner on the next deployed startup.
+Remaining work: Stage/review the focused migration, manifest, uploader/fallback
+  scripts, and ignore rule; commit on the recovery branch; open the normal PR to
+  main; wait for hosted checks; merge through GitHub; then verify the deployed
+  source/edge freshness and repeat the live checks.
+Blocker: None for the image attachment or live runtime. Raw generated binaries are
+  intentionally not in Git because they are large; the stable CDN URLs are stored
+  in the migration and manifest.
+Next safe action: Run git diff --check and focused manifest/migration checks, commit
+  only the intended source artifacts, and publish through the normal PR path.
+Verification: CDN HEAD/GET checks passed for 60/60 URLs with HTTP 200 image MIME;
+  local manifest has 60 slugs and 60 unique URLs; production has 70 products,
+  60 activated products, 60 unique CDN image URLs, 60 matching images arrays, 0
+  missing activated images, 10 original products, 74 orders, and 40 customers.
+  Live /api/products returned 70 rows; pages 1/2/3 returned 200; water-bottles
+  filtering returned 200; six representative product details returned 200;
+  readiness, sitemap, and /admin/products returned 200; and the existing
+  non-mutating critical-flow verifier passed 30/30 on https://trynext.shop.
+```
+
+
+## Unique catalog image rollout completion (2026-12-05)
+
+```text
+Status: complete — unique catalog image rollout merged and live
+Last completed: Merged PR #124 into main as 8de1130 after all four PR checks
+  passed; post-merge CI and active-app verification also passed. The live API now
+  serves the 60 unique CDN image URLs for the 60 activated products.
+Stopped at: After final public verification. The production _migrations ledger
+  still shows 010 only because the API startup migration runner has not yet run
+  011 on a fresh API deployment; the equivalent guarded data update is already
+  applied and live, and 011 is present in main for the next normal startup.
+Files/areas changed: .gitignore; AGENT_HANDOFF.md; generated-product-images/
+  catalog_image_urls.json; lib/db/migrations/011_attach_catalog_image_urls.sql;
+  scripts/build_fallback_catalog_mockups.py; scripts/upload_catalog_images.py.
+  No large generated binaries were committed.
+Remaining work: None for the requested unique-image catalog scope. On the next
+  API restart/deploy, confirm the normal migration runner records
+  011_attach_catalog_image_urls.sql in _migrations; this is a bookkeeping/fresh
+  startup confirmation, not an image-data gap.
+Blocker: None.
+Next safe action: Keep the merged main deployment path active; optionally recheck
+  _migrations after the next API restart and keep the existing non-mutating live
+  smoke verifier as the regression check.
+Verification: PR #124 checks passed: Cloudflare Pages, active app verification,
+  CI build-and-check, and security scan. Post-merge main CI and active-app runs
+  passed on 8de1130. Live final checks passed: 70 products total; 60 activated;
+  60 unique activated image URLs; 0 missing images; 60/60 CDN URLs HTTP 200 with
+  image MIME; pages 1/2/3 HTTP 200; water-bottles filter HTTP 200; readiness,
+  sitemap, and /admin/products HTTP 200; six representative family detail routes
+  HTTP 200; and critical-flow smoke checks 30/30. Orders/customers remain 74/40.
+```
+
+
+## Checkout promo redemption incident checkpoint (2026-12-05)
+
+```text
+Status: ready for review — focused source fix verified locally, not yet deployed
+Last completed: Traced the customer-facing POST /api/orders HTTP 500 to
+  PROMO_ALREADY_USED at the virtual spin-promo redemption check. The checkout
+  auto-applied a stale localStorage spin_reward because successful checkout never
+  removed that browser copy; the API correctly found a prior redemption by the
+  customer's phone/email but incorrectly fell through to the generic 500 handler.
+Stopped at: After implementing and locally verifying the focused fix, before the
+  normal GitHub PR, merge, and Render production deployment.
+Files/areas changed: artifacts/api-server/src/routes/orders.ts now returns HTTP
+  409 promo_already_used with a safe retry message; orders.create.test.ts adds a
+  mocked non-mutating regression test; artifacts/trynex-storefront/src/pages/
+  Checkout.tsx clears the virtual reward after success or already-used rejection
+  and shows an actionable message after removing it.
+Remaining work: Commit, open the normal PR to main, wait for hosted checks, merge
+  normally, confirm the Render deployment, then repeat live readiness and the
+  non-mutating critical-flow checks. Recheck the separate studio NoSuchKey warning
+  independently; it was not the cause of this checkout failure.
+Blocker: None in source or local verification. The first local Vitest invocation
+  was blocked by a missing pnpm optional Rollup symlink; the existing package was
+  present and a temporary node_modules-only symlink restored test execution. No
+  tracked dependency or lockfile change was made.
+Next safe action: Publish only the three focused source/test changes through the
+  connected GitHub repository and verify the deployed customer path.
+Verification: API order suite passed 41 files / 281 tests including the new
+  already-used virtual-promo 409 regression; API typecheck and bundle build passed;
+  storefront typecheck passed; storefront tests passed 40 files / 264 tests;
+  git diff --check passed; and the non-mutating live critical-flow verifier passed
+  30/30 against https://trynext.shop before deployment. No order, payment,
+  customer, stock, or production database data was mutated.
+```
+
+
+## Checkout promo redemption fix rollout completion (2026-12-05)
+
+```text
+Status: complete — checkout recovery fix merged and live
+Last completed: Merged PR #126 normally after all four hosted checks passed and
+  confirmed Render deployment dep-dc9jh9sipgvc738ra2a0 is live for main merge
+  commit 6f7bb5d8562836f9dcb25c757c3e1ecb381721ec.
+Stopped at: After post-deploy readiness and non-mutating customer/admin smoke
+  verification.
+Files/areas changed: API promo error mapping, storefront stale spin-reward
+  cleanup and actionable error handling, focused API regression coverage, and
+  this handoff. No database migration was required.
+Remaining work: None for the checkout promo incident. The previously observed
+  NoSuchKey studio-original warnings remain a separate storage-data limitation;
+  they were not involved in this HTTP 500 and were not changed by this release.
+Blocker: None for the approved checkout scope.
+Next safe action: Keep the live smoke verifier as the regression check. If desired,
+  investigate missing studio originals separately without coupling that work to
+  order placement.
+Verification: PR #126 checks passed for Cloudflare Pages, active-app verification,
+  CI build-and-check, and security scan. Render deployment finished live at
+  2026-12-04T22:07:49.528Z. Production readiness returned HTTP 200 with the
+  Render origin; the post-deploy non-mutating critical-flow verifier passed 30/30
+  against https://trynext.shop. Local API tests passed 41 files/281 tests,
+  storefront tests passed 40 files/264 tests, API typecheck/build passed, and
+  storefront typecheck passed. The regression test confirms already-redeemed
+  virtual promos return 409 and insert no order. No production order, payment,
+  customer, stock, or catalog data was mutated during diagnosis or verification.
+```

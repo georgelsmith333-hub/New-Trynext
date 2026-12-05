@@ -14,3 +14,8 @@ out/
 
 # Local-storage uploads written by the API in dev
 artifacts/api-server/uploads/
+
+# Catalog mockup workbench assets stay outside the repository; retain only the
+# compact public URL manifest used by the guarded image migration.
+generated-product-images/*
+!generated-product-images/catalog_image_urls.json

@@ -77,6 +77,9 @@ export default function Checkout() {
   const [step, setStep] = useState<number>(1);
   const [checkoutStatus, setCheckoutStatus] = useState<CheckoutStep>('form');
   const [createdOrder, setCreatedOrder] = useState<Record<string, unknown> | null>(null);
+  // Once the order API has acknowledged an order, checkout owns the screen even
+  // if COD/card immediately clears the live cart.
+  const postOrderFlowRef = useRef(false);
   const [lastFour, setLastFour] = useState("");
   const [senderName, setSenderName] = useState("");
   const [bankReference, setBankReference] = useState("");
@@ -397,16 +400,16 @@ export default function Checkout() {
   // order therefore has the same 25% amount due now; this prevents a COD
   // selection from ever producing a zero-value "advance" order.
   const advanceAmount = Math.ceil(total * 0.25);
-  const amountDueNow = paymentMode === 'full' ? total : advanceAmount;
+  const amountDueNow = paymentMethod === 'card' ? 0 : paymentMode === 'full' ? total : advanceAmount;
 
   const displayTotal = checkoutStatus === 'form' ? total : snapshotRef.current.total;
   const displayAdvance = checkoutStatus === 'form' ? advanceAmount : snapshotRef.current.advance;
 
   useEffect(() => {
-    if (items.length === 0 && checkoutStatus === 'form') {
+    if (items.length === 0 && checkoutStatus === 'form' && !postOrderFlowRef.current && !createdOrder) {
       setLocation("/cart");
     }
-  }, [items.length, checkoutStatus, setLocation]);
+  }, [items.length, checkoutStatus, createdOrder, setLocation]);
 
   // Normalize the wallet selection before any conditional return. Keeping this
   // hook above the empty-cart branch prevents React error #310 when a cart is
@@ -423,7 +426,7 @@ export default function Checkout() {
   // We render a deterministic loading state instead of `return null` so
   // the user never sees a flash of empty checkout chrome before the
   // redirect lands.
-  if (items.length === 0 && checkoutStatus === 'form') {
+  if (items.length === 0 && checkoutStatus === 'form' && !postOrderFlowRef.current && !createdOrder) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="flex flex-col items-center gap-3 text-gray-400">
@@ -446,6 +449,7 @@ export default function Checkout() {
     const snapAdvance = Math.ceil(snapTotal * 0.25);
 
     snapshotRef.current = { total: snapTotal, advance: snapAdvance, shipping: snapShipping };
+    postOrderFlowRef.current = true;
 
     const { firstName, lastName, shippingUpazila, shippingUnion, shippingPostCode, shippingAddress, ...rest } = data;
     const customerName = `${firstName} ${lastName}`.trim();
@@ -472,7 +476,7 @@ export default function Checkout() {
       paymentMethod,
       notes: [
         rest.notes,
-        paymentMode === 'advance' ? 'Payment plan: 25% advance + cash on delivery' : 'Payment plan: full payment',
+        paymentMethod === 'card' ? 'Payment plan: card on delivery' : paymentMode === 'advance' ? 'Payment plan: 25% advance + cash on delivery' : 'Payment plan: full payment',
       ].filter(Boolean).join(' | '),
       items: items.map(i => ({
         productId: i.productId,
@@ -576,6 +580,11 @@ export default function Checkout() {
         // creation DB transaction. Calling it again would double-count earnings.
         localStorage.removeItem("trynext_ref_code");
       }
+      // Spin rewards are single-redemption virtual promos. Remove the browser
+      // copy after a successful order so a refresh cannot auto-apply it again.
+      if (promoApplied) {
+        try { localStorage.removeItem("spin_reward"); } catch { /* storage may be unavailable */ }
+      }
 
       if (wakingTimerRef.current) { clearTimeout(wakingTimerRef.current); wakingTimerRef.current = null; }
       setServerWaking(false);
@@ -605,6 +614,9 @@ export default function Checkout() {
         setCheckoutStatus('success');
       }
     } catch (err: any) {
+      // No order was acknowledged, so a later render should retain the normal
+      // empty-cart guard rather than treating this failed attempt as a gateway.
+      postOrderFlowRef.current = false;
       if (wakingTimerRef.current) { clearTimeout(wakingTimerRef.current); wakingTimerRef.current = null; }
       setServerWaking(false);
       const errBody = err?.data || err?.body || {};
@@ -621,6 +633,14 @@ export default function Checkout() {
         toast({
           title: "Promo code is no longer valid",
           description: "It may have expired or reached its limit. Your order total has been updated — please try again.",
+          variant: "destructive",
+        });
+      } else if (code === "promo_already_used") {
+        removePromo();
+        try { localStorage.removeItem("spin_reward"); } catch { /* storage may be unavailable */ }
+        toast({
+          title: "Promo reward already used",
+          description: serverMessage || "The saved promo reward was removed. Your total has been updated — please review it and try again.",
           variant: "destructive",
         });
       } else if (code === "self_referral") {
@@ -935,9 +955,11 @@ export default function Checkout() {
 
           <h1 className="text-4xl font-black font-display mb-2 text-gray-900">Order Received</h1>
           <p className="text-gray-400 mb-6 leading-relaxed text-sm">
-             {paymentMode === 'full'
+             {paymentMode === 'full' && paymentMethod !== 'card'
                ? "Full payment details were submitted. Our team will verify and confirm your order shortly."
-               : paymentMethod === 'cod'
+               : paymentMethod === 'card'
+                 ? "Your order is reserved. The full amount will be collected by card on delivery."
+                 : paymentMethod === 'cod'
                  ? "Your order is reserved. We'll contact you to collect the 25% advance, then deliver the balance by cash on delivery."
                  : "Your 25% advance details were submitted for verification. The remaining balance is due on delivery."}
           </p>
@@ -1009,7 +1031,17 @@ export default function Checkout() {
             );
           })()}
 
-          {paymentMethod === 'cod' ? (
+          {paymentMethod === 'card' ? (
+            <div className="p-4 rounded-2xl mb-4 text-left" style={{ background: 'rgba(124,58,237,0.06)', border: '1px solid rgba(124,58,237,0.18)' }}>
+              <p className="text-xs font-bold text-violet-700 mb-2 flex items-center gap-1.5">
+                <Info className="w-3.5 h-3.5" /> Card on Delivery
+              </p>
+              <div className="text-xs text-gray-500 space-y-1">
+                <p>Full amount due on delivery: <strong className="text-gray-900">{formatPrice(snapshotRef.current.total)}</strong></p>
+                <p>No card payment is due now.</p>
+              </div>
+            </div>
+          ) : paymentMethod === 'cod' ? (
             <div className="p-4 rounded-2xl mb-4 text-left" style={{ background: 'rgba(8,145,178,0.06)', border: '1px solid rgba(8,145,178,0.18)' }}>
               <p className="text-xs font-bold text-cyan-700 mb-2 flex items-center gap-1.5">
                 <Info className="w-3.5 h-3.5" /> Advance Required to Confirm
@@ -1124,7 +1156,9 @@ export default function Checkout() {
               <div className="mb-2">{theme.logo}</div>
               <p className="text-xs font-black uppercase tracking-widest text-gray-400 mb-1">Payment Gateway</p>
               <p className="text-sm text-gray-500">
-                {`Pay 25% advance via ${theme.name} — rest collected on delivery`}
+                {paymentMode === 'full'
+                  ? `Send the full order total via ${theme.name}`
+                  : `Pay 25% advance via ${theme.name} — rest collected on delivery`}
               </p>
             </div>
 
@@ -1143,7 +1177,7 @@ export default function Checkout() {
 
               <div className="rounded-2xl p-5 text-center" style={{ background: theme.light, border: `2px solid ${theme.border}` }}>
                 <p className="text-xs font-black uppercase tracking-widest mb-2" style={{ color: theme.primary }}>
-                  Send This Amount (25% Advance)
+                  {paymentMode === 'full' ? 'Send This Amount (Full Payment)' : 'Send This Amount (25% Advance)'}
                 </p>
                 <p className="text-6xl font-black font-display" style={{ color: theme.primary }}>
                   {formatPrice(amountToSend)}
@@ -1218,28 +1252,32 @@ export default function Checkout() {
               </div>
 
               <div>
-                <label htmlFor="payment-sender-last-four" className="block text-xs font-black uppercase tracking-wider text-gray-500 mb-2 mt-4">
-                  Sender Number — Last 4 Digits
-                </label>
-                <input
-                  id="payment-sender-last-four"
-                  type="tel"
-                  inputMode="numeric"
-                  maxLength={4}
-                  placeholder="e.g. 5678"
-                  aria-label="Last four digits of the number used to send payment"
-                  value={lastFour}
-                  onChange={e => {
-                    setPaymentSubmitError(null);
-                    setLastFour(e.target.value.replace(/\D/g, '').slice(0, 4));
-                  }}
-                  className={inputClass}
-                  style={{ ...inputStyle, letterSpacing: '0.5em', textAlign: 'center', fontSize: '1.5rem', fontWeight: 900 }}
-                />
-                  <p className="text-xs text-gray-500 mt-1.5">
-                  Use the last 4 digits of <strong>your own sending number</strong>, not our merchant number. Never enter your full number.
-                </p>
-                <p className="text-xs text-gray-400 mt-1">Example: if your sending number ends in 5678, enter <strong>5678</strong>.</p>
+                {isWalletMethod && (
+                  <>
+                    <label htmlFor="payment-sender-last-four" className="block text-xs font-black uppercase tracking-wider text-gray-500 mb-2 mt-4">
+                      Sender Number — Last 4 Digits
+                    </label>
+                    <input
+                      id="payment-sender-last-four"
+                      type="tel"
+                      inputMode="numeric"
+                      maxLength={4}
+                      placeholder="e.g. 5678"
+                      aria-label="Last four digits of the number used to send payment"
+                      value={lastFour}
+                      onChange={e => {
+                        setPaymentSubmitError(null);
+                        setLastFour(e.target.value.replace(/\D/g, '').slice(0, 4));
+                      }}
+                      className={inputClass}
+                      style={{ ...inputStyle, letterSpacing: '0.5em', textAlign: 'center', fontSize: '1.5rem', fontWeight: 900 }}
+                    />
+                    <p className="text-xs text-gray-500 mt-1.5">
+                      Use the last 4 digits of <strong>your own sending number</strong>, not our merchant number. Never enter your full number.
+                    </p>
+                    <p className="text-xs text-gray-400 mt-1">Example: if your sending number ends in 5678, enter <strong>5678</strong>.</p>
+                  </>
+                )}
 
                 <label className="block text-xs font-black uppercase tracking-wider text-gray-500 mb-2 mt-5">
                   Payment Screenshot (Optional)
@@ -1765,7 +1803,7 @@ export default function Checkout() {
                               type="button"
                               onClick={() => {
                                 setPaymentMethod(method);
-                                setPaymentMode('advance');
+                                if (method === 'card') setPaymentMode('full');
                               }}
                               className="relative flex flex-col items-center justify-center gap-2 p-4 rounded-2xl transition-all duration-200 focus:outline-none disabled:opacity-40"
                               style={{
@@ -1983,7 +2021,37 @@ export default function Checkout() {
                       <p className="text-sm font-bold text-gray-900">
                          {paymentMode === 'full' ? 'Full Payment' : '25% Advance + Pay on Delivery'}
                       </p>
-                       <p className="text-xs text-gray-500 mt-0.5">Via {theme.name}{paymentMethod === 'cod' ? ` (25% advance ${formatPrice(advanceAmount)})` : ''}</p>
+                      <p className="text-xs text-gray-500 mt-0.5">
+                        {paymentMethod === 'card'
+                          ? 'Card on delivery — no payment is due now.'
+                          : `Via ${theme.name}${paymentMethod === 'cod' ? ` (advance ${formatPrice(advanceAmount)})` : ''}`}
+                      </p>
+                      <div className="mt-3 rounded-xl border border-orange-100 bg-orange-50/60 p-3 text-xs text-gray-700 space-y-1.5">
+                        {paymentMethod === 'bkash' || paymentMethod === 'nagad' || paymentMethod === 'rocket' || paymentMethod === 'upay' ? (
+                          <>
+                            <p><strong>Send to:</strong> <span className="font-mono font-black">{effectivePaymentNumber || 'Not configured'}</span></p>
+                            <p><strong>Due now:</strong> {formatPrice(paymentMode === 'full' ? total : advanceAmount)}</p>
+                            {paymentMode === 'advance' && <p><strong>Remaining on delivery:</strong> {formatPrice(total - advanceAmount)}</p>}
+                            <p className="text-gray-500">After sending, enter the last 4 digits of your sending number and submit payment evidence.</p>
+                          </>
+                        ) : paymentMethod === 'bank' ? (
+                          <>
+                            <p><strong>Bank:</strong> {settings.bankName || 'Not configured'}</p>
+                            <p><strong>Account:</strong> {settings.bankAccountName || 'Not configured'} · <span className="font-mono">{settings.bankAccountNumber || 'Not configured'}</span></p>
+                            <p><strong>Due now:</strong> {formatPrice(paymentMode === 'full' ? total : advanceAmount)}</p>
+                            {paymentMode === 'advance' && <p><strong>Remaining on delivery:</strong> {formatPrice(total - advanceAmount)}</p>}
+                            <p className="text-gray-500">After transferring, provide the sender name and bank reference on the next screen.</p>
+                          </>
+                        ) : paymentMethod === 'card' ? (
+                          <p><strong>Due on delivery:</strong> {formatPrice(total)} by card at the POS machine. No card details are collected online.</p>
+                        ) : (
+                          <>
+                            <p><strong>Advance to confirm:</strong> {formatPrice(advanceAmount)}</p>
+                            <p><strong>Remaining on delivery:</strong> {formatPrice(total - advanceAmount)}</p>
+                            <p className="text-gray-500">Our team will contact you with the advance payment instructions.</p>
+                          </>
+                        )}
+                      </div>
                     </div>
                   </div>
 
@@ -2000,7 +2068,7 @@ export default function Checkout() {
                         </>
                       ) : (
                         <>
-                           Place Order ({formatPrice(amountDueNow)})
+                           {paymentMethod === 'card' ? 'Place Order (No payment due now)' : `Place Order (${formatPrice(amountDueNow)})`}
                         </>
                       )}
                     </button>
@@ -2095,7 +2163,13 @@ export default function Checkout() {
                   </div>
 
                   <div className="space-y-2 pt-1">
-                    {paymentMode === 'full' ? (
+                    {paymentMethod === 'card' ? (
+                      <div className="flex justify-between items-center p-3 rounded-xl"
+                        style={{ background: 'rgba(124,58,237,0.05)', border: '1px solid rgba(124,58,237,0.15)' }}>
+                        <span className="text-xs font-bold text-violet-700">Due on Delivery (Card)</span>
+                        <span className="font-black text-violet-700">{formatPrice(total)}</span>
+                      </div>
+                    ) : paymentMode === 'full' ? (
                       <div className="flex justify-between items-center p-3 rounded-xl"
                         style={{ background: 'rgba(232,93,4,0.04)', border: '1px solid rgba(232,93,4,0.12)' }}>
                         <span className="text-xs font-bold text-orange-600">Pay Now (Full — via {theme.name})</span>

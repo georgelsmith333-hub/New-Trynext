@@ -37,6 +37,7 @@ import systemHealthRouter from "./systemHealth";
 import secretsRouter from "./secrets";
 import automationRouter from "./automation";
 import smartMockupRenderRouter from "./smartMockupRender";
+import productDraftProposalsRouter from "./productDraftProposals";
 
 const router: IRouter = Router();
 
@@ -78,5 +79,6 @@ router.use(systemHealthRouter);
 router.use(secretsRouter);
 router.use(automationRouter);
 router.use(smartMockupRenderRouter);
+router.use(productDraftProposalsRouter);
 
 export default router;

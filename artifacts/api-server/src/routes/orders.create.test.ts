@@ -11,8 +11,10 @@ const fake = vi.hoisted(() => {
     product: { id: 5, name: "Test Tee", price: "500", discountPrice: null, imageUrl: null, stock: 50, variants: [] as unknown[] },
     promo: null as null | Record<string, unknown>,
     promoClaimed: true,
+    priorSpinUse: false,
     stockLeft: true,
     noProduct: false,
+    settings: [] as Array<{ key: string; value: string }>,
     inserted: [] as Record<string, unknown>[],
     promoUpdates: 0,
   };
@@ -36,6 +38,8 @@ vi.mock("@workspace/db", async (importActual) => {
   const rowsFor = (table: unknown): unknown[] => {
     if (table === actual.productsTable) return fake.noProduct ? [] : [fake.product];
     if (table === actual.promoCodesTable) return fake.promo ? [fake.promo] : [];
+    if (table === actual.ordersTable) return fake.priorSpinUse ? [{ id: 99 }] : [];
+    if (table === actual.settingsTable) return fake.settings;
     return [];
   };
   const select = () => ({
@@ -67,7 +71,7 @@ vi.mock("@workspace/db", async (importActual) => {
   return { ...actual, db: { ...tx, execute: () => Promise.resolve(undefined), transaction: (cb: (t: typeof tx) => unknown) => cb(tx) } };
 });
 
-import ordersRouter from "./orders";
+import ordersRouter, { buildPaymentEvidenceNotes } from "./orders";
 
 const app = express();
 app.use(express.json());
@@ -87,8 +91,10 @@ beforeEach(() => {
   fake.product = { id: 5, name: "Test Tee", price: "500", discountPrice: null, imageUrl: null, stock: 50, variants: [] };
   fake.promo = null;
   fake.promoClaimed = true;
+  fake.priorSpinUse = false;
   fake.stockLeft = true;
   fake.noProduct = false;
+  fake.settings = [];
   fake.inserted = [];
   fake.promoUpdates = 0;
 });
@@ -156,6 +162,19 @@ describe("POST /orders pricing", () => {
     expect(note.originalAssetUrls).toEqual([note.originalAssets[0].objectPath]);
   });
 
+  it("persists virtual free-shipping promo as zero shipping and an agreeing total", async () => {
+    fake.settings = [
+      { key: "freeShippingThreshold", value: "5000" },
+      { key: "shippingCost", value: "100" },
+    ];
+    const res = await request(app).post("/api/orders").send({ ...customer, promoCode: "FREEDELIV", items: [catalogItem(3)] });
+    expect(res.status).toBe(201);
+    expect(res.body.subtotal).toBe(1500);
+    expect(res.body.shippingCost).toBe(0);
+    expect(res.body.total).toBe(1500);
+    expect(fake.inserted[0]?.shippingCost).toBe("0");
+  });
+
   it("makes delivery free once the subtotal reaches the free-shipping threshold", async () => {
     const res = await request(app).post("/api/orders").send({ ...customer, items: [catalogItem(3)] });
     expect(res.status).toBe(201);
@@ -220,10 +239,52 @@ describe("POST /orders promo codes", () => {
     expect(fake.inserted).toHaveLength(0);
   });
 
+  it("answers 409 when a virtual spin reward was already redeemed by this customer", async () => {
+    fake.priorSpinUse = true;
+    const res = await request(app).post("/api/orders").send({ ...customer, promoCode: "SPIN10", items: [catalogItem(2)] });
+    expect(res.status).toBe(409);
+    expect(res.body.error).toBe("promo_already_used");
+    expect(res.body.message).toContain("already been used");
+    expect(fake.inserted).toHaveLength(0);
+  });
+
   it("never discounts below zero", async () => {
     fake.promo = { ...promo, discountType: "fixed", discountValue: "999999" };
     const res = await request(app).post("/api/orders").send({ ...customer, promoCode: "SAVE10", items: [catalogItem()] });
     expect(res.status).toBe(201);
     expect(res.body.total).toBe(0);
+  });
+});
+
+describe("payment evidence notes", () => {
+  it("replaces prior evidence instead of appending duplicate fields on retry", () => {
+    const first = buildPaymentEvidenceNotes("Customer note", {
+      paymentMethod: "bKash",
+      lastFourDigits: "12-34",
+      paymentProofUrl: "/api/storage/objects/proof-a",
+    });
+    const retry = buildPaymentEvidenceNotes(first, {
+      paymentMethod: "bKash",
+      lastFourDigits: "5678",
+      paymentProofUrl: "/api/storage/objects/proof-b",
+    });
+
+    expect(retry).toContain("Customer note");
+    expect(retry).toContain("Wallet/payment method: bkash");
+    expect(retry).toContain("Payment last 4 digits: 5678");
+    expect(retry).toContain("Payment proof: /api/storage/objects/proof-b");
+    expect(retry).not.toContain("1234");
+    expect(retry).not.toContain("proof-a");
+  });
+
+  it("keeps bank sender and reference details safe and deterministic", () => {
+    expect(buildPaymentEvidenceNotes("Payment plan: full payment", {
+      paymentMethod: "bank",
+      senderName: "Ayesha <Test>",
+      bankReference: "REF/2026 11",
+      promoCode: "save-10",
+    })).toBe(
+      "Payment plan: full payment | Wallet/payment method: bank | Sender name: Ayesha Test | Bank reference: REF202611 | Promo code: SAVE-10",
+    );
   });
 });
