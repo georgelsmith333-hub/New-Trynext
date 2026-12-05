@@ -219,6 +219,10 @@ Prepared but **not applied** (guardrail: live data needs a dry run and owner app
 one-product image fix. They are kept outside `lib/db/migrations/` because that folder
 auto-runs on deploy.
 
+- **SEO:** the sitemap no longer lists the placeholder or retired `/mockups/` (410)
+  image paths, and now lists up to 5 gallery images per product instead of only the
+  first (`routes/sitemap.ts`, 3 new tests; all 284 API tests pass).
+
 Still open: steps 4 and 6 (gallery derivatives / product-page polish) and the
 owner-gated live work in step 8. No credible way to create new product angles exists
 without an approved image source (see decisions in section 4).

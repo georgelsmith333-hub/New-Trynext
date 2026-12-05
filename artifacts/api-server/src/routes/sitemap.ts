@@ -21,6 +21,7 @@ router.get("/sitemap.xml", async (_req, res) => {
           slug: productsTable.slug,
           updatedAt: productsTable.updatedAt,
           imageUrl: productsTable.imageUrl,
+          images: productsTable.images,
           name: productsTable.name,
         })
         .from(productsTable)
@@ -124,9 +125,9 @@ router.get("/sitemap.xml", async (_req, res) => {
       xml += `    <lastmod>${lastmod}</lastmod>\n`;
       xml += `    <changefreq>weekly</changefreq>\n`;
       xml += `    <priority>0.8</priority>\n`;
-      if (product.imageUrl) {
+      for (const image of productSitemapImages(product.imageUrl, product.images)) {
         xml += `    <image:image>\n`;
-        xml += `      <image:loc>${escapeXml(toAbsoluteSiteUrl(product.imageUrl))}</image:loc>\n`;
+        xml += `      <image:loc>${escapeXml(toAbsoluteSiteUrl(image))}</image:loc>\n`;
         xml += `      <image:title>${escapeXml(product.name)}</image:title>\n`;
         xml += `    </image:image>\n`;
       }
@@ -217,6 +218,37 @@ function escapeXml(str: string): string {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&apos;");
+}
+
+const SITEMAP_IMAGES_PER_PRODUCT = 5;
+// The only /mockups/ folder production still serves (the rest answers 410).
+const APPROVED_MOCKUP_PREFIX = "/mockups/psd-master-v10/runtime-roles/";
+
+/** True when search engines can actually fetch this image. */
+export function isIndexableSitemapImage(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  const url = value.trim();
+  if (!url || /^(data|blob):/i.test(url) || /product-placeholder/i.test(url)) return false;
+  if (/^https?:\/\//i.test(url) || url.startsWith("//")) return true;
+  const path = url.split(/[?#]/, 1)[0];
+  return !(path.startsWith("/mockups/") && !path.startsWith(APPROVED_MOCKUP_PREFIX));
+}
+
+/** Primary image first, then gallery images, de-duplicated and capped. */
+export function productSitemapImages(imageUrl: unknown, images: unknown): string[] {
+  const gallery = Array.isArray(images) ? images : [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const candidate of [imageUrl, ...gallery]) {
+    if (!isIndexableSitemapImage(candidate)) continue;
+    const url = candidate.trim();
+    const key = url.split(/[?#]/, 1)[0].toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(url);
+    if (out.length >= SITEMAP_IMAGES_PER_PRODUCT) break;
+  }
+  return out;
 }
 
 function toAbsoluteSiteUrl(value: string): string {
