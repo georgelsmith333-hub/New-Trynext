@@ -5831,3 +5831,21 @@ Verification: pnpm run typecheck exit 0; storefront vitest 41 files / 274 tests 
   vite build passed (precache 116 entries, 2233 KiB); audit script passes (failed on
   the old seed); git diff --check clean. No live verification, no production change.
 ```
+
+## Homepage product-card responsive correction — 2026-12-07
+
+Status: ready for review — focused source fix verified locally; publication pending.
+
+Last completed: Tightened the shared `ProductCard` mobile action row so narrow two-column homepage/catalog cards can shrink safely, added explicit `min-width: 0` boundaries, stabilized the Add to Bag icon/text layout, and added a very-narrow fallback that stacks the actions instead of allowing them to overflow. The full product-detail purchase controls were not changed.
+
+Stopped at: After storefront TypeScript and focused regression verification, before creating the normal GitHub PR and deployment.
+
+Files/areas changed: `artifacts/trynex-storefront/src/components/ProductCard.tsx` and this handoff. No API, database, catalog, order, payment, storage, or deployment configuration changed.
+
+Remaining work: Create a focused branch from current `origin/main`, commit only the ProductCard correction and handoff, open the normal PR, wait for hosted build/check/security/Pages gates, merge normally if green, and verify the deployed homepage at narrow and desktop viewports. Do not alter full product-detail layout behavior.
+
+Blocker: The local production build cannot run in this ARM64 sandbox because the pre-existing optional `lightningcss.linux-arm64-gnu.node` binary is missing. TypeScript and the focused storefront regression test pass; hosted CI is the authoritative production build gate.
+
+Next safe action: Publish the focused responsive correction through the authorized GitHub review path, then perform non-mutating live homepage/product-card checks after deployment. Preserve all current product data, R2 image URLs, checkout behavior, and full product pages.
+
+Verification: Storefront `tsc --noEmit` passed; `src/truthful-social-proof.test.ts` passed 2/2; `git diff --check` passed. Production build was attempted and stopped only on the known missing ARM64 Lightning CSS optional binary.
