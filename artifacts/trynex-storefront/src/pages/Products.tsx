@@ -263,12 +263,12 @@ export default function Products() {
               </div>
 
               {/* Tab switcher */}
-              <div className="flex items-center gap-3 flex-wrap">
-                <div className="flex items-center bg-gray-100 rounded-2xl p-1 gap-1">
+              <div className="flex min-w-0 items-center gap-3 flex-wrap">
+                <div className="flex min-w-0 max-w-full items-center bg-gray-100 rounded-2xl p-1 gap-1 max-[480px]:gap-0.5">
                   <button
                     onClick={() => switchTab("all")}
                     className={cn(
-                      "relative flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl font-bold text-sm transition-all duration-300",
+                      "relative flex min-w-0 items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl font-bold text-sm transition-all duration-300 max-[480px]:gap-1 max-[480px]:px-2.5 max-[480px]:text-xs",
                       activeTab === "all"
                         ? "bg-white text-gray-900 shadow-sm"
                         : "text-gray-500 hover:text-gray-700"
@@ -289,16 +289,16 @@ export default function Products() {
                   <button
                     onClick={() => switchTab("offers")}
                     className={cn(
-                      "relative flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl font-bold text-sm transition-all duration-300",
+                      "relative flex min-w-0 items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl font-bold text-sm transition-all duration-300 max-[480px]:gap-1 max-[480px]:px-2.5 max-[480px]:text-xs",
                       activeTab === "offers"
                         ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-200"
                         : "text-gray-500 hover:text-orange-600"
                     )}
                   >
                     <Zap className={cn("w-3.5 h-3.5 sm:w-4 sm:h-4", activeTab === "offers" ? "animate-pulse" : "")} />
-                    <span className="whitespace-nowrap">Special Offers</span>
+                    <span className="whitespace-nowrap max-[480px]:text-[11px]">Special Offers</span>
                     <span className={cn(
-                      "text-[10px] font-black px-1.5 py-0.5 rounded-full",
+                      "text-[10px] font-black px-1.5 py-0.5 rounded-full max-[480px]:px-1 max-[480px]:text-[9px]",
                       activeTab === "offers" ? "bg-white/25 text-white" : "bg-orange-100 text-orange-600"
                     )}>
                       DEALS
