@@ -799,7 +799,7 @@ export default function Home() {
       </section>
         ),
         /* SPECIAL OFFERS + FEATURED PRODUCTS (right after the marquee) */
-        "products": (c) => settings.sectionFeaturedEnabled !== false && (<section className="py-20 px-4 bg-white" data-testid="section-special-offers">
+        "products": (c) => settings.sectionFeaturedEnabled !== false && (<section className="py-20 bg-white" data-testid="section-special-offers">
         <div className="container-wide mx-auto">
           {/* Promo banner */}
           <motion.div
