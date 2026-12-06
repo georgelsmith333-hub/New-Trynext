@@ -5886,3 +5886,17 @@ Blocker: None. Local storefront typecheck, focused regression test, and diff che
 Next safe action: Publish this focused catalog-shell correction through the normal GitHub review and Cloudflare Pages path. Preserve the already-correct mobile card actions and the unchanged product-detail controls.
 
 Verification: Exact-width live reproduction captured `/home/ubuntu/live-mobile-checks/products-360.png`, `products-375.png`, and `products-390.png`. At all three widths, cards stayed in two columns and showed full Add to Bag plus WhatsApp actions; the remaining measured overflow was the tab switcher at 360px/375px. Storefront `pnpm typecheck` passed; focused `truthful-social-proof.test.ts` passed 2/2; `git diff --check` passed.
+
+
+## Homepage featured-products container padding correction — 2026-12-07
+
+```text
+Status: ready for review — focused source correction and required static checks complete; PR and production release pending
+Last completed: Removed only the extra `px-4` horizontal padding from the homepage featured-products section in `artifacts/trynex-storefront/src/pages/Home.tsx`. The section retains `py-20` and `bg-white`; its nested `container-wide` remains the sole horizontal inset. The shared ProductCard implementation and all product-detail purchase controls are unchanged.
+Stopped at: After the source edit, successful storefront typecheck, focused truthful-social-proof test (2/2), diff check, and live baseline measurement; before commit/PR.
+Files/areas changed: `artifacts/trynex-storefront/src/pages/Home.tsx` and this appended checkpoint only. The branch `fix/homepage-product-cards-consistent-2026-12-07` is based on `origin/main` at `72cbf9a5bd3c24db8682b44a60538c35a78c478b`. No unrelated files are staged or changed.
+Remaining work: Commit only Home.tsx and AGENT_HANDOFF.md; push and open the normal PR to main; wait for Cloudflare Pages, Active App verification, CI build-and-check, and CI security-scan gates to pass; merge normally; then verify Pages production propagation, exact mobile/tablet/desktop layout, health/catalog endpoints, and one read-only product detail page. Append the final checkpoint with PR, merge, hosted gate, propagation, viewport and preservation results after verification.
+Blocker: Local Vite preview cannot start in this ARM64 sandbox because optional native Rollup, Lightning CSS, and Tailwind Oxide bindings are not installed. Test-only modules were fetched under `/tmp` and linked only into `node_modules`; no dependency manifest or lockfile was changed. Hosted CI and post-deploy browser checks remain authoritative.
+Next safe action: Commit the two intended files, open a focused pull request, and wait for all hosted gates before merge.
+Verification: `pnpm typecheck` passed. `pnpm exec vitest run src/truthful-social-proof.test.ts` passed 1 file / 2 tests after the temporary node_modules-only Rollup binary workaround. `git diff --check` passed. Installed Chromium + Playwright measured live production baseline before the change at 360px: homepage grid x=32,width=296, cards 140px, Add to Bag height 72.5px; Shop grid x=16,width=328, cards 156px, Add to Bag height 55px. At 375px and 390px the home/Shop grids were respectively 311/343px and 326/358px; all six pages remained 2 columns with document/body scroll widths equal to viewport at 360, 375, 390, 768, 1024 and 1280px. Live Shop wishlist and Add to Bag/WhatsApp controls stayed within card bounds. Production still reflects the pre-fix source at this checkpoint; no production data was changed.
+```
