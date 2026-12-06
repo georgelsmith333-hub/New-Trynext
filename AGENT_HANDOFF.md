@@ -5849,3 +5849,40 @@ Blocker: The local production build cannot run in this ARM64 sandbox because the
 Next safe action: Publish the focused responsive correction through the authorized GitHub review path, then perform non-mutating live homepage/product-card checks after deployment. Preserve all current product data, R2 image URLs, checkout behavior, and full product pages.
 
 Verification: Storefront `tsc --noEmit` passed; `src/truthful-social-proof.test.ts` passed 2/2; `git diff --check` passed. Production build was attempted and stopped only on the known missing ARM64 Lightning CSS optional binary.
+
+
+## Homepage product-card responsive correction — merged and live verification (2026-12-07)
+
+Status: complete — PR #129 merged and the live customer-facing site verified.
+
+Last completed: Merged PR #129 normally into `main` as commit `86d661a7ad0a52adf57574f2075817b9db9fde2e` after all four hosted gates passed (Cloudflare Pages, Active App verification/typecheck/test/build, CI build-and-check, and CI security scan). The connected Cloudflare Pages preview for the reviewed source commit `ad79663` reported deploy success; the live `https://trynext.shop/` homepage is serving the catalog and the deployed stylesheet contains the narrow-screen product-card fallback.
+
+Stopped at: After read-only live browser verification of the homepage, catalog API, readiness endpoint, representative R2 product image through the rendered product page, and a representative full product-detail page. No further source or provider changes are required for this approved layout fix.
+
+Files/areas changed: `artifacts/trynex-storefront/src/components/ProductCard.tsx`, this handoff, and the normal GitHub merge history. No API, database, catalog, order, payment, customer, stock, storage, R2 credential, authentication, or deployment configuration data was changed.
+
+Remaining work: None for the approved homepage product-card responsive scope. The local ARM64 production-build limitation remains environmental: the optional `lightningcss.linux-arm64-gnu.node` binary is absent, while the hosted production build gate passed.
+
+Blocker: None for release. The available cloud browser does not expose viewport emulation controls, so independent 360px/375px/390px screenshots could not be captured. The narrow fallback is covered by the focused local regression test and is present in the deployed stylesheet; the live browser verified the rendered desktop card bounds and no page-wide horizontal overflow at its 1280px viewport.
+
+Next safe action: Keep the normal Pages/GitHub deployment path and repeat the non-mutating live checks after any future storefront release. Do not rotate R2 credentials or create test orders/payments for this layout change.
+
+Verification: PR #129 is `MERGED`; GitHub `main` points to `86d661a`. Live homepage returned successfully in the cloud browser and rendered product cards with Add to cart, wishlist, quick-view, WhatsApp, cart, and navigation controls. Live `/api/products` returned `total: 70`, `totalPages: 3`, populated product rows, and stable R2 image URLs. Live `/api/health/readiness` returned `status: ok`, `db: true`, and `catalog: true`. The deployed stylesheet exposed the under-360px responsive rule. At the live browser's 1280px viewport, rendered product-card action buttons remained within their card right edges and `document.body.scrollWidth` equaled the document client width. The representative `/product/draft-hoodie-river-runner` page remained functional with product image, price, fit/size/color controls, customization/upload controls, Add to Bag, and Order via WhatsApp. No production data was mutated.
+
+## All Products mobile tab overflow correction — 2026-12-07
+
+Status: ready for review — focused follow-up source fix verified locally; publication pending.
+
+Last completed: Reproduced the remaining mobile issue at exact 360px, 375px, and 390px widths with Chromium. Product cards already rendered the intended two-column layout with full Add to Bag and WhatsApp actions, but the All Products/Special Offers tab group extended to approximately 377px on a 360px viewport, causing a 21px body-width anomaly. Tightened the tab group and its labels below 480px while preserving desktop sizing and tab behavior.
+
+Stopped at: After updating `artifacts/trynex-storefront/src/pages/Products.tsx`, before the follow-up PR and deployment.
+
+Files/areas changed: `artifacts/trynex-storefront/src/pages/Products.tsx` and this handoff only. No ProductCard, API, database, catalog, order, payment, customer, stock, storage, R2 credential, authentication, or full product-detail behavior changed.
+
+Remaining work: Run the normal hosted checks, merge the focused follow-up PR if green, wait for Pages deployment, and repeat exact 360px/375px/390px live screenshots and overflow measurements.
+
+Blocker: None. Local storefront typecheck, focused regression test, and diff check passed.
+
+Next safe action: Publish this focused catalog-shell correction through the normal GitHub review and Cloudflare Pages path. Preserve the already-correct mobile card actions and the unchanged product-detail controls.
+
+Verification: Exact-width live reproduction captured `/home/ubuntu/live-mobile-checks/products-360.png`, `products-375.png`, and `products-390.png`. At all three widths, cards stayed in two columns and showed full Add to Bag plus WhatsApp actions; the remaining measured overflow was the tab switcher at 360px/375px. Storefront `pnpm typecheck` passed; focused `truthful-social-proof.test.ts` passed 2/2; `git diff --check` passed.
