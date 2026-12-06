@@ -419,8 +419,8 @@ export function ProductCard({ product, index = 0, eagerImage = true }: ProductCa
             )}
 
             {/* Price + Cart — anchored to bottom so all cards in a row line up */}
-            <div className="flex items-center justify-between gap-2 mt-auto">
-              <div className="flex items-baseline gap-1.5 min-w-0">
+            <div className="flex min-w-0 items-center justify-between gap-2 mt-auto">
+              <div className="flex min-w-0 items-baseline gap-1.5">
                 {discountPrice ? (
                   <>
                     <span className="font-black text-orange-600 text-base">{formatPrice(discountPrice)}</span>
@@ -455,14 +455,14 @@ export function ProductCard({ product, index = 0, eagerImage = true }: ProductCa
 
             {/* Mobile: full-width Add to Bag button */}
             {isMobile && (
-              <div className="mt-3 flex gap-2 pointer-events-auto">
+              <div className="mt-3 flex min-w-0 gap-2 pointer-events-auto max-[360px]:flex-col">
                 <motion.button
                   type="button"
                   onClick={handleQuickAdd}
                   disabled={product.stock === 0 || isPending}
                   aria-busy={isPending}
                   whileTap={{ scale: 0.97 }}
-                  className="btn-press flex-1 py-2.5 rounded-xl font-bold text-sm text-white flex items-center justify-center gap-1.5 active:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-all"
+                  className="btn-press min-w-0 flex-1 py-2.5 rounded-xl font-bold text-sm leading-tight text-white flex items-center justify-center gap-1.5 text-center active:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-all max-[360px]:w-full"
                   style={{
                     background: isAdding ? 'rgba(22,163,74,0.12)' : 'linear-gradient(135deg, #E85D04, #FB8500)',
                     border: isAdding ? '1px solid rgba(22,163,74,0.3)' : 'none',
@@ -478,7 +478,7 @@ export function ProductCard({ product, index = 0, eagerImage = true }: ProductCa
                   ) : product.stock === 0 ? (
                     'Sold Out'
                   ) : (
-                    <><ShoppingCart className="w-4 h-4" /> Add to Bag</>
+                    <><ShoppingCart className="w-4 h-4 shrink-0" /><span className="min-w-0">Add to Bag</span></>
                   )}
                 </motion.button>
                 {whatsappUrl && (
@@ -487,7 +487,7 @@ export function ProductCard({ product, index = 0, eagerImage = true }: ProductCa
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Order via WhatsApp"
-                    className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-all active:scale-95"
+                    className="h-11 w-11 shrink-0 rounded-xl flex items-center justify-center transition-all active:scale-95 max-[360px]:w-full"
                     style={{ background: '#25D366', boxShadow: '0 2px 8px rgba(37,211,102,0.3)', minHeight: '44px' }}
                   >
                     <MessageCircle className="w-5 h-5 text-white" />
