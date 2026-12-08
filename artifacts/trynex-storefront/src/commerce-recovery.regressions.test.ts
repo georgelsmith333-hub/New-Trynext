@@ -32,10 +32,27 @@ describe("commerce recovery regressions", () => {
 
   it("keeps the acknowledged order flow out of the empty-cart redirect", () => {
     const source = read("src/pages/Checkout.tsx");
-    expect(source).toContain("const postOrderFlowRef = useRef(false);");
+    expect(source).toContain("const postOrderFlowRef = useRef(Boolean(recovery));");
     expect(source).toContain("postOrderFlowRef.current = true;");
     expect(source).toContain("!postOrderFlowRef.current && !createdOrder");
     expect(source).toContain("postOrderFlowRef.current = false;");
+  });
+
+  it("updates Add to Bag immediately instead of delaying the cart commit", () => {
+    const source = read("src/components/ProductCard.tsx");
+    expect(source).toContain("Commit the cart update in the same event turn");
+    expect(source).not.toContain("setTimeout(() => {\n        addToCart");
+    expect(source).toContain("if (isAdding || isPending || product.stock === 0) return;");
+  });
+
+  it("durably restores an acknowledged checkout after a remount", () => {
+    const source = read("src/pages/Checkout.tsx");
+    expect(source).toContain("trynext_checkout_recovery_v1");
+    expect(source).toContain("saveCheckoutRecovery({");
+    expect(source).toContain("status: 'success'");
+    expect(source).toContain("requiresPaymentEvidence ? 'gateway' : 'success'");
+    expect(source).toContain("const recovery = storedRecovery && (storedRecovery.status === 'gateway' || items.length === 0)");
+    expect(source).toContain("clearCheckoutRecovery();");
   });
 
   it("repeats receiver, bank, card, and balance details before order confirmation", () => {
