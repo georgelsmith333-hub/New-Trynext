@@ -58,11 +58,48 @@ type CheckoutStep = 'form' | 'gateway' | 'success';
 type PaymentMethod = 'bkash' | 'nagad' | 'rocket' | 'upay' | 'bank' | 'card' | 'cod';
 type PaymentMode = 'full' | 'advance';
 
+const CHECKOUT_RECOVERY_KEY = 'trynext_checkout_recovery_v1';
+const CHECKOUT_RECOVERY_TTL_MS = 30 * 60 * 1000;
+type CheckoutRecovery = {
+  savedAt: number;
+  status: Exclude<CheckoutStep, 'form'>;
+  paymentMethod: PaymentMethod;
+  paymentMode: PaymentMode;
+  createdOrder: Record<string, unknown>;
+  snapshot: { total: number; advance: number; shipping: number };
+  itemsSnapshot: Array<{ name: string; imageUrl?: string; customNote?: string; customImages?: string[]; quantity: number; price: number; size?: string; color?: string }>;
+};
+
+function readCheckoutRecovery(): CheckoutRecovery | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const parsed = JSON.parse(sessionStorage.getItem(CHECKOUT_RECOVERY_KEY) || 'null') as CheckoutRecovery | null;
+    if (!parsed || Date.now() - parsed.savedAt > CHECKOUT_RECOVERY_TTL_MS) {
+      sessionStorage.removeItem(CHECKOUT_RECOVERY_KEY);
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function saveCheckoutRecovery(recovery: Omit<CheckoutRecovery, 'savedAt'>) {
+  try { sessionStorage.setItem(CHECKOUT_RECOVERY_KEY, JSON.stringify({ ...recovery, savedAt: Date.now() })); } catch { /* best effort */ }
+}
+
+function clearCheckoutRecovery() {
+  try { sessionStorage.removeItem(CHECKOUT_RECOVERY_KEY); } catch { /* best effort */ }
+}
+
 export default function Checkout() {
   const [, setLocation] = useLocation();
   const { items, subtotal, clearCart } = useCart();
   const { toast } = useToast();
   const settings = useSiteSettings();
+  const storedRecoveryRef = useRef<CheckoutRecovery | null>(readCheckoutRecovery());
+  const storedRecovery = storedRecoveryRef.current;
+  const recovery = storedRecovery && (storedRecovery.status === 'gateway' || items.length === 0) ? storedRecovery : null;
 
   const PAYMENT_NUMBER_LOCAL = settings.bkashNumber || "";
   const WHATSAPP_NUMBER_LOCAL = settings.whatsappNumber?.replace(/[^0-9]/g, '').replace(/^880/, '') || "";
@@ -71,15 +108,15 @@ export default function Checkout() {
   const freeShippingThreshold = settings.freeShippingThreshold || 0;
   const shippingFee = settings.shippingCost || 0;
 
-  const [paymentMode, setPaymentMode] = useState<PaymentMode>('advance');
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('bkash');
+  const [paymentMode, setPaymentMode] = useState<PaymentMode>(() => recovery?.paymentMode || 'advance');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(() => recovery?.paymentMethod || 'bkash');
   const [summaryExpanded, setSummaryExpanded] = useState(false);
   const [step, setStep] = useState<number>(1);
-  const [checkoutStatus, setCheckoutStatus] = useState<CheckoutStep>('form');
-  const [createdOrder, setCreatedOrder] = useState<Record<string, unknown> | null>(null);
+  const [checkoutStatus, setCheckoutStatus] = useState<CheckoutStep>(() => recovery?.status || 'form');
+  const [createdOrder, setCreatedOrder] = useState<Record<string, unknown> | null>(() => recovery?.createdOrder || null);
   // Once the order API has acknowledged an order, checkout owns the screen even
   // if COD/card immediately clears the live cart.
-  const postOrderFlowRef = useRef(false);
+  const postOrderFlowRef = useRef(Boolean(recovery));
   const [lastFour, setLastFour] = useState("");
   const [senderName, setSenderName] = useState("");
   const [bankReference, setBankReference] = useState("");
@@ -103,8 +140,8 @@ export default function Checkout() {
   const refAppliedRef = useRef(false);
   const wakingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const snapshotRef = useRef({ total: 0, advance: 0, shipping: 0 });
-  const itemsSnapshotRef = useRef<Array<{ name: string; imageUrl?: string; customNote?: string; customImages?: string[]; quantity: number; price: number; size?: string; color?: string }>>([]);
+  const snapshotRef = useRef(recovery?.snapshot || { total: 0, advance: 0, shipping: 0 });
+  const itemsSnapshotRef = useRef<Array<{ name: string; imageUrl?: string; customNote?: string; customImages?: string[]; quantity: number; price: number; size?: string; color?: string }>>(recovery?.itemsSnapshot || []);
   const [successLightboxIndex, setSuccessLightboxIndex] = useState<number | null>(null);
 
   const { mutateAsync: createOrder, isPending } = useCreateOrder();
@@ -598,11 +635,19 @@ export default function Checkout() {
         size: i.size,
         color: i.color,
       }));
+      const requiresPaymentEvidence = paymentMethod === 'bkash' || paymentMethod === 'nagad' || paymentMethod === 'rocket' || paymentMethod === 'upay' || paymentMethod === 'bank';
+      saveCheckoutRecovery({
+        status: requiresPaymentEvidence ? 'gateway' : 'success',
+        paymentMethod,
+        paymentMode,
+        createdOrder: orderData,
+        snapshot: snapshotRef.current,
+        itemsSnapshot: itemsSnapshotRef.current,
+      });
       // Keep the cart intact while the customer is on the wallet/bank gateway.
       // The order already exists, but the payment evidence has not been submitted
       // yet; clearing here made a gateway glitch or refresh look like the order/cart
       // had vanished. COD and card flows can still clear immediately.
-      const requiresPaymentEvidence = paymentMethod === 'bkash' || paymentMethod === 'nagad' || paymentMethod === 'rocket' || paymentMethod === 'upay' || paymentMethod === 'bank';
       if (!requiresPaymentEvidence) clearCart();
 
       // Wallet orders must stop at the gateway so the customer can send the
@@ -753,9 +798,20 @@ export default function Checkout() {
       if (!res.ok) {
         throw new Error(updatedOrder?.message || `Server error: ${res.status}`);
       }
+      const acknowledgedOrder = updatedOrder && typeof updatedOrder === 'object'
+        ? { ...(createdOrder || {}), ...(updatedOrder as Record<string, unknown>) }
+        : (createdOrder || {});
       if (updatedOrder && typeof updatedOrder === 'object') {
         setCreatedOrder(prev => ({ ...(prev || {}), ...(updatedOrder as Record<string, unknown>) }));
       }
+      saveCheckoutRecovery({
+        status: 'success',
+        paymentMethod,
+        paymentMode,
+        createdOrder: acknowledgedOrder,
+        snapshot: snapshotRef.current,
+        itemsSnapshot: itemsSnapshotRef.current,
+      });
       clearCart();
       setPaymentSubmitError(null);
       setCheckoutStatus('success');
@@ -1116,13 +1172,14 @@ export default function Checkout() {
             onClick={() => {
               const oNum = encodeURIComponent(String(createdOrder?.orderNumber || ''));
               const ph = encodeURIComponent(String(createdOrder?.customerPhone || ''));
+              clearCheckoutRecovery();
               setLocation(`/track?order=${oNum}&phone=${ph}`);
             }}
             className="btn-glow w-full py-4 rounded-xl font-bold text-white text-base mb-3"
             style={{ background: 'linear-gradient(135deg, #E85D04, #FB8500)', boxShadow: '0 6px 24px rgba(232,93,4,0.35)' }}>
             Track My Order
           </button>
-          <button onClick={() => setLocation("/")}
+          <button onClick={() => { clearCheckoutRecovery(); setLocation("/"); }}
             className="w-full py-3.5 rounded-xl font-semibold text-sm text-gray-500 hover:text-gray-700 transition-colors bg-gray-50 border border-gray-200">
             Continue Shopping
           </button>

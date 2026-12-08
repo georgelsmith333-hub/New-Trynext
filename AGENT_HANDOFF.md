@@ -5914,3 +5914,32 @@ Blocker: No production blocker. A local Vite preview could not start in the ARM6
 Next safe action: Keep the normal GitHub-to-Cloudflare Pages release path for future storefront changes; no further work is needed for this correction.
 Verification: PR #131 (`https://github.com/georgelsmith333-hub/New-Trynext/pull/131`) merged successfully. All four PR gates passed: Cloudflare Pages, Active App verification (typecheck/test/build), CI build-and-check, and CI security scan. Post-merge main-branch CI and Active App verification both completed successfully. Cloudflare Pages was polled after merge: four cache-busted reads still showed the prior 296px grid; the next read showed the deployed correction, so deployment was not declared live before propagation. After propagation, Chromium/Playwright confirmed the homepage matched Shop's mobile horizontal grid boundaries at 360px (x=16, 328px grid, two 156px cards), 375px (x=16, 343px grid, two 163.5px cards), and 390px (x=16, 358px grid, two 171px cards). Shop had the same grid widths at all three sizes. Homepage document and body scroll widths equaled the viewport at all tested sizes. Across all 20 featured cards at each mobile width, every Add to Bag button and WhatsApp link remained inside its card; all wishlists remained inside the image bounds. At 360px, sampled image boxes were 154×192.5px with row-aligned image, product-name and price sections; Add to Bag was 78×55px, WhatsApp 44×44px, and wishlist 40×40px. Tablet/desktop remained responsive without horizontal overflow: 768px used 3 columns with a 706.6px grid; 1024px and 1280px used 4 columns with 942.1px and 1,177.6px grids, respectively. Readiness returned HTTP 200 with `status: ok`, `db: true`, `catalog: true`; `/api/products` returned HTTP 200 with 70 products across 3 pages. The read-only `/product/draft-hoodie-river-runner` check returned HTTP 200 with the 1,600px product image, price, Regular Fit, sizes S–XXL, color options, upload input, Add to Bag, and Order via WhatsApp. The first local baseline showed the defect (360px homepage grid 296px vs Shop 328px and 72.5px Add to Bag); post-deploy measurements confirm the fix removes that difference. `pnpm typecheck`, focused `truthful-social-proof.test.ts` (2/2), and `git diff --check` passed locally. No orders, payment attempts, uploads, or other production data were mutated.
 ```
+
+## Checkout and Add to Bag reliability release checkpoint (2026-12-09)
+
+```text
+Status: complete — merged and deployed through the existing GitHub/Cloudflare path
+Last completed: PR #133 (Fix cart add feedback and checkout completion recovery) was
+  merged to main at a4599dc23bc1f6c25d261ece8011693cff4c1286. The merge passed
+  Cloudflare Pages, Active App verification, build-and-check, and security scan.
+  Post-merge main CI and Active App verification also passed.
+Files/areas changed:
+  - ProductCard Add to Bag now commits immediately while preserving pending feedback
+    and duplicate-click protection.
+  - Checkout persists a 30-minute session recovery snapshot before gateway/success
+    transitions, restores acknowledged state after remounts, and clears it only when
+    the customer intentionally leaves completion. Wallet/bank cart retention and
+    payment evidence behavior remain unchanged.
+  - Commerce regression coverage now includes both safeguards.
+Remaining work: None for the approved checkout/cart reliability scope.
+Blocker: None for the deployed scope. The local ARM64 Vite build limitation was
+  bypassed by the successful hosted build; no test orders or payments were created.
+Next safe action: Monitor normal customer analytics/support reports for the two
+  corrected flows; unrelated untracked local scripts remain excluded from Git.
+Verification: storefront typecheck passed; storefront Vitest passed (41 files,
+  276 tests); hosted build/typecheck/security/Active App/Cloudflare checks passed;
+  merged main commit is live-path verified; https://trynext.shop/api/health/readiness
+  returned HTTP 200; https://trynext.shop/api/products returned HTTP 200 with
+  pagination metadata and 24 products on the default page. No order, payment, or
+  production data mutation was used for verification.
+```

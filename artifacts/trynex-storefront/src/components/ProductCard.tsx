@@ -138,31 +138,31 @@ export function ProductCard({ product, index = 0, eagerImage = true }: ProductCa
       e.stopPropagation();
       if (isAdding || isPending || product.stock === 0) return;
       setIsPending(true);
-      // Brief pending state so the spinner is visible to acknowledge the click.
-      setTimeout(() => {
-        addToCart({
-          productId: product.id,
-          name: product.name,
-          price: discountPrice || price,
-          originalPrice: price,
-          quantity: 1,
-          imageUrl: resolveImageUrl(getCustomerProductImage(product)),
-        });
-        toast({
-          title: "✓ Added to bag",
-          description: product.name,
-          action: (
-            <ToastAction altText="Checkout now" onClick={() => navigate("/checkout")}
-              className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold text-white whitespace-nowrap border-0"
-              style={{ background: '#E85D04' }}>
-              Checkout <ArrowRight className="w-3 h-3" />
-            </ToastAction>
-          ),
-        });
-        setIsPending(false);
-        setIsAdding(true);
-        setTimeout(() => setIsAdding(false), 1400);
-      }, 250);
+      // Commit the cart update in the same event turn so the count and drawer
+      // acknowledge the tap immediately. The pending state still blocks a
+      // duplicate click while the success treatment is visible.
+      addToCart({
+        productId: product.id,
+        name: product.name,
+        price: discountPrice || price,
+        originalPrice: price,
+        quantity: 1,
+        imageUrl: resolveImageUrl(getCustomerProductImage(product)),
+      });
+      toast({
+        title: "✓ Added to bag",
+        description: product.name,
+        action: (
+          <ToastAction altText="Checkout now" onClick={() => navigate("/checkout")}
+            className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold text-white whitespace-nowrap border-0"
+            style={{ background: '#E85D04' }}>
+            Checkout <ArrowRight className="w-3 h-3" />
+          </ToastAction>
+        ),
+      });
+      setIsPending(false);
+      setIsAdding(true);
+      setTimeout(() => setIsAdding(false), 1400);
     };
 
     const handleWishlist = (e: React.MouseEvent) => {
