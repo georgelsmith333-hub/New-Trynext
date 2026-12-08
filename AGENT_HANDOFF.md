@@ -5914,3 +5914,31 @@ Blocker: No production blocker. A local Vite preview could not start in the ARM6
 Next safe action: Keep the normal GitHub-to-Cloudflare Pages release path for future storefront changes; no further work is needed for this correction.
 Verification: PR #131 (`https://github.com/georgelsmith333-hub/New-Trynext/pull/131`) merged successfully. All four PR gates passed: Cloudflare Pages, Active App verification (typecheck/test/build), CI build-and-check, and CI security scan. Post-merge main-branch CI and Active App verification both completed successfully. Cloudflare Pages was polled after merge: four cache-busted reads still showed the prior 296px grid; the next read showed the deployed correction, so deployment was not declared live before propagation. After propagation, Chromium/Playwright confirmed the homepage matched Shop's mobile horizontal grid boundaries at 360px (x=16, 328px grid, two 156px cards), 375px (x=16, 343px grid, two 163.5px cards), and 390px (x=16, 358px grid, two 171px cards). Shop had the same grid widths at all three sizes. Homepage document and body scroll widths equaled the viewport at all tested sizes. Across all 20 featured cards at each mobile width, every Add to Bag button and WhatsApp link remained inside its card; all wishlists remained inside the image bounds. At 360px, sampled image boxes were 154×192.5px with row-aligned image, product-name and price sections; Add to Bag was 78×55px, WhatsApp 44×44px, and wishlist 40×40px. Tablet/desktop remained responsive without horizontal overflow: 768px used 3 columns with a 706.6px grid; 1024px and 1280px used 4 columns with 942.1px and 1,177.6px grids, respectively. Readiness returned HTTP 200 with `status: ok`, `db: true`, `catalog: true`; `/api/products` returned HTTP 200 with 70 products across 3 pages. The read-only `/product/draft-hoodie-river-runner` check returned HTTP 200 with the 1,600px product image, price, Regular Fit, sizes S–XXL, color options, upload input, Add to Bag, and Order via WhatsApp. The first local baseline showed the defect (360px homepage grid 296px vs Shop 328px and 72.5px Add to Bag); post-deploy measurements confirm the fix removes that difference. `pnpm typecheck`, focused `truthful-social-proof.test.ts` (2/2), and `git diff --check` passed locally. No orders, payment attempts, uploads, or other production data were mutated.
 ```
+
+## Checkout and Add to Bag reliability checkpoint (2026-12-09)
+
+```text
+Status: in progress — focused release branch ready for GitHub review
+Last completed: Removed the artificial 250ms Add to Bag delay and added a short-lived
+  sessionStorage recovery snapshot for acknowledged gateway and payment-complete
+  checkout states. The snapshot is written before cart clearing and is cleared only
+  when the customer intentionally leaves the completion screen or after its 30-minute
+  TTL. Wallet/bank carts still remain intact until payment evidence submission.
+Stopped at: Local verification complete; source is not yet pushed or deployed.
+Files/areas changed:
+  - artifacts/trynex-storefront/src/components/ProductCard.tsx
+  - artifacts/trynex-storefront/src/pages/Checkout.tsx
+  - artifacts/trynex-storefront/src/commerce-recovery.regressions.test.ts
+Remaining work: Push the focused branch, open and merge the normal GitHub PR after
+  hosted checks, wait for Cloudflare Pages propagation, then perform non-mutating live
+  health/catalog and customer-flow smoke checks.
+Blocker: Local Vite production build cannot load the known ARM64 optional
+  lightningcss binary in this sandbox. Storefront typecheck and all tests pass;
+  hosted CI/Cloudflare build is authoritative. Unrelated untracked scripts/__pycache__/
+  and scripts/generate_free_product_photos.py remain excluded.
+Next safe action: Commit the four intended files with the standard attribution,
+  push through the configured GitHub path, and monitor CI/Active App/Pages checks.
+Verification: storefront typecheck passed; full storefront Vitest passed (41 files,
+  276 tests); focused commerce regression passed; git diff --check passed; no test
+  orders, payments, or production data mutations were made.
+```
