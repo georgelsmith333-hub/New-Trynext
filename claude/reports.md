@@ -500,3 +500,10 @@ This pass implemented the highest-confidence fixes from the owner’s mobile scr
 **Preserved:** No change to runtime behavior. Gateway write pinning, catalog, orders, payments, stock, auth, admin, storage, R2, Telegram and deployment untouched. No provider, DNS, secret or data action; no accounts created; no test orders or uploads.
 **Blockers (owner/provider, no secrets):** (1) a freshness record source: a replication system that exposes lag/LSN, or a sync that records snapshot ids, time, schema version and checksum result; (2) an owned, terms-compliant standby target; (3) R2 destination and checksum-parity plan (existing credential not rotated); (4) Render runtime role, Pages origin config, auth/payment/Telegram parity, rollback and DNS propagation plan; (5) network access for Claude to run the live read-only checks, or a Manus-supplied evidence file.
 **Next task:** Task 002 — add a freshness-record producer and the runtime gate, because the contract is useless until something writes the evidence it reads. Without an authorized target this stays a design plus the owner/provider checklist above.
+
+### Task 001 — merge and deployment addendum (2026-12-13)
+- **Merged:** PR #138, squash commit `3d0b55183553d354f4f41741df8670e0e200290b` on `main`. Merged only after all four gates passed on the PR head: `build-and-check`, `Typecheck, test, and build active apps`, `Cloudflare Pages`, `security-scan`.
+- **Post-merge checks on `3d0b551`:** `build-and-check`, `Typecheck, test, and build active apps`, `Cloudflare Pages`, `security-scan` all completed success (read from the GitHub check-runs API at 22:15 UTC).
+- **Deployment:** the `Cloudflare Pages` check on the merge commit is success. That is a check result, not a live smoke check. Live behavior: UNVERIFIED by Claude (sandbox cannot reach `trynext.shop`).
+- **Runtime effect:** none. `freshness.ts` is not imported by any runtime path.
+- **Awaiting:** `claude/CLAUDE_TASK_002.md` from Manus. Claude will not invent the next task number.
