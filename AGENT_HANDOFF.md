@@ -5985,3 +5985,17 @@ Blocker: The current connected resources still do not prove zero-loss database r
 Next safe action: Operate the current primary normally. If HA is still required, authorize a real replication target and validate it in non-production before implementing promotion gates; do not treat the current asynchronous full-mirror candidates as write-safe standbys.
 Verification: Full `pnpm typecheck` passed. Storefront gateway suite passed 15/15 tests. `git diff --check` passed. Live readiness returned HTTP 200 with `status:ok`, `db:true`, `catalog:true`, `runtimeRole:primary`, and `backupSyncEnabled:false`. Live products returned HTTP 200 with 70 products across 3 pages. Cloudflare Pages reported the merged production deployment as successful. No production mutation was created.
 ```
+
+
+## Claude Task 001 command checkpoint (2026-12-14)
+
+```text
+Status: ready for Claude — numbered work order created
+Last completed: Created `claude/CLAUDE_TASK_001.md` as the current repository command for the next Claude session. It consolidates the hosting audit, current verified production state, safe HA/reliability workstream, test requirements, release gates, report-back format, and the Task 002–008 roadmap.
+Stopped at: Before publishing the new command file through its documentation-only PR.
+Files/areas changed: `claude/CLAUDE_TASK_001.md` and this handoff entry only. No application code, database, catalog, orders, payments, stock, R2, credentials, DNS, or provider settings changed.
+Remaining work: Claude must execute only Task 001 from the new command, append its result to `claude/reports.md`, update this handoff, and identify the next numbered task. A future Manus session will create `claude/CLAUDE_TASK_002.md` only after reviewing that report.
+Blocker: Production-grade HA still requires an authorized replication target and freshness evidence. The command explicitly keeps account cycling, stale promotion, production mutations, destructive experiments, and secret handling forbidden.
+Next safe action: Publish `claude/CLAUDE_TASK_001.md` and this handoff through a docs-only PR, then Claude starts by reading the newest `main` and the numbered command.
+Verification: The work order references the current `main` tip `359edf5…`, the latest hosting audit, the current live readiness/catalog evidence, the existing gateway safeguards, and the required local/hosted/live verification boundaries.
+```
