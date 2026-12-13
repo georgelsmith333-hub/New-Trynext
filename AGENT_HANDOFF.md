@@ -5971,3 +5971,17 @@ Blocker: No provider migration, DNS change, credential change, or synchronized s
 Next safe action: Create a dedicated audit branch from the verified checkout, commit only the report and handoff, push it, and open a normal PR. Do not include untracked scripts or the working notes file unless explicitly needed.
 Verification: `https://trynext.shop/api/health/readiness` returned HTTP 200 with `status:ok`, `db:true`, `catalog:true`, `runtimeRole:primary`, and `backupSyncEnabled:false`. `https://trynext.shop/api/products?page=1&limit=24` returned HTTP 200 with `total:70`, `totalPages:3`, `page:1`, and 24 products. No order, payment, upload, customer, stock, database, R2, DNS, secret, or provider configuration was mutated.
 ```
+
+
+## Hosting audit documentation release completion (2026-12-14)
+
+```text
+Status: complete for the audit/documentation scope; HA migration remains intentionally unimplemented
+Last completed: PR #135 merged to `main` as `10f58f1d08f741e8b0bf94f3342ff658baf4d704`. Cloudflare Pages production deployment `6e94979e-ddac-420e-ae14-17e5d2459a17` for that exact commit completed successfully at the `deploy` stage. The canonical site remained healthy after propagation.
+Stopped at: After post-merge read-only deployment and live smoke verification.
+Files/areas changed: HOSTING_AUDIT_AND_FAILOVER_PLAN.md and handoff documentation only. No API, database schema, catalog rows, orders, payments, customers, stock, R2 objects/credentials, authentication, DNS, or provider settings changed.
+Remaining work: None for the audit/documentation release. Production-grade automatic promotion still requires an authorized transactionally replicated standby, observable freshness/lag, R2 parity, usage permissions, and a separate fail-closed promotion implementation.
+Blocker: The current connected resources still do not prove zero-loss database replication or secondary object storage. Free-tier account cycling is not a compliant replacement and remains disabled.
+Next safe action: Operate the current primary normally. If HA is still required, authorize a real replication target and validate it in non-production before implementing promotion gates; do not treat the current asynchronous full-mirror candidates as write-safe standbys.
+Verification: Full `pnpm typecheck` passed. Storefront gateway suite passed 15/15 tests. `git diff --check` passed. Live readiness returned HTTP 200 with `status:ok`, `db:true`, `catalog:true`, `runtimeRole:primary`, and `backupSyncEnabled:false`. Live products returned HTTP 200 with 70 products across 3 pages. Cloudflare Pages reported the merged production deployment as successful. No production mutation was created.
+```
