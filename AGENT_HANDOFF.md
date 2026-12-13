@@ -5991,10 +5991,10 @@ Verification: Full `pnpm typecheck` passed. Storefront gateway suite passed 15/1
 ```text
 Status: partial. Source-only contract and tests done; live checks UNVERIFIED; promotion wiring intentionally not done.
 Last completed: Added lib/db/src/freshness.ts (fail-closed freshness contract) and lib/db/test/freshness.test.ts (9 tests). Report appended to claude/reports.md.
-Stopped at: Before opening the PR for branch claude/nice-carson-nxjq7q.
+Stopped at: PR #138 merged; waiting for claude/CLAUDE_TASK_002.md.
 Files/areas changed: lib/db/src/freshness.ts, lib/db/test/freshness.test.ts, claude/reports.md, AGENT_HANDOFF.md. No runtime behavior changed.
 Remaining work: Task 002 (freshness-record producer plus runtime gate) needs an authorized standby target and a record source.
 Blocker: No component records freshness evidence; no replication target; live checks blocked from the Claude sandbox.
 Next safe action: Owner/Manus supply the prerequisites listed in claude/reports.md, or approve a design-only Task 002.
-Verification: local lib/db tests 17/17; gateway tests 15/15; lib/db tsc clean. State: local until the PR is pushed and merged. Not deployed.
+Verification: local lib/db tests 17/17; gateway tests 15/15; lib/db tsc clean. State: merged to main as 3d0b551 via PR #138; post-merge CI incl. Cloudflare Pages check success; live behavior UNVERIFIED by Claude.
 ```
