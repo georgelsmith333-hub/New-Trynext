@@ -5985,3 +5985,16 @@ Blocker: The current connected resources still do not prove zero-loss database r
 Next safe action: Operate the current primary normally. If HA is still required, authorize a real replication target and validate it in non-production before implementing promotion gates; do not treat the current asynchronous full-mirror candidates as write-safe standbys.
 Verification: Full `pnpm typecheck` passed. Storefront gateway suite passed 15/15 tests. `git diff --check` passed. Live readiness returned HTTP 200 with `status:ok`, `db:true`, `catalog:true`, `runtimeRole:primary`, and `backupSyncEnabled:false`. Live products returned HTTP 200 with 70 products across 3 pages. Cloudflare Pages reported the merged production deployment as successful. No production mutation was created.
 ```
+
+## Claude Task 001 — hosting reliability and failover readiness (2026-12-13)
+
+```text
+Status: partial. Source-only contract and tests done; live checks UNVERIFIED; promotion wiring intentionally not done.
+Last completed: Added lib/db/src/freshness.ts (fail-closed freshness contract) and lib/db/test/freshness.test.ts (9 tests). Report appended to claude/reports.md.
+Stopped at: Before opening the PR for branch claude/nice-carson-nxjq7q.
+Files/areas changed: lib/db/src/freshness.ts, lib/db/test/freshness.test.ts, claude/reports.md, AGENT_HANDOFF.md. No runtime behavior changed.
+Remaining work: Task 002 (freshness-record producer plus runtime gate) needs an authorized standby target and a record source.
+Blocker: No component records freshness evidence; no replication target; live checks blocked from the Claude sandbox.
+Next safe action: Owner/Manus supply the prerequisites listed in claude/reports.md, or approve a design-only Task 002.
+Verification: local lib/db tests 17/17; gateway tests 15/15; lib/db tsc clean. State: local until the PR is pushed and merged. Not deployed.
+```
