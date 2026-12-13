@@ -5943,3 +5943,31 @@ Verification: storefront typecheck passed; storefront Vitest passed (41 files,
   pagination metadata and 24 products on the default page. No order, payment, or
   production data mutation was used for verification.
 ```
+
+
+## Hosting audit and failover architecture checkpoint (2026-12-10)
+
+```text
+Status: ready for review — audit complete; production implementation is intentionally fail-closed
+Last completed: Read-only inventory and source audit completed across Render, Neon, Cloudflare Pages/R2, and Upstash evidence. Confirmed canonical production resources, measured Neon usage, Render memory observations, complete R2 object listing, Cloudflare billing-scope limitation, and the actual gateway/database/backup behavior. Created HOSTING_AUDIT_AND_FAILOVER_PLAN.md with cited findings and a compliant target architecture.
+Stopped at: Before provider migration, DNS changes, secret changes, database writes, R2 replication, or deployment. The audit proves that the current secondary database candidates are schema-reachable/full-mirror targets, not proven zero-loss transactionally replicated standbys.
+Files/areas changed: HOSTING_AUDIT_AND_FAILOVER_PLAN.md and this handoff only. hosting-audit-notes.md remains an untracked working note. Existing unrelated untracked scripts/__pycache__/ and scripts/generate_free_product_photos.py remain excluded.
+Remaining work: If the owner wants production-grade automatic promotion, provide or authorize a provider-native transactional standby or an explicitly owned/terms-compliant second provider account, plus the required read-only usage/replication permissions. Then validate lag/checksums in a non-production path, add fail-closed promotion gates, validate R2 object parity and secrets, and release through the normal GitHub/CI/Render/Cloudflare path.
+Blocker: No authorized evidence currently proves synchronized database freshness, R2 secondary parity, Upstash consumption, or Cloudflare billing usage. Cloudflare usage endpoints returned 403 without billing:read. Automatic free-tier account cycling is not a compliant or reliable substitute for replication and is not being implemented.
+Next safe action: Run repository typecheck, focused gateway/DB tests, diff checks, and non-mutating live smoke checks. If all pass, commit only the audit/handoff files on a dedicated review branch and use the normal PR path; do not claim a provider migration or HA deployment.
+Verification: R2 read-only listing returned 174 objects and 59,990,674 bytes without truncation. Neon, Render, and Cloudflare observations are recorded in the audit. No production data, order, payment, upload, credential, DNS record, or provider configuration was mutated during this checkpoint.
+```
+
+
+## Hosting audit verification and live-readiness checkpoint (2026-12-13)
+
+```text
+Status: ready for review — audit artifacts verified; no HA provider migration claimed
+Last completed: Full `pnpm typecheck` passed across the monorepo. Storefront gateway tests passed from the storefront workspace: 1 file, 15 tests. `git diff --check` passed, and HOSTING_AUDIT_AND_FAILOVER_PLAN.md, hosting-audit-notes.md, and AGENT_HANDOFF.md were verified present and non-empty.
+Stopped at: After non-mutating live smoke checks and before committing/pushing the audit-only review branch.
+Files/areas changed: HOSTING_AUDIT_AND_FAILOVER_PLAN.md and AGENT_HANDOFF.md. hosting-audit-notes.md remains an untracked working note. Unrelated scripts/__pycache__/ and scripts/generate_free_product_photos.py remain excluded.
+Remaining work: Commit the audit report and handoff through the normal GitHub review path. Separately, production-grade automatic promotion remains gated on an authorized transactionally replicated database standby, R2 parity, usage permissions, and fail-closed promotion validation.
+Blocker: No provider migration, DNS change, credential change, or synchronized standby has been authorized or proven. The live API reports `runtimeRole: primary` and `backupSyncEnabled: false`; this is expected and prevents an unverified full-mirror promotion claim.
+Next safe action: Create a dedicated audit branch from the verified checkout, commit only the report and handoff, push it, and open a normal PR. Do not include untracked scripts or the working notes file unless explicitly needed.
+Verification: `https://trynext.shop/api/health/readiness` returned HTTP 200 with `status:ok`, `db:true`, `catalog:true`, `runtimeRole:primary`, and `backupSyncEnabled:false`. `https://trynext.shop/api/products?page=1&limit=24` returned HTTP 200 with `total:70`, `totalPages:3`, `page:1`, and 24 products. No order, payment, upload, customer, stock, database, R2, DNS, secret, or provider configuration was mutated.
+```
