@@ -5998,3 +5998,17 @@ Blocker: No component records freshness evidence; no replication target; live ch
 Next safe action: Owner/Manus supply the prerequisites listed in claude/reports.md, or approve a design-only Task 002.
 Verification: local lib/db tests 17/17; gateway tests 15/15; lib/db tsc clean. State: merged to main as 3d0b551 via PR #138; post-merge CI incl. Cloudflare Pages check success; live behavior UNVERIFIED by Claude.
 ```
+
+
+## Task 002 preparation — freshness prerequisites (2026-12-15)
+
+```text
+Status: ready for review — documentation-only command prepared and diff checks passed; not committed or published
+Last completed: Re-read the required project instructions, reviewed the merged Task 001 report, confirmed current GitHub main and PR state, and prepared claude/CLAUDE_TASK_002.md as an owner/provider prerequisite checklist. Task 001's fail-closed contract exists in lib/db but is not wired to runtime candidate selection. No authorized transactional standby or freshness-record producer is evidenced. Reviewed the full staged diff and confirmed only the Task 002 file and this handoff are included.
+Stopped at: After `git diff --cached --check` passed and the staged documentation diff was reviewed; before commit, push, PR, or any merge.
+Files/areas changed: claude/CLAUDE_TASK_002.md (new) and this handoff checkpoint only. No application source, data, schema, provider configuration, deployment, or customer flow changed.
+Remaining work: Commit only these two documentation files, push the focused branch, and open a normal PR for hosted checks. A production freshness producer or promotion gate remains blocked on an authorized evidence source and isolated standby.
+Blocker: No provider-supported replication/watermark evidence or authorized non-production standby is available in this task. Automatic promotion is therefore not in scope.
+Next safe action: Create a documentation-only commit with the reviewed two-file scope and open a PR; keep merge and production promotion separate from this checkpoint.
+Verification: Current main is 357f62b6c814f56a1ce7dcb0c6521a6b4b5f1a9a and the worktree was clean before branch creation. PR #137 remains open and is DIRTY; its Task 001 file is superseded by merged PR #138 and Task 001 report, so it was not merged. The current production Pages deployment for main commit 357f62b reports deploy success. Safe live checks observed HTTP 200 for /, /api/health/readiness (status ok, db true, catalog true, runtimeRole primary, backupSyncEnabled false), and /api/products?page=1&limit=24 (total 70, 24 returned). The canonical /product/draft-hoodie-river-runner route rendered its current product details in the read-only browser; no order, upload, payment, or customer mutation occurred. Browser inspection was at its default desktop viewport only; the required 360/375/390/768/1024/1280 responsive baseline remains to be measured before visual edits.
+```
