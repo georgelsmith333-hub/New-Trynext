@@ -6026,3 +6026,17 @@ Blocker: PR #140 has green Cloudflare Pages, Active App verification, CI build-a
 Next safe action: Push this handoff update through PR #140, wait for all four checks on its new head, and keep the PR unmerged absent clear authorization. Then start a separate design-brief change; do not make broad UI changes before that brief and baseline review.
 Verification: PR #140 was open and mergeable with all four checks successful at head 9397e52; PR #137 remains open and conflicting/superseded and was not merged. The six responsive pages returned 200 with no document-level horizontal overflow. Read-only scrolling verified lazy product-image loading. Screenshots were not staged. No order, payment, upload, account, inventory, database, storage, or provider mutation occurred.
 ```
+
+
+## Task 002 and storefront design-brief review status (2026-12-15)
+
+```text
+Status: two documentation-only PRs are open and reviewable; no source, production, or commerce changes were made. PR #140 head a32f37a6b40cff0fd067049862c53bf02745a821 and PR #141 head 6e0b80ec354f347760fa3c6d10a69e89c1f8170c each passed Cloudflare Pages, Active App verification, CI build-and-check, and CI security-scan.
+Last completed: Completed the six-width homepage responsive baseline and checked below-fold lazy product images. Created the separate Trynext storefront visual brief on a focused branch from origin/main and opened PR #141. The brief documents current brand tokens, mobile overlap/carousel findings, reduced-motion behavior, catalog/media preservation, and safe implementation gates.
+Stopped at: PR #140 and PR #141 are both open and unmerged. PR #137 remains open, conflicting, and superseded. No visual source implementation or runtime freshness wiring has started.
+Files/areas changed: PR #140 contains claude/CLAUDE_TASK_002.md and handoff updates only. PR #141 contains docs/TRYNEXT_STOREFRONT_VISUAL_BRIEF_2026-12-15.md only. Baseline screenshots remain temporary under /tmp and are not in Git.
+Remaining work: This appended handoff update must be pushed to PR #140 and its four required checks rerun. Review/merge the documentation PRs only through the normal authorized release path. Before storefront implementation, use the design brief and a focused branch from current origin/main. Freshness promotion remains blocked until an authorized evidence source and isolated standby exist.
+Blocker: No provider-supported transactional standby or independent freshness watermark is available. Neither documentation PR has been merged; no explicit merge instruction was supplied for these two PRs.
+Next safe action: Push the handoff update to PR #140, wait for all four gates on the updated head, and keep production unchanged. Once the review/merge decision is authorized, proceed with a separate incremental homepage-only visual PR and its storefront checks.
+Verification: At the reviewed heads, PR #140 and PR #141 were both open and mergeable with all four required checks successful. PR #137 remains open and conflicting and was not merged. Live homepage checks at 360, 375, 390, 768, 1024, and 1280px returned 200 with no document-level horizontal overflow; lazy R2 product images decoded after scrolling into range. The 70-product live catalog and existing commerce behavior remain untouched. No real order, payment, upload, account, stock, database, storage, or provider setting was mutated.
+```
