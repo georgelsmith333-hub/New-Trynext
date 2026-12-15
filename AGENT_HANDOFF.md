@@ -6108,3 +6108,17 @@ Blocker: None for the homepage change. Task 002 hosting promotion remains blocke
 Next safe action: Push visual/homepage-mobile-first-pass-2026-12-15 normally, without force-pushing, then create the focused PR.
 Verification: Focused test 4/4 passed; full storefront suite 41 files / 278 tests passed; storefront typecheck passed; git diff HEAD^ HEAD --check passed; commit path list contains only the four files listed above. Responsive and reduced-motion checks at six viewport sizes passed in the originating task. No live commerce or provider mutation occurred.
 ```
+
+
+## Homepage mobile first pass — PR and gate checkpoint — 2026-12-15
+
+```text
+Status: ready for owner merge approval after required gates pass on the final PR head
+Last completed: Pushed branch visual/homepage-mobile-first-pass-2026-12-15 and opened focused PR #144 against main. On source/checkpoint head 6dbda513b53bbedb18f8bc7b425992371a01a771, Cloudflare Pages, Active app verification, CI build-and-check, and CI security-scan all passed; GitHub reports the PR clean and mergeable. PR #137 remains open, conflicting, and untouched.
+Stopped at: Before merge approval. A documentation-only handoff checkpoint is being added to the PR; it will create a new head, so all four required gates must be checked again before requesting approval. Nothing has been merged or production-deployed for this homepage change.
+Files/areas changed: The two homepage source/test files and AGENT_HANDOFF.md plus CLAUDE_HANDOFF_CHECKLIST.md, on the focused branch. No commerce, customer, catalog, payment, order, stock, authentication, API, storage, or provider settings were changed.
+Remaining work: Commit/push this documentation checkpoint; wait for all four required gates to pass on the final PR head; obtain the owner's explicit merge approval; only then merge normally. After merge, verify the exact Cloudflare Pages production deployment and perform read-only homepage, readiness, 70-product catalog, and representative product-route checks, then record their results.
+Blocker: Owner's explicit merge approval is required. No current code or CI blocker.
+Next safe action: Push the handoff-only checkpoint without force, inspect the refreshed PR checks, and request approval only after every required gate passes on the final PR head.
+Verification: PR #144 is open, targets main, is mergeable/clean, and all four required checks succeeded on head 6dbda513. Current main baseline remains 891a4ca4094bacd42ca309aa3ccbfe95fb09ddcc. No production, commerce, customer, or provider mutation occurred.
+```

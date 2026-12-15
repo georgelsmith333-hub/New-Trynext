@@ -595,3 +595,10 @@ does not mean production was changed or verified.
 - **Local commit:** `b44855a6411e5feac5e9b59c0a23030f623ed314` on `visual/homepage-mobile-first-pass-2026-12-15`, based on main `891a4ca4094bacd42ca309aa3ccbfe95fb09ddcc`. It contains only the two homepage source/test files and the two handoff documents. It is not pushed, in a PR, merged, or deployed.
 - **Verification:** Focused hero test 4/4; storefront suite 41 files / 278 tests; storefront typecheck; commit whitespace check all passed. Responsive/reduced-motion inspection at six widths is recorded above.
 - **Next:** Push without force and open a focused PR. Wait for all four required gates before considering merge. After an approved merge, verify the exact Pages deployment and run read-only homepage, readiness, 70-product catalog, and representative product-route checks; then update this checklist and `AGENT_HANDOFF.md` with actual outcomes.
+
+
+## Homepage mobile first pass — PR #144 release checkpoint — 2026-12-15
+
+- **PR:** `visual/homepage-mobile-first-pass-2026-12-15` is pushed; focused PR [#144](https://github.com/georgelsmith333-hub/New-Trynext/pull/144) targets `main`. Source/checkpoint head `6dbda513b53bbedb18f8bc7b425992371a01a771` was clean and mergeable; Cloudflare Pages, Active app verification, CI build-and-check, and CI security-scan all passed on that head.
+- **Current release boundary:** No merge or production deployment has occurred. PR #137 remains open, conflicting, and untouched. No commerce, customer, catalog, payment, order, stock, authentication, API, storage, or provider setting was changed.
+- **Next:** Push this documentation-only checkpoint without force; because it changes the PR head, verify all four required gates again on the final head. Request the owner's explicit merge approval only after they are green. After an approved merge, verify the exact Cloudflare Pages production deployment and perform read-only homepage, readiness, 70-product catalog, and representative product-route checks; append the actual results to both handoff files.
