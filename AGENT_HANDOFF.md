@@ -5998,3 +5998,17 @@ Blocker: No component records freshness evidence; no replication target; live ch
 Next safe action: Owner/Manus supply the prerequisites listed in claude/reports.md, or approve a design-only Task 002.
 Verification: local lib/db tests 17/17; gateway tests 15/15; lib/db tsc clean. State: merged to main as 3d0b551 via PR #138; post-merge CI incl. Cloudflare Pages check success; live behavior UNVERIFIED by Claude.
 ```
+
+
+## Claude — Task 002 checkpoint (2026-12-15)
+
+```text
+Status: PARTIAL, docs and validation only. Local until the PR for this branch merges.
+Last completed: Read claude/CLAUDE_TASK_002.md (PR #140 branch) in default mode 1. Re-ran lib/db tests (17/17), lib/db tsc (clean) and gateway tests (15/15) on a branch synced to origin/main 357f62b. Appended the Task 002 report to claude/reports.md.
+Stopped at: Report written. No runtime wiring, no producer, no gate: no evidence source or isolated standby exists.
+Files/areas changed: claude/reports.md, AGENT_HANDOFF.md only.
+Remaining work: Owner supplies the seven prerequisites listed in the report. Untested design rule: Redis/object-storage fallback never becomes authority; testable only once a gate exists.
+Blocker: no replication/watermark evidence, no authorized standby, no R2 parity target, no approver/rollback plan.
+Next safe action: owner action on prerequisites 1-3; then Task 003. PR #140/#141 (Manus docs) left unmerged; PR #137 superseded.
+Verification: local tests above only. Live checks UNVERIFIED by Claude (sandbox proxy blocks trynext.shop). Not deployed by Claude.
+```
