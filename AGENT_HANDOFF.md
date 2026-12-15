@@ -6066,3 +6066,59 @@ Blocker: No authorized transactional standby or independent freshness evidence e
 Next safe action: Complete final diff review and local whitespace checks, then push the PR #140 branch update without force-pushing.
 Verification: PRs #142 and #143 had all four required checks green. PR #141's Pages deploy stage succeeded. Read-only GETs returned HTTP 200 for /, /api/health/readiness, /api/products?page=1&limit=24, and /product/draft-hoodie-river-runner. Readiness reported status ok, db true, catalog true, runtimeRole primary, backupSyncEnabled false. The catalog reported total 70 with 24 products on page 1. The product page rendered River Runner Hoodie at ৳1,299 with 25 available. No cart, payment, checkout, order, upload, stock, database, R2, DNS, credential, or provider-setting mutation occurred.
 ```
+
+
+## Homepage mobile first-pass checkpoint — 2026-12-15
+
+```text
+Status: local homepage changes are ready for release review; they are uncommitted, unpublished, and not deployed.
+Last completed: PR #140 merged to main as 891a4ca4094bacd42ca309aa3ccbfe95fb09ddcc, and its Cloudflare Pages production deployment succeeded. Read-only live checks confirmed readiness, the 70-product catalog, and a representative product page. PR #141's visual brief is merged. PR #137 remains open, conflicting, superseded, and untouched. Created the focused branch visual/homepage-mobile-first-pass-2026-12-15 from current origin/main at 891a4ca. Updated TypewriterHero.tsx for initial reduced-motion preference, a static reduced-motion phrase, tighter mobile hero spacing, and a visible keyboard-focusable/snap-scrolling product-family strip with a swipe cue. Added focused source-contract regression checks.
+Stopped at: After final local testing and responsive inspection, before staging, commit, push, or PR creation.
+Files/areas changed: artifacts/trynex-storefront/src/components/home/TypewriterHero.tsx and TypewriterHero.rotation.test.ts. This checkpoint also updates AGENT_HANDOFF.md and CLAUDE_HANDOFF_CHECKLIST.md. Package manifests and lockfiles are unchanged. WhatsAppButton.tsx, catalog, checkout, orders, payments, stock, authentication, admin, API, storage, and production settings are unchanged. Responsive screenshots remain under /tmp and are excluded from Git.
+Remaining work: Review the final four-file release diff and git diff --check; stage only the two homepage files and handoff updates; commit and push normally; open a focused PR; wait for Cloudflare Pages, Active App verification, CI build-and-check, and CI security-scan; merge only when GitHub reports a clean PR and all four gates pass; then verify the exact Pages production deployment and repeat read-only homepage, readiness, catalog-count, and representative product-route checks.
+Blocker: There is no blocker for this homepage change. The local preview has no configured WhatsApp number, so its support widget is not rendered. The overlap check used the fixed support area from the unchanged WhatsAppButton.tsx and the production baseline: x=16..116 and y=viewport height minus 72..24. Separate Task 002 automatic database promotion remains blocked until an authorized transactional standby, independent freshness evidence, R2 parity, and an operator/rollback plan exist. Do not promote, cycle accounts, or change providers.
+Next safe action: Finish the handoff diff review, verify git status and whitespace, then commit and push the focused branch without force-pushing. Open a normal PR and follow the hosted gates before any merge or deployment claim. Keep PR #137 untouched.
+Verification: Focused hero test passed (4 tests); full storefront suite passed (41 files, 278 tests); storefront package typecheck passed. Local Chromium checks at 360x800, 375x812, 390x844, 768x1024, 1024x900, and 1280x900 found no page-level horizontal overflow. The Districts label clears the estimated fixed support-control area by 16px at 360px and 28px at 375px. At mobile widths, the six-family strip is visible, scrollable, keyboard-focusable, and shows the Swipe for more cue. With reduced motion enabled, the headline remained static for 2.4 seconds and the typewriter cursor animation count was zero. git diff --check passed before the handoff append; rerun it before commit. No live commerce or provider mutation was performed, and this homepage change has not been tested on production because it is not deployed.
+```
+
+
+## Homepage mobile first-pass — release preparation update — 2026-12-15
+
+```text
+Status: ready for commit; no homepage change has been published or deployed.
+Last completed: Reviewed the complete four-file staged diff and confirmed it contains only the two hero source/test files and the two handoff documents. GitHub shows PR #140 and PR #141 merged with all four required checks green; PR #137 remains open, conflicting, and untouched. Cloudflare Pages production currently serves main commit 891a4ca4094bacd42ca309aa3ccbfe95fb09ddcc, with the deploy stage successful.
+Stopped at: Immediately before creating the local branch commit. No push or homepage PR exists yet.
+Files/areas changed: AGENT_HANDOFF.md, CLAUDE_HANDOFF_CHECKLIST.md, artifacts/trynex-storefront/src/components/home/TypewriterHero.tsx, and artifacts/trynex-storefront/src/components/home/TypewriterHero.rotation.test.ts. No other files are staged.
+Remaining work: Commit and push the focused branch normally; open a focused PR; wait for Cloudflare Pages, Active App verification, CI build-and-check, and CI security-scan; merge only when the PR is clean and every required gate passes; then verify the resulting production deployment and repeat read-only homepage, readiness, 70-product catalog, and representative product-route checks. Record post-merge results in the handoff.
+Blocker: None for the homepage change. Task 002 hosting promotion remains blocked by the missing owner-approved transactional standby, independent freshness evidence, R2 parity plan, and operator/rollback plan. Do not promote or alter provider settings.
+Next safe action: Create a normal commit containing only the four reviewed paths, then push without force and open the PR.
+Verification: git diff --cached --check passed. The staged path list contains exactly the four files above. Focused hero tests passed (4 tests), storefront suite passed (41 files, 278 tests), package typecheck passed, and responsive/reduced-motion checks are recorded in the preceding checkpoint. No live commerce or provider mutation was performed.
+```
+
+
+## Homepage mobile first-pass — branch commit checkpoint — 2026-12-15
+
+```text
+Status: homepage changes are committed locally but not pushed, in a PR, merged, or deployed.
+Last completed: Recreated commit b44855a6411e5feac5e9b59c0a23030f623ed314 on visual/homepage-mobile-first-pass-2026-12-15. Its parent is main commit 891a4ca4094bacd42ca309aa3ccbfe95fb09ddcc. The commit contains exactly the two homepage source/test files and the two handoff documents. Focused hero tests passed (4 tests), the full storefront suite passed (41 files, 278 tests), storefront typecheck passed, and commit whitespace checks passed.
+Stopped at: After local commit and verification, before push or PR creation.
+Files/areas changed: AGENT_HANDOFF.md, CLAUDE_HANDOFF_CHECKLIST.md, artifacts/trynex-storefront/src/components/home/TypewriterHero.tsx, and artifacts/trynex-storefront/src/components/home/TypewriterHero.rotation.test.ts. No catalog, checkout, payment, order, stock, authentication, admin, API, storage, or provider settings changed.
+Remaining work: Push the branch without force; open a focused PR; wait for Cloudflare Pages, Active App verification, CI build-and-check, and CI security-scan; merge only with a clean PR and all four gates green; then verify the exact resulting Pages production deployment and run read-only homepage, readiness, 70-product catalog, and representative product-route checks. Append actual PR, gate, merge, deployment, and smoke-check results after they occur.
+Blocker: None for the homepage change. Task 002 hosting promotion remains blocked by the missing owner-approved transactional standby, independent freshness evidence, R2 parity plan, and operator/rollback plan. Do not promote or alter provider settings.
+Next safe action: Push visual/homepage-mobile-first-pass-2026-12-15 normally, without force-pushing, then create the focused PR.
+Verification: Focused test 4/4 passed; full storefront suite 41 files / 278 tests passed; storefront typecheck passed; git diff HEAD^ HEAD --check passed; commit path list contains only the four files listed above. Responsive and reduced-motion checks at six viewport sizes passed in the originating task. No live commerce or provider mutation occurred.
+```
+
+
+## Homepage mobile first pass — PR and gate checkpoint — 2026-12-15
+
+```text
+Status: ready for owner merge approval after required gates pass on the final PR head
+Last completed: Pushed branch visual/homepage-mobile-first-pass-2026-12-15 and opened focused PR #144 against main. On source/checkpoint head 6dbda513b53bbedb18f8bc7b425992371a01a771, Cloudflare Pages, Active app verification, CI build-and-check, and CI security-scan all passed; GitHub reports the PR clean and mergeable. PR #137 remains open, conflicting, and untouched.
+Stopped at: Before merge approval. A documentation-only handoff checkpoint is being added to the PR; it will create a new head, so all four required gates must be checked again before requesting approval. Nothing has been merged or production-deployed for this homepage change.
+Files/areas changed: The two homepage source/test files and AGENT_HANDOFF.md plus CLAUDE_HANDOFF_CHECKLIST.md, on the focused branch. No commerce, customer, catalog, payment, order, stock, authentication, API, storage, or provider settings were changed.
+Remaining work: Commit/push this documentation checkpoint; wait for all four required gates to pass on the final PR head; obtain the owner's explicit merge approval; only then merge normally. After merge, verify the exact Cloudflare Pages production deployment and perform read-only homepage, readiness, 70-product catalog, and representative product-route checks, then record their results.
+Blocker: Owner's explicit merge approval is required. No current code or CI blocker.
+Next safe action: Push the handoff-only checkpoint without force, inspect the refreshed PR checks, and request approval only after every required gate passes on the final PR head.
+Verification: PR #144 is open, targets main, is mergeable/clean, and all four required checks succeeded on head 6dbda513. Current main baseline remains 891a4ca4094bacd42ca309aa3ccbfe95fb09ddcc. No production, commerce, customer, or provider mutation occurred.
+```
