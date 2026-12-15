@@ -6003,7 +6003,7 @@ Verification: local lib/db tests 17/17; gateway tests 15/15; lib/db tsc clean. S
 ## Claude — Task 002 checkpoint (2026-12-15)
 
 ```text
-Status: PARTIAL, docs and validation only. Local until the PR for this branch merges.
+Status: PARTIAL, docs and validation only. Merged to main as eda8956 via PR #142 (all four checks green on 0b9a730). Not deployed by Claude; live behavior UNVERIFIED by Claude.
 Last completed: Read claude/CLAUDE_TASK_002.md (PR #140 branch) in default mode 1. Re-ran lib/db tests (17/17), lib/db tsc (clean) and gateway tests (15/15) on a branch synced to origin/main 357f62b. Appended the Task 002 report to claude/reports.md.
 Stopped at: Report written. No runtime wiring, no producer, no gate: no evidence source or isolated standby exists.
 Files/areas changed: claude/reports.md, AGENT_HANDOFF.md only.
