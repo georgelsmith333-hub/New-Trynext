@@ -6094,3 +6094,17 @@ Blocker: None for the homepage change. Task 002 hosting promotion remains blocke
 Next safe action: Create a normal commit containing only the four reviewed paths, then push without force and open the PR.
 Verification: git diff --cached --check passed. The staged path list contains exactly the four files above. Focused hero tests passed (4 tests), storefront suite passed (41 files, 278 tests), package typecheck passed, and responsive/reduced-motion checks are recorded in the preceding checkpoint. No live commerce or provider mutation was performed.
 ```
+
+
+## Homepage mobile first-pass — branch commit checkpoint — 2026-12-15
+
+```text
+Status: homepage changes are committed locally but not pushed, in a PR, merged, or deployed.
+Last completed: Recreated commit b44855a6411e5feac5e9b59c0a23030f623ed314 on visual/homepage-mobile-first-pass-2026-12-15. Its parent is main commit 891a4ca4094bacd42ca309aa3ccbfe95fb09ddcc. The commit contains exactly the two homepage source/test files and the two handoff documents. Focused hero tests passed (4 tests), the full storefront suite passed (41 files, 278 tests), storefront typecheck passed, and commit whitespace checks passed.
+Stopped at: After local commit and verification, before push or PR creation.
+Files/areas changed: AGENT_HANDOFF.md, CLAUDE_HANDOFF_CHECKLIST.md, artifacts/trynex-storefront/src/components/home/TypewriterHero.tsx, and artifacts/trynex-storefront/src/components/home/TypewriterHero.rotation.test.ts. No catalog, checkout, payment, order, stock, authentication, admin, API, storage, or provider settings changed.
+Remaining work: Push the branch without force; open a focused PR; wait for Cloudflare Pages, Active App verification, CI build-and-check, and CI security-scan; merge only with a clean PR and all four gates green; then verify the exact resulting Pages production deployment and run read-only homepage, readiness, 70-product catalog, and representative product-route checks. Append actual PR, gate, merge, deployment, and smoke-check results after they occur.
+Blocker: None for the homepage change. Task 002 hosting promotion remains blocked by the missing owner-approved transactional standby, independent freshness evidence, R2 parity plan, and operator/rollback plan. Do not promote or alter provider settings.
+Next safe action: Push visual/homepage-mobile-first-pass-2026-12-15 normally, without force-pushing, then create the focused PR.
+Verification: Focused test 4/4 passed; full storefront suite 41 files / 278 tests passed; storefront typecheck passed; git diff HEAD^ HEAD --check passed; commit path list contains only the four files listed above. Responsive and reduced-motion checks at six viewport sizes passed in the originating task. No live commerce or provider mutation occurred.
+```

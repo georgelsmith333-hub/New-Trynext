@@ -588,3 +588,10 @@ does not mean production was changed or verified.
 - **Ready for commit:** Reviewed and staged only `AGENT_HANDOFF.md`, `CLAUDE_HANDOFF_CHECKLIST.md`, `TypewriterHero.tsx`, and `TypewriterHero.rotation.test.ts`. `git diff --cached --check` passed. Nothing has been committed, pushed, opened as a PR, merged, or deployed for this homepage change.
 - **Baseline checks:** PR #140 and #141 each show all four required checks successful; PR #137 remains conflicting and untouched. The current production Pages deployment is for main commit `891a4ca4094bacd42ca309aa3ccbfe95fb09ddcc` and succeeded.
 - **Next:** Commit and push without force, open a focused PR, wait for all four required gates, and merge only if the PR is clean and every gate passes. After merge, verify the exact production deployment and run read-only homepage, readiness, 70-product catalog, and representative product-route checks. Append those results to the handoff after verification.
+
+
+## Homepage mobile first pass — branch commit checkpoint — 2026-12-15
+
+- **Local commit:** `b44855a6411e5feac5e9b59c0a23030f623ed314` on `visual/homepage-mobile-first-pass-2026-12-15`, based on main `891a4ca4094bacd42ca309aa3ccbfe95fb09ddcc`. It contains only the two homepage source/test files and the two handoff documents. It is not pushed, in a PR, merged, or deployed.
+- **Verification:** Focused hero test 4/4; storefront suite 41 files / 278 tests; storefront typecheck; commit whitespace check all passed. Responsive/reduced-motion inspection at six widths is recorded above.
+- **Next:** Push without force and open a focused PR. Wait for all four required gates before considering merge. After an approved merge, verify the exact Pages deployment and run read-only homepage, readiness, 70-product catalog, and representative product-route checks; then update this checklist and `AGENT_HANDOFF.md` with actual outcomes.
