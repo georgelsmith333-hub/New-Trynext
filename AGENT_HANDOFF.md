@@ -6000,6 +6000,19 @@ Verification: local lib/db tests 17/17; gateway tests 15/15; lib/db tsc clean. S
 ```
 
 
+## Claude — Task 002 checkpoint (2026-12-15)
+
+```text
+Status: PARTIAL, docs and validation only. Merged to main as eda8956 via PR #142 (all four checks green on 0b9a730). Not deployed by Claude; live behavior UNVERIFIED by Claude.
+Last completed: Read claude/CLAUDE_TASK_002.md (PR #140 branch) in default mode 1. Re-ran lib/db tests (17/17), lib/db tsc (clean) and gateway tests (15/15) on a branch synced to origin/main 357f62b. Appended the Task 002 report to claude/reports.md.
+Stopped at: Report written. No runtime wiring, no producer, no gate: no evidence source or isolated standby exists.
+Files/areas changed: claude/reports.md, AGENT_HANDOFF.md only.
+Remaining work: Owner supplies the seven prerequisites listed in the report. Untested design rule: Redis/object-storage fallback never becomes authority; testable only once a gate exists.
+Blocker: no replication/watermark evidence, no authorized standby, no R2 parity target, no approver/rollback plan.
+Next safe action: owner action on prerequisites 1-3; then Task 003. PR #140/#141 (Manus docs) left unmerged; PR #137 superseded.
+Verification: local tests above only. Live checks UNVERIFIED by Claude (sandbox proxy blocks trynext.shop). Not deployed by Claude.
+```
+
 ## Task 002 preparation — freshness prerequisites (2026-12-15)
 
 ```text
@@ -6039,4 +6052,17 @@ Remaining work: This appended handoff update must be pushed to PR #140 and its f
 Blocker: No provider-supported transactional standby or independent freshness watermark is available. Neither documentation PR has been merged; no explicit merge instruction was supplied for these two PRs.
 Next safe action: Push the handoff update to PR #140, wait for all four gates on the updated head, and keep production unchanged. Once the review/merge decision is authorized, proceed with a separate incremental homepage-only visual PR and its storefront checks.
 Verification: At the reviewed heads, PR #140 and PR #141 were both open and mergeable with all four required checks successful. PR #137 remains open and conflicting and was not merged. Live homepage checks at 360, 375, 390, 768, 1024, and 1280px returned 200 with no document-level horizontal overflow; lazy R2 product images decoded after scrolling into range. The 70-product live catalog and existing commerce behavior remain untouched. No real order, payment, upload, account, stock, database, storage, or provider setting was mutated.
+```
+
+## Maintenance checkpoint — Task 002 conflict reconciliation (2026-12-15)
+
+```text
+Status: PR #141 is merged and deployed. PR #140's append-only handoff conflict is resolved locally by merging current main; PR #140 remains open, and checks have not rerun on the updated branch.
+Last completed: Preserved the main-side Task 002 report from PR #142, the PR #143 handoff update, and all three PR #140 preparation/baseline/design-brief entries. Cloudflare Pages deployment 4f37f21a-4cb7-4a3e-be70-d42ec848e0ac for main commit 60e2ea7c3dce43d86cc557cbbbef853a2ea6a50f completed successfully.
+Stopped at: Before committing and pushing the conflict-resolved PR #140 branch update.
+Files/areas changed: AGENT_HANDOFF.md conflict resolution and the existing PR #140 prerequisite document. The merge also brings current main documentation. No application source or customer data changed.
+Remaining work: Review the final PR diff, run git diff --check, commit and push the normal merge update, wait for Cloudflare Pages, Active App verification, CI build-and-check, and CI security-scan on the new head, then merge only if GitHub reports a clean PR with all gates green. Continue homepage-only visual work on a separate focused branch after PR #140 is settled.
+Blocker: No authorized transactional standby or independent freshness evidence exists; failover promotion remains blocked. No live commerce or provider mutations were made.
+Next safe action: Complete final diff review and local whitespace checks, then push the PR #140 branch update without force-pushing.
+Verification: PRs #142 and #143 had all four required checks green. PR #141's Pages deploy stage succeeded. Read-only GETs returned HTTP 200 for /, /api/health/readiness, /api/products?page=1&limit=24, and /product/draft-hoodie-river-runner. Readiness reported status ok, db true, catalog true, runtimeRole primary, backupSyncEnabled false. The catalog reported total 70 with 24 products on page 1. The product page rendered River Runner Hoodie at ৳1,299 with 25 available. No cart, payment, checkout, order, upload, stock, database, R2, DNS, credential, or provider-setting mutation occurred.
 ```
