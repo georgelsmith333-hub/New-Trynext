@@ -570,3 +570,21 @@ does not mean production was changed or verified.
 - [x] Found and fixed a regression: tapping the Studio tools panel cleared the selected artwork and unmounted the image tools. New `selectionDismissal.ts` plus tests (36 files / 232 tests).
 - [ ] Owner/Manus: run the real-phone sequence (upload, tap, drag/resize/rotate, double tap, Edit/Crop, then use Remove background or Auto-fix, tap outside). Also check the 24px handles feel usable.
 - [ ] Owner/Manus: live AI provider quota, catalog, mockup and settings checks after deploy. N13 and N15 are unchanged.
+
+
+## Latest checkpoint — 2026-12-15: Homepage mobile first pass
+
+- **Merged baseline:** PR #140 merged as `891a4ca4094bacd42ca309aa3ccbfe95fb09ddcc`; its Cloudflare Pages production deployment succeeded. Read-only checks confirmed readiness, the 70-product catalog, and a representative product page. PR #141's visual brief is merged. PR #137 remains open, conflicting, superseded, and untouched.
+- **Current work:** Branch `visual/homepage-mobile-first-pass-2026-12-15` is based on `origin/main` at `891a4ca`. Only `TypewriterHero.tsx` and `TypewriterHero.rotation.test.ts` contain homepage source changes. Handoff updates are being appended separately. The branch is not committed, pushed, or in a PR; no homepage production change exists yet.
+- **Change:** The typewriter now respects reduced motion from initial render. The mobile hero uses tighter spacing and a visible, focusable, snapping family strip with a “Swipe for more” cue. Product cards, both CTAs, and the global WhatsApp widget remain intact.
+- **Verification:** Focused test 4/4; storefront suite 41 files / 278 tests; package typecheck clean. At 360, 375, 390, 768, 1024, and 1280px there is no page-level horizontal overflow. The “Districts” label clears the fixed WhatsApp safe area by 16px at 360px and 28px at 375px. The mobile strip is visible, scrollable, and keyboard-focusable. Reduced-motion text stayed static for 2.4 seconds with no cursor blink. Screenshots are temporary files under `/tmp` and are not part of the branch.
+- **Local preview limit:** No WhatsApp number is configured in local preview, so the widget itself is absent there. Geometry was checked against the unchanged `WhatsAppButton.tsx` fixed position and the production baseline. No provider, commerce, customer, catalog, payment, order, stock, or production setting was changed.
+- **Separate hosting blocker:** Task 002 promotion remains blocked pending an authorized transactional standby, independent freshness evidence, R2 parity, and an operator/rollback plan. Do not promote a database or cycle accounts based on schema reachability or the periodic mirror.
+- **Next release steps:** Review all four modified files and `git diff --check`; stage only source, test, and handoff files; commit/push normally; open a focused PR; wait for all four required hosted gates; merge only when the PR is clean and every gate passes; then verify the exact Pages deployment and read-only homepage, readiness, catalog count, and representative product route.
+
+
+## Homepage mobile first pass — release preparation update — 2026-12-15
+
+- **Ready for commit:** Reviewed and staged only `AGENT_HANDOFF.md`, `CLAUDE_HANDOFF_CHECKLIST.md`, `TypewriterHero.tsx`, and `TypewriterHero.rotation.test.ts`. `git diff --cached --check` passed. Nothing has been committed, pushed, opened as a PR, merged, or deployed for this homepage change.
+- **Baseline checks:** PR #140 and #141 each show all four required checks successful; PR #137 remains conflicting and untouched. The current production Pages deployment is for main commit `891a4ca4094bacd42ca309aa3ccbfe95fb09ddcc` and succeeded.
+- **Next:** Commit and push without force, open a focused PR, wait for all four required gates, and merge only if the PR is clean and every gate passes. After merge, verify the exact production deployment and run read-only homepage, readiness, 70-product catalog, and representative product-route checks. Append those results to the handoff after verification.

@@ -34,8 +34,13 @@ const HERO_STATS = [
 ];
 
 function usePrefersReducedMotion() {
-  const [reduced, setReduced] = useState(false);
+  const [reduced, setReduced] = useState(
+    () => typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
   useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
     const mql = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReduced(mql.matches);
     const handler = (e: MediaQueryListEvent) => setReduced(e.matches);
@@ -124,11 +129,8 @@ export function TypewriterHero() {
       .filter(Boolean);
     return custom.length > 0 ? custom : DEFAULT_PHRASES;
   }, [settings.heroTypewriterPhrases]);
-  // This typewriter is the product-family discovery control itself. Keep it
-  // running even when the OS reports reduced motion; the rest of the hero
-  // honors that preference, while a static first phrase made the headline
-  // appear broken on mobile and desktop.
-  const typed = useTypewriter(phrases, { enabled: true, typeSpeed: 96, deleteSpeed: 52, holdMs: 1800 });
+  // Respect reduced motion with a full static product-family phrase.
+  const typed = useTypewriter(phrases, { enabled: !reduced, typeSpeed: 96, deleteSpeed: 52, holdMs: 1800 });
 
   // Lightweight scroll-driven parallax for the background blob layer.
   const bgRef = useRef<HTMLDivElement | null>(null);
@@ -153,7 +155,10 @@ export function TypewriterHero() {
   // Phrase-level live region: announce only completed phrase changes.
   const [announcedPhrase, setAnnouncedPhrase] = useState(phrases[0] ?? "");
   useEffect(() => {
-    if (reduced) return;
+    if (reduced) {
+      setAnnouncedPhrase(phrases[0] ?? "");
+      return;
+    }
     const current = phrases.find(p => p === typed);
     if (current && current !== announcedPhrase) setAnnouncedPhrase(current);
   }, [typed, phrases, reduced, announcedPhrase]);
@@ -169,7 +174,7 @@ export function TypewriterHero() {
   return (
     <section
       className="relative overflow-hidden pb-12 md:pb-16"
-      style={{ paddingTop: "calc(var(--announcement-height, 0px) + 4.25rem + 2.5rem)" }}
+      style={{ paddingTop: "calc(var(--announcement-height, 0px) + 4.25rem + clamp(1rem, 4vw, 2.5rem))" }}
       aria-label="Hero"
     >
       {/* Hidden phrase-level live region for assistive tech */}
@@ -314,7 +319,7 @@ export function TypewriterHero() {
             initial={reduced ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.25 }}
-            className="flex flex-col sm:flex-row md:flex-col lg:flex-row gap-2.5 sm:gap-3 w-full sm:w-auto md:w-full lg:w-auto mb-6"
+            className="flex flex-col sm:flex-row md:flex-col lg:flex-row gap-2.5 sm:gap-3 w-full sm:w-auto md:w-full lg:w-auto mb-1 md:mb-6"
           >
             <Link
               href="/design-studio"
@@ -349,17 +354,27 @@ export function TypewriterHero() {
             initial={reduced ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.55 }}
-            className="md:hidden w-full mt-6"
+            className="md:hidden w-full mt-1"
           >
+            <div className="flex items-center justify-between px-1 pb-1 text-[10px] font-semibold text-gray-500">
+              <span>Explore product families</span>
+              <span className="inline-flex items-center gap-1 text-orange-700">
+                Swipe for more
+                <ArrowRight className="w-3 h-3" aria-hidden="true" />
+              </span>
+            </div>
             <div
-              className="flex gap-3 overflow-x-auto pb-2 -mx-4 px-4"
+              role="region"
+              aria-label="Featured product families. Scroll horizontally to explore."
+              tabIndex={0}
+              className="flex gap-3 overflow-x-auto pb-2 -mx-4 px-4 snap-x snap-mandatory focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500"
               style={{ scrollbarWidth: "none", msOverflowStyle: "none", WebkitOverflowScrolling: "touch" }}
             >
               {HERO_PRODUCT_GRID.map((p, i) => (
                 <Link
                   key={p.label}
                   href={p.href}
-                  className="flex-none relative rounded-2xl overflow-hidden"
+                  className="flex-none relative rounded-2xl overflow-hidden snap-start"
                   style={{
                     width: "130px",
                    background: p.surface ?? "rgba(255,253,251,0.94)",
@@ -379,7 +394,7 @@ export function TypewriterHero() {
                     loading={i < 2 ? "eager" : "lazy"}
                     decoding="async"
                     className="w-full object-contain select-none pointer-events-none p-2"
-                    style={{ height: "100px" }}
+                    style={{ height: "88px" }}
                     draggable={false}
                   />
                   <div className="pb-2.5 text-center">
@@ -395,7 +410,7 @@ export function TypewriterHero() {
             initial={reduced ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.35 }}
-            className="w-full flex flex-wrap gap-1.5 sm:gap-2.5 justify-center md:justify-start mb-7"
+            className="w-full flex flex-wrap gap-1 sm:gap-2.5 justify-center md:justify-start mb-2 sm:mb-7"
           >
             {[
               { icon: Zap, label: "24hr Production" },
@@ -405,7 +420,7 @@ export function TypewriterHero() {
             ].map(({ icon: Icon, label }) => (
               <span
                 key={label}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold bg-white/85 backdrop-blur-sm"
+                className="inline-flex items-center gap-1.5 px-3 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold bg-white/85 backdrop-blur-sm"
                 style={{ border: "1px solid rgba(232,93,4,0.18)", color: "#444" }}
               >
                 <Icon className="w-3.5 h-3.5 text-orange-500" aria-hidden="true" />
