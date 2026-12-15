@@ -6012,3 +6012,57 @@ Blocker: no replication/watermark evidence, no authorized standby, no R2 parity 
 Next safe action: owner action on prerequisites 1-3; then Task 003. PR #140/#141 (Manus docs) left unmerged; PR #137 superseded.
 Verification: local tests above only. Live checks UNVERIFIED by Claude (sandbox proxy blocks trynext.shop). Not deployed by Claude.
 ```
+
+## Task 002 preparation — freshness prerequisites (2026-12-15)
+
+```text
+Status: in review — documentation-only Task 002 command committed and pushed; PR #140 is open and hosted checks are pending
+Last completed: Re-read the required project instructions, reviewed the merged Task 001 report, confirmed current GitHub main and PR state, and prepared claude/CLAUDE_TASK_002.md as an owner/provider prerequisite checklist. Task 001's fail-closed contract exists in lib/db but is not wired to runtime candidate selection. No authorized transactional standby or freshness-record producer is evidenced. Reviewed the full two-file diff; commit 2423e065d563cf035bd1ddf51cef413b0a773dff was pushed and PR #140 opened.
+Stopped at: After opening PR #140. Cloudflare Pages, Active App verification, and CI build-and-check are in progress; the required security-scan check has not yet appeared. No merge or production change has occurred.
+Files/areas changed: claude/CLAUDE_TASK_002.md (new) and this handoff checkpoint only. No application source, data, schema, provider configuration, deployment, or customer flow changed.
+Remaining work: Wait for all four required PR gates, including security-scan, and review their results. A production freshness producer or promotion gate remains blocked on an authorized evidence source and isolated standby.
+Blocker: No provider-supported replication/watermark evidence or authorized non-production standby is available in this task. Automatic promotion is therefore not in scope.
+Next safe action: Wait for PR #140's four required checks, then keep merge separate pending owner approval; do not begin promotion work without provider evidence.
+Verification: Current main is 357f62b6c814f56a1ce7dcb0c6521a6b4b5f1a9a and the worktree was clean before branch creation. PR #137 remains open and is DIRTY; its Task 001 file is superseded by merged PR #138 and Task 001 report, so it was not merged. PR #140 contains only AGENT_HANDOFF.md and claude/CLAUDE_TASK_002.md; the initial PR checks were in progress. The current production Pages deployment for main commit 357f62b reports deploy success. Safe live checks observed HTTP 200 for /, /api/health/readiness (status ok, db true, catalog true, runtimeRole primary, backupSyncEnabled false), and /api/products?page=1&limit=24 (total 70, 24 returned). The canonical /product/draft-hoodie-river-runner route rendered its current product details in the read-only browser; no order, upload, payment, or customer mutation occurred. Browser inspection was at its default desktop viewport only; the required 360/375/390/768/1024/1280 responsive baseline remains to be measured before visual edits.
+```
+
+
+## Responsive baseline and Task 002 review checkpoint (2026-12-15)
+
+```text
+Status: responsive baseline captured; Task 002 documentation PR #140 remains open. All four hosted gates passed for commit 9397e52e122563cf348f1b5b5e4d8ec5fda17d7d; no merge or production source change occurred.
+Last completed: Captured the public homepage at 360x800, 375x812, 390x844, 768x1024, 1024x900, and 1280x900 using read-only Chromium sessions. Each response was HTTP 200, and document/body scroll widths matched the viewport. Scrolled to visible catalog products and confirmed the lazy-loaded R2 image URLs populated and decoded (representative images reported 1600px natural width); the initial empty src attributes were below-fold lazy images, not broken media.
+Stopped at: Before visual edits. These captures are the baseline; no storefront, API, admin, mobile-app, or checkout code changed. A small-screen WhatsApp bubble overlaps homepage statistics labels, and the horizontal product-family strip shows partial cards at the viewport edge; assess both against intended behavior in the design brief. Headline/typewriter and announcement-ticker captures are animation-frame dependent.
+Files/areas changed: this handoff only. Six homepage viewport screenshots and two product-scroll screenshots are temporary files under /tmp and intentionally excluded from Git.
+Remaining work: Re-run the required four hosted gates after this handoff commit. Keep PR #140 separate from visual work. Before implementation, create a Trynext-specific visual brief and use a focused branch from current origin/main. Keep freshness promotion blocked until an authorized replication evidence source and isolated standby exist.
+Blocker: PR #140 has green Cloudflare Pages, Active App verification, CI build-and-check, and CI security-scan gates, but remains unmerged pending clear merge authorization. No provider-supported transactional standby or independent freshness evidence is available.
+Next safe action: Push this handoff update through PR #140, wait for all four checks on its new head, and keep the PR unmerged absent clear authorization. Then start a separate design-brief change; do not make broad UI changes before that brief and baseline review.
+Verification: PR #140 was open and mergeable with all four checks successful at head 9397e52; PR #137 remains open and conflicting/superseded and was not merged. The six responsive pages returned 200 with no document-level horizontal overflow. Read-only scrolling verified lazy product-image loading. Screenshots were not staged. No order, payment, upload, account, inventory, database, storage, or provider mutation occurred.
+```
+
+
+## Task 002 and storefront design-brief review status (2026-12-15)
+
+```text
+Status: two documentation-only PRs are open and reviewable; no source, production, or commerce changes were made. PR #140 head a32f37a6b40cff0fd067049862c53bf02745a821 and PR #141 head 6e0b80ec354f347760fa3c6d10a69e89c1f8170c each passed Cloudflare Pages, Active App verification, CI build-and-check, and CI security-scan.
+Last completed: Completed the six-width homepage responsive baseline and checked below-fold lazy product images. Created the separate Trynext storefront visual brief on a focused branch from origin/main and opened PR #141. The brief documents current brand tokens, mobile overlap/carousel findings, reduced-motion behavior, catalog/media preservation, and safe implementation gates.
+Stopped at: PR #140 and PR #141 are both open and unmerged. PR #137 remains open, conflicting, and superseded. No visual source implementation or runtime freshness wiring has started.
+Files/areas changed: PR #140 contains claude/CLAUDE_TASK_002.md and handoff updates only. PR #141 contains docs/TRYNEXT_STOREFRONT_VISUAL_BRIEF_2026-12-15.md only. Baseline screenshots remain temporary under /tmp and are not in Git.
+Remaining work: This appended handoff update must be pushed to PR #140 and its four required checks rerun. Review/merge the documentation PRs only through the normal authorized release path. Before storefront implementation, use the design brief and a focused branch from current origin/main. Freshness promotion remains blocked until an authorized evidence source and isolated standby exist.
+Blocker: No provider-supported transactional standby or independent freshness watermark is available. Neither documentation PR has been merged; no explicit merge instruction was supplied for these two PRs.
+Next safe action: Push the handoff update to PR #140, wait for all four gates on the updated head, and keep production unchanged. Once the review/merge decision is authorized, proceed with a separate incremental homepage-only visual PR and its storefront checks.
+Verification: At the reviewed heads, PR #140 and PR #141 were both open and mergeable with all four required checks successful. PR #137 remains open and conflicting and was not merged. Live homepage checks at 360, 375, 390, 768, 1024, and 1280px returned 200 with no document-level horizontal overflow; lazy R2 product images decoded after scrolling into range. The 70-product live catalog and existing commerce behavior remain untouched. No real order, payment, upload, account, stock, database, storage, or provider setting was mutated.
+```
+
+## Maintenance checkpoint — Task 002 conflict reconciliation (2026-12-15)
+
+```text
+Status: PR #141 is merged and deployed. PR #140's append-only handoff conflict is resolved locally by merging current main; PR #140 remains open, and checks have not rerun on the updated branch.
+Last completed: Preserved the main-side Task 002 report from PR #142, the PR #143 handoff update, and all three PR #140 preparation/baseline/design-brief entries. Cloudflare Pages deployment 4f37f21a-4cb7-4a3e-be70-d42ec848e0ac for main commit 60e2ea7c3dce43d86cc557cbbbef853a2ea6a50f completed successfully.
+Stopped at: Before committing and pushing the conflict-resolved PR #140 branch update.
+Files/areas changed: AGENT_HANDOFF.md conflict resolution and the existing PR #140 prerequisite document. The merge also brings current main documentation. No application source or customer data changed.
+Remaining work: Review the final PR diff, run git diff --check, commit and push the normal merge update, wait for Cloudflare Pages, Active App verification, CI build-and-check, and CI security-scan on the new head, then merge only if GitHub reports a clean PR with all gates green. Continue homepage-only visual work on a separate focused branch after PR #140 is settled.
+Blocker: No authorized transactional standby or independent freshness evidence exists; failover promotion remains blocked. No live commerce or provider mutations were made.
+Next safe action: Complete final diff review and local whitespace checks, then push the PR #140 branch update without force-pushing.
+Verification: PRs #142 and #143 had all four required checks green. PR #141's Pages deploy stage succeeded. Read-only GETs returned HTTP 200 for /, /api/health/readiness, /api/products?page=1&limit=24, and /product/draft-hoodie-river-runner. Readiness reported status ok, db true, catalog true, runtimeRole primary, backupSyncEnabled false. The catalog reported total 70 with 24 products on page 1. The product page rendered River Runner Hoodie at ৳1,299 with 25 available. No cart, payment, checkout, order, upload, stock, database, R2, DNS, credential, or provider-setting mutation occurred.
+```
