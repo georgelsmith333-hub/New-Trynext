@@ -90,6 +90,9 @@ export function Navbar() {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const desktopSearchRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
+  const shopTriggerRef = useRef<HTMLButtonElement>(null);
+  const helpTriggerRef = useRef<HTMLButtonElement>(null);
+  const companyTriggerRef = useRef<HTMLButtonElement>(null);
   const { itemCount } = useCart();
   const { count: wishlistCount } = useWishlist();
   const isHomePage = location === "/" || location === "";
@@ -223,6 +226,17 @@ export function Navbar() {
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, []);
+
+  useEffect(() => {
+    const onDisclosureKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (shopOpen) { setShopOpen(false); shopTriggerRef.current?.focus(); }
+      if (helpOpen) { setHelpOpen(false); helpTriggerRef.current?.focus(); }
+      if (companyOpen) { setCompanyOpen(false); companyTriggerRef.current?.focus(); }
+    };
+    document.addEventListener("keydown", onDisclosureKey);
+    return () => document.removeEventListener("keydown", onDisclosureKey);
+  }, [shopOpen, helpOpen, companyOpen]);
 
   // Stable identity so memoized children inside CartDrawer can bail out of re-renders.
   const closeCartDrawer = useCallback(() => setCartDrawerOpen(false), []);
@@ -365,11 +379,14 @@ export function Navbar() {
                   key={link.href}
                   className="relative"
                   onMouseEnter={() => setShopOpen(true)}
+                  onFocus={() => setShopOpen(true)}
+                  onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setShopOpen(false); }}
                   onMouseLeave={() => setShopOpen(false)}
                 >
                   <button
+                    ref={shopTriggerRef}
                     type="button"
-                    aria-haspopup="menu"
+                    aria-controls="shop-disclosure"
                     aria-expanded={shopOpen}
                     aria-label="Open shop menu"
                     className={cn(
@@ -389,6 +406,7 @@ export function Navbar() {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 8, scale: 0.96 }}
                         transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+                        id="shop-disclosure"
                         className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-56 bg-white rounded-2xl shadow-xl shadow-gray-200/50 border border-gray-100 overflow-hidden p-1.5 z-50"
                       >
                         {SHOP_CATEGORIES.map((cat) => (
@@ -410,11 +428,14 @@ export function Navbar() {
                   key="help-dropdown"
                   className="relative"
                   onMouseEnter={() => setHelpOpen(true)}
+                  onFocus={() => setHelpOpen(true)}
+                  onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setHelpOpen(false); }}
                   onMouseLeave={() => setHelpOpen(false)}
                 >
                   <button
+                    ref={helpTriggerRef}
                     type="button"
-                    aria-haspopup="menu"
+                    aria-controls="help-disclosure"
                     aria-expanded={helpOpen}
                     aria-label="Open help menu"
                     className={cn(
@@ -434,6 +455,7 @@ export function Navbar() {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 8, scale: 0.96 }}
                         transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+                        id="help-disclosure"
                         className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-52 bg-white rounded-2xl shadow-xl shadow-gray-200/50 border border-gray-100 overflow-hidden p-1.5 z-50"
                       >
                         {HELP_LINKS.map((item) => (
@@ -455,11 +477,14 @@ export function Navbar() {
                   key="company-dropdown"
                   className="relative"
                   onMouseEnter={() => setCompanyOpen(true)}
+                  onFocus={() => setCompanyOpen(true)}
+                  onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setCompanyOpen(false); }}
                   onMouseLeave={() => setCompanyOpen(false)}
                 >
                   <button
+                    ref={companyTriggerRef}
                     type="button"
-                    aria-haspopup="menu"
+                    aria-controls="company-disclosure"
                     aria-expanded={companyOpen}
                     aria-label="Open company menu"
                     className={cn(
@@ -479,6 +504,7 @@ export function Navbar() {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 8, scale: 0.96 }}
                         transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+                        id="company-disclosure"
                         className="absolute top-full right-0 mt-2 w-52 bg-white rounded-2xl shadow-xl shadow-gray-200/50 border border-gray-100 overflow-hidden p-1.5 z-50"
                       >
                         {COMPANY_LINKS.map((item) => (
@@ -688,7 +714,7 @@ export function Navbar() {
                 matching the user's requested header order on mobile + desktop) */}
             <Link
               href="/wishlist"
-              className="btn-press relative flex items-center justify-center w-10 h-10 rounded-full text-gray-500 hover:text-orange-600 hover:bg-orange-50/60 transition-all"
+              className="btn-press relative flex items-center justify-center w-11 h-11 rounded-full text-gray-500 hover:text-orange-600 hover:bg-orange-50/60 transition-all"
               title="Wishlist"
               aria-label={`Wishlist with ${wishlistCount} items`}
               data-testid="link-wishlist"

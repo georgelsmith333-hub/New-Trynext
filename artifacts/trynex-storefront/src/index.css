@@ -119,6 +119,23 @@
     cursor: not-allowed;
   }
 
+  /* Storefront-only tactile feedback. The body scope also covers controls
+     rendered into document.body, such as the cart drawer portal. */
+  body.storefront-motion-enabled button:not(:disabled):not([aria-disabled="true"]),
+  body.storefront-motion-enabled a[href],
+  body.storefront-motion-enabled [role="button"]:not([aria-disabled="true"]) {
+    transition: transform 140ms ease, filter 140ms ease;
+  }
+  body.storefront-motion-enabled button:not(:disabled):not([aria-disabled="true"]):active,
+  body.storefront-motion-enabled a[href]:active,
+  body.storefront-motion-enabled [role="button"]:not([aria-disabled="true"]):active {
+    transform: scale(0.98);
+  }
+  body.storefront-motion-enabled button:disabled,
+  body.storefront-motion-enabled [aria-disabled="true"] {
+    transition: none;
+  }
+
   /* Keyboard focus ring — visible only on keyboard nav, never on mouse click.
      Uses brand orange so it matches the visual language. */
   button:focus-visible,
@@ -547,9 +564,8 @@
       rgba(255,255,255,0.25) 50%,
       transparent 100%
     );
-    will-change: transform;
-    animation: shimmer-sweep 2.8s infinite linear;
     pointer-events: none;
+    opacity: 0;
   }
 
   /* ── Gradient border button (GPU-only: opacity transition) ── */
@@ -598,6 +614,23 @@
     background: linear-gradient(90deg, #E85D04 0%, #FB8500 30%, #fbd580 60%, #FB8500 80%, #E85D04 100%);
   }
 }
+
+  .product-card-quick-view {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 180ms ease, transform 180ms ease;
+  }
+  .group:hover .product-card-quick-view,
+  .group:focus-within .product-card-quick-view {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  @media (hover: none), (pointer: coarse) {
+    .product-card-quick-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

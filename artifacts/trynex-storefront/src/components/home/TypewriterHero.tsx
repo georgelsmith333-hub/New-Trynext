@@ -249,6 +249,7 @@ export function TypewriterHero() {
 
           {/* Headline */}
           <h1
+            aria-label={`You Imagine, We Craft ${reduced ? headlineFallback : typed || headlineFallback}`}
             className="font-display font-black leading-[1.02] mb-4 sm:mb-5 text-gray-900"
             style={{
               fontSize: "clamp(1.75rem, 6vw, 4.5rem)",

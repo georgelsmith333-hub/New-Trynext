@@ -1,0 +1,36 @@
+import { describe, expect, it } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const src = (file: string) => fs.readFileSync(path.resolve(here, file), "utf8");
+
+describe("storefront motion regressions", () => {
+  it("scopes body tap feedback away from admin routes and covers portals", () => {
+    const app = src("../App.tsx");
+    const css = src("../index.css");
+    expect(app).toContain('document.body.classList.toggle("storefront-motion-enabled", enabled)');
+    expect(app).toContain('!/^\\/admin(?:\\/|$)/.test(location)');
+    expect(css).toContain("body.storefront-motion-enabled button:not(:disabled):not([aria-disabled=\"true\"])");
+    expect(css).toContain("body.storefront-motion-enabled a[href]");
+  });
+
+  it("does not retain pointer-state card tilt or looping checkout shimmer", () => {
+    const card = src("ProductCard.tsx");
+    const css = src("../index.css");
+    expect(card).not.toContain("handleMouseMove");
+    expect(card).not.toContain("rotateX(");
+    expect(card).toContain("product-card-quick-view");
+    expect(card).toContain("w-11 h-11 rounded-full");
+    expect(css).not.toContain("animation: shimmer-sweep 2.8s infinite linear");
+  });
+
+  it("keeps reduced-motion configuration and semantic hero links explicit", () => {
+    const app = src("../App.tsx");
+    const hero = src("home/TypewriterHero.tsx");
+    expect(app).toContain('<MotionConfig reducedMotion="user">');
+    expect(hero).toContain("<Link");
+    expect(hero).toContain("aria-label={`You Imagine, We Craft");
+  });
+});
