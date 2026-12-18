@@ -287,6 +287,39 @@ function CaptureReferralCode() {
   return null;
 }
 
+// Excludes Design Studio's resize/rotate/crop drag handles (marked
+// data-studio-drag-handle) — those are <button> elements for
+// accessibility, but functionally they're continuous drag gestures, not
+// discrete clicks, so a decorative burst at the gesture's start point
+// would be visual noise rather than feedback.
+const CLICKABLE_SELECTOR = 'button:not(:disabled):not([aria-disabled="true"]):not([data-studio-drag-handle]), [role="button"]:not([aria-disabled="true"]):not([data-studio-drag-handle]), a[href]';
+
+// One global click/tap ripple burst for the whole storefront (never
+// admin — see the body-class scoping below). Attaches once, reads the
+// current scope/reduced-motion state live on every pointerdown rather
+// than re-binding on navigation, and paints into a single reusable
+// fixed overlay layer so it never touches the clicked element's own
+// DOM, layout, or overflow.
+function spawnClickBurst(target: Element, clientX: number, clientY: number) {
+  let layer = document.getElementById("trynext-click-burst-layer");
+  if (!layer) {
+    layer = document.createElement("div");
+    layer.id = "trynext-click-burst-layer";
+    layer.className = "trynext-click-burst-layer";
+    document.body.appendChild(layer);
+  }
+  const rect = target.getBoundingClientRect();
+  const size = Math.min(Math.max(rect.width, rect.height) * 1.5, 160);
+  const burst = document.createElement("span");
+  burst.className = "trynext-click-burst";
+  burst.style.left = `${clientX}px`;
+  burst.style.top = `${clientY}px`;
+  burst.style.width = `${size}px`;
+  burst.style.height = `${size}px`;
+  layer.appendChild(burst);
+  window.setTimeout(() => burst.remove(), 550);
+}
+
 function StorefrontMotionScope() {
   const [location] = useLocation();
 
@@ -297,6 +330,18 @@ function StorefrontMotionScope() {
       document.body.classList.remove("storefront-motion-enabled");
     };
   }, [location]);
+
+  useEffect(() => {
+    const onPointerDown = (e: PointerEvent) => {
+      if (!document.body.classList.contains("storefront-motion-enabled")) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const el = e.target instanceof Element ? e.target.closest(CLICKABLE_SELECTOR) : null;
+      if (!el) return;
+      spawnClickBurst(el, e.clientX, e.clientY);
+    };
+    document.addEventListener("pointerdown", onPointerDown, { passive: true });
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, []);
 
   return null;
 }

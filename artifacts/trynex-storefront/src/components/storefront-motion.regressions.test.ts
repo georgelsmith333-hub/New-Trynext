@@ -49,4 +49,25 @@ describe("storefront motion regressions", () => {
     expect(css).toContain(".hero-spotlight {\n    position: absolute;\n    inset: 0;\n    pointer-events: none;");
     expect(hero).not.toContain("preventDefault");
   });
+
+  it("keeps the global click-burst/hover-glow decorative, reduced-motion aware, and off Design Studio's drag handles", () => {
+    const app = src("../App.tsx");
+    const css = src("../index.css");
+    const canvas = src("../pages/studio/CanvasArea.tsx");
+    const cropDialog = src("../pages/studio/panels/ImageCropExtendDialog.tsx");
+    // Purely decorative overlay — never blocks the click it's celebrating.
+    expect(app).toContain('{ passive: true }');
+    expect(app).not.toContain("preventDefault");
+    expect(css).toContain(".trynext-click-burst-layer {\n    position: fixed;\n    inset: 0;\n    pointer-events: none;");
+    // Reduced motion disables it outright, both paths.
+    expect(app).toContain('window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;');
+    expect(css).toContain("@media (prefers-reduced-motion: reduce) {\n    .trynext-click-burst-layer { display: none; }\n  }");
+    // Design Studio's continuous drag gestures (resize/rotate/crop handles)
+    // are explicitly excluded from the discrete click/hover effect, even
+    // though they're <button> elements for accessibility.
+    expect(app).toContain('[data-studio-drag-handle]');
+    expect(css).toContain('[data-studio-drag-handle]');
+    expect(canvas).toContain('data-studio-drag-handle="true"');
+    expect(cropDialog).toContain('data-studio-drag-handle="true"');
+  });
 });
