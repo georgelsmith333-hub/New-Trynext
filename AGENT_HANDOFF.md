@@ -6695,3 +6695,66 @@ Verification: storefront typecheck clean; 284/284 tests pass (283 + 1
   inspection, since reproducing a selected-layer state to click an
   actual handle needs a fuller design flow than this pass drove).
 ```
+
+## Cart bounce delight, lazy-loading sweep, Grok crawler coverage (2026-12-18)
+
+```text
+Status: complete and pushed.
+Last completed: Owner asked for "more magical" effects with emphasis on
+  no-lag smoothness, plus broader AI-platform discoverability (ChatGPT,
+  Google AI, and "groq" — read as Grok/xAI given the context of naming
+  chat platforms, not the Groq inference-hardware company). Audited
+  first rather than assuming more decoration was the right answer to
+  "smoothness": useLenis is already correctly disabled on touch devices,
+  Design Studio, and reduced-motion, so it isn't a lag source. The real,
+  measurable gap was image lazy-loading, flagged in an earlier
+  checkpoint but never acted on (only 16/73 <img> tags had an explicit
+  loading attribute) — fixed that across every below-the-fold/hidden-
+  until-interaction image found: InstagramFeed, Blog's post grid,
+  HamperBuilder's product picker + cart thumbnails, Navbar's search-
+  result thumbnails + account avatars, Account's order history/avatar
+  images, Referral's QR codes, AbandonedCartPopup. Left Blog's hero post
+  and Home's first two category cards eager (LCP-critical).
+  Added one new genuinely "magical" moment rather than decorating
+  further: the Navbar cart button now bounces with a brief orange glow-
+  pulse whenever an item is actually added (itemCount increases, never
+  on decrease or initial mount), visible from anywhere on the site since
+  Navbar is global. Checked first that ProductCard didn't already have
+  this — it has its own per-card "Added!" checkmark state already, which
+  this complements rather than duplicates (two different, non-
+  conflicting feedback points: the card you clicked, and the persistent
+  nav icon). Gated by prefers-reduced-motion.
+  AI-crawler coverage: researched xAI/Grok's crawler token before
+  adding anything (no confirmed official source found; multiple third-
+  party directories disagree, some claim xAI publishes no token at
+  all). Added `GrokBot` and `xAI-SearchBot` to robots.txt anyway, since
+  an Allow entry is harmless even if the real token differs — flagged
+  the uncertainty in a code comment rather than presenting it as
+  confirmed. Did not re-litigate the earlier AI-visibility finding
+  (zero search footprint for trynext.shop, which is an off-page/owner
+  problem, not a code one) since nothing has changed there since the
+  last checkpoint.
+Stopped at: Committed as `c658170` and pushed directly to `main`
+  (fast-forward from `0318160`).
+Files/areas changed: artifacts/trynex-storefront/public/robots.txt,
+  src/components/AbandonedCartPopup.tsx, src/components/InstagramFeed.tsx,
+  src/components/layout/Navbar.tsx, src/pages/Account.tsx,
+  src/pages/Blog.tsx, src/pages/HamperBuilder.tsx, src/pages/Home.tsx,
+  src/pages/Referral.tsx.
+Remaining work: None outstanding for this specific ask. Admin-side
+  images were not swept (admin thumbnails are behind auth, low-traffic,
+  not a public performance concern) — a deliberate scope choice, not an
+  oversight, consistent with where this session focused its earlier
+  admin work (the AdminLayout page-transition wrapper, not per-page
+  micro-optimization).
+Blocker: None.
+Next safe action: None required. If the owner wants the same
+  "magical delight moment" treatment extended further (e.g. a checkout-
+  success state, an order-placed celebration), that's a good next
+  candidate using the same reduced-motion-gated controls pattern.
+Verification: storefront typecheck clean; 284/284 tests pass;
+  production build succeeds; robots.txt changes confirmed present in
+  dist/ after rebuild; live Playwright check confirmed the cart
+  button's CSS transform actually changes (scale animates) within
+  150ms of clicking a real product's Add to Cart control.
+```
