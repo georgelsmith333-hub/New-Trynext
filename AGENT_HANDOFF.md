@@ -6369,3 +6369,30 @@ Verification: api-server typecheck clean; api-server tests 292/293 pass
   robots.txt/llms.txt/IndexNow-key files are all confirmed present in
   dist/ after the build.
 ```
+
+## 2026-12-19 — Premium motion recovery command prepared
+
+```text
+Status: command prepared and pushed — implementation not started
+Last completed: Added `.claude/commands/trynext-premium-motion-recovery.md`, a named
+  Claude Code command `/trynext-premium-motion-recovery` covering the reported
+  mobile hero responsiveness gap, coarse-pointer/touch behavior, whole-site
+  pointer/hover scope audit, reduced motion, accessibility, commerce, admin, and
+  Design Studio preservation gates.
+Stopped at: The command-only branch is pushed for Claude review; no storefront
+  source implementation was changed in this step.
+Files/areas changed: `.claude/commands/trynext-premium-motion-recovery.md` and
+  this handoff section only.
+Remaining work: Run the command in Claude Code, reproduce the mobile and
+  whole-site motion defects, implement the focused repair, verify it, and obtain
+  separate approval before merge/deploy.
+Blocker: None for prompt delivery. The reported defects remain unimplemented and
+  must not be described as fixed from this command-only push.
+Next safe action: Open the pushed branch or PR in Claude Code and invoke
+  `/trynext-premium-motion-recovery`.
+Verification: Command file existence/content checks passed, `git diff --check`
+  passed, commit `9482bbf` was pushed to
+  `claude/premium-motion-mobile-touch-recovery-2026-12-19`, and the working tree
+  was clean after the push. No production, provider, database, order, payment,
+  customer, or Design Studio runtime state was mutated.
+```
