@@ -8,7 +8,7 @@ import { useSiteSettings } from "@/context/SiteSettingsContext";
 import { useAuth } from "@/context/AuthContext";
 import { cn, getApiUrl } from "@/lib/utils";
 import { prefetchDesignStudio } from "@/lib/prefetch";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useAnimationControls } from "framer-motion";
 import { CartDrawer } from "@/components/CartDrawer";
 import { useListProducts, useListCategories } from "@workspace/api-client-react";
 import { lockBodyScroll } from "@/lib/scrollLock";
@@ -96,6 +96,30 @@ export function Navbar() {
   const { itemCount } = useCart();
   const { count: wishlistCount } = useWishlist();
   const isHomePage = location === "/" || location === "";
+
+  // Delight moment: bounce + glow-pulse the cart button whenever an item is
+  // actually added (itemCount increases), visible from anywhere on the
+  // site since Navbar is global. Never fires on initial mount or on
+  // decreases (removing an item), only on a genuine increase.
+  const cartBounceControls = useAnimationControls();
+  const prevItemCountRef = useRef(itemCount);
+  useEffect(() => {
+    if (itemCount > prevItemCountRef.current) {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!reduced) {
+        cartBounceControls.start({
+          scale: [1, 1.22, 0.96, 1.06, 1],
+          boxShadow: [
+            "0 4px 16px rgba(232,93,4,0.3)",
+            "0 4px 28px rgba(251,133,0,0.65)",
+            "0 4px 16px rgba(232,93,4,0.3)",
+          ],
+          transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
+        });
+      }
+    }
+    prevItemCountRef.current = itemCount;
+  }, [itemCount, cartBounceControls]);
 
   useEffect(() => {
     let ticking = false;
@@ -676,7 +700,7 @@ export function Navbar() {
                                 className="flex items-center gap-3 px-2.5 py-2 rounded-xl hover:bg-orange-50 transition-colors group"
                               >
                                 {p.imageUrl ? (
-                                  <img src={resolveImageUrl(p.imageUrl)} alt="" className="w-9 h-9 rounded-lg object-cover bg-gray-100 shrink-0" onError={e => { e.currentTarget.style.display = "none"; }} />
+                                  <img src={resolveImageUrl(p.imageUrl)} alt="" loading="lazy" decoding="async" className="w-9 h-9 rounded-lg object-cover bg-gray-100 shrink-0" onError={e => { e.currentTarget.style.display = "none"; }} />
                                 ) : (
                                   <div className="w-9 h-9 rounded-lg bg-gray-100 shrink-0" />
                                 )}
@@ -870,7 +894,7 @@ export function Navbar() {
                   title={customer?.name}
                 >
                   {customer?.avatar ? (
-                    <img src={customer.avatar} alt="" className="w-7 h-7 rounded-full object-cover border-2 border-orange-200" />
+                    <img src={customer.avatar} alt="" loading="lazy" decoding="async" className="w-7 h-7 rounded-full object-cover border-2 border-orange-200" />
                   ) : (
                     <div className="w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-black" style={{ background: "linear-gradient(135deg,#E85D04,#FB8500)" }}>
                       {customer?.name?.[0]?.toUpperCase() || "U"}
@@ -948,8 +972,9 @@ export function Navbar() {
               </Link>
             )}
 
-            <button
+            <motion.button
               onClick={() => setCartDrawerOpen(true)}
+              animate={cartBounceControls}
               className={cn(
                 "relative flex items-center gap-2 rounded-full font-bold text-[0.8125rem] transition-all active:scale-95",
                 itemCount > 0
@@ -967,7 +992,7 @@ export function Navbar() {
                 {itemCount > 0 ? `Cart (${itemCount})` : "Cart"}
               </span>
               {itemCount > 0 && <span className="sm:hidden font-black text-xs">{itemCount}</span>}
-            </button>
+            </motion.button>
 
             <button
               onClick={() => setMobileOpen(!mobileOpen)}
@@ -1058,7 +1083,7 @@ export function Navbar() {
                   <>
                     <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-orange-50 mb-1">
                       {customer?.avatar ? (
-                        <img src={customer.avatar} alt={customer.name ? `${customer.name}'s avatar` : "User avatar"} className="w-9 h-9 rounded-full object-cover border-2 border-orange-200 shrink-0" />
+                        <img src={customer.avatar} alt={customer.name ? `${customer.name}'s avatar` : "User avatar"} loading="lazy" decoding="async" className="w-9 h-9 rounded-full object-cover border-2 border-orange-200 shrink-0" />
                       ) : (
                         <div className="w-9 h-9 rounded-full flex items-center justify-center text-white font-black shrink-0" style={{ background: "linear-gradient(135deg,#E85D04,#FB8500)" }} aria-hidden="true">
                           {customer?.name?.[0]?.toUpperCase() || "U"}
@@ -1179,7 +1204,7 @@ export function Navbar() {
                             className="flex items-center gap-3 px-2.5 py-2 rounded-xl hover:bg-orange-50 transition-colors"
                           >
                             {p.imageUrl ? (
-                              <img src={resolveImageUrl(p.imageUrl)} alt="" className="w-9 h-9 rounded-lg object-cover bg-gray-100 shrink-0" />
+                              <img src={resolveImageUrl(p.imageUrl)} alt="" loading="lazy" decoding="async" className="w-9 h-9 rounded-lg object-cover bg-gray-100 shrink-0" />
                             ) : (
                               <div className="w-9 h-9 rounded-lg bg-gray-100 shrink-0" />
                             )}

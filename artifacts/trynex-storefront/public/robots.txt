@@ -74,5 +74,15 @@ Allow: /
 User-agent: DuckAssistBot
 Allow: /
 
+# xAI/Grok — xAI has not published an official, confirmed robots.txt
+# token as of this writing; these are the two names most consistently
+# reported in third-party crawler directories. Allow entries are
+# harmless even if the real token differs, so both are included.
+User-agent: GrokBot
+Allow: /
+
+User-agent: xAI-SearchBot
+Allow: /
+
 # Sitemap location
 Sitemap: https://trynext.shop/sitemap.xml

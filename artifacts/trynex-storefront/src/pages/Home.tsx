@@ -1020,6 +1020,8 @@ export default function Home() {
                             alt="Design Studio"
                             width={400}
                             height={500}
+                            loading={i < 2 ? "eager" : "lazy"}
+                            decoding="async"
                             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-orange-500/15 to-transparent pointer-events-none" />
@@ -1030,11 +1032,13 @@ export default function Home() {
                           </div>
                         </div>
                       ) : (
-                        <img 
-                          src={imageMap[cat.icon as string] || "/images/product-placeholder.svg"} 
+                        <img
+                          src={imageMap[cat.icon as string] || "/images/product-placeholder.svg"}
                           alt={cat.name}
                           width={400}
                           height={500}
+                          loading={i < 2 ? "eager" : "lazy"}
+                          decoding="async"
                           className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105 p-4"
                         />
                       )}

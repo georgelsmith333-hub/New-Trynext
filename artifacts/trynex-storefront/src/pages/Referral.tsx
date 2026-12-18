@@ -249,6 +249,8 @@ export default function Referral() {
                   <img
                     src={`https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(shareUrl)}&color=E85D04&bgcolor=ffffff`}
                     alt="Referral QR Code"
+                    loading="lazy"
+                    decoding="async"
                     className="w-28 h-28 rounded-xl border border-gray-100 shrink-0"
                   />
                   <div className="text-center sm:text-left">
@@ -323,6 +325,8 @@ export default function Referral() {
                 <img
                   src={`https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=${encodeURIComponent(`${window.location.origin}?ref=${referralCode}`)}&color=E85D04&bgcolor=ffffff`}
                   alt="Referral QR Code"
+                  loading="lazy"
+                  decoding="async"
                   className="w-28 h-28 rounded-xl border border-gray-100 shrink-0"
                 />
                 <div>
