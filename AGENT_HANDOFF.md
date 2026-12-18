@@ -6564,3 +6564,59 @@ Next action:
   physical-phone sanity check of the tap glow would be the only thing
   this pass couldn't cover itself.
 ```
+
+## Full storefront motion sweep — remaining zero-motion pages (2026-12-18)
+
+```text
+Status: complete for every storefront page; two deliberately left alone
+  with reasons stated below (not oversights).
+Last completed: Surveyed every file in pages/ via `grep -c "motion\."` to
+  find genuine gaps (not assumed ones) beyond the Home.tsx/AdminProducts
+  pass earlier this session. Found 9 storefront pages at zero and treated
+  each on its own merits rather than applying one blanket animation:
+  - PrivacyPolicy, ReturnPolicy, ShippingPolicy, TermsOfService: single
+    header fade-in only. Legal text is read for speed, not browsed for
+    delight — per-section scroll-reveal would add friction, not polish.
+  - EditorialGuide: header + the two card/CTA sections get a reveal; the
+    `<article>` body text and FAQ answers are untouched on purpose —
+    fading in paragraph text while someone is reading it is a known UX
+    anti-pattern, not a gap to fill.
+  - CommerceCategoryLanding + KeywordLanding (the two real SEO landing
+    page families, used across ~9 category/keyword routes total): every
+    section below the hero now uses a new shared `whileInView` wrapper,
+    `components/RevealSection.tsx`. The hero itself renders plainly and
+    immediately, same reasoning as Home.tsx's hero exclusion earlier —
+    above-the-fold content should never wait on a scroll trigger.
+  - SeoGuide.tsx: left untouched. It's `noindex`, print-styled
+    (`print:hidden`/`print:mb-6` etc. throughout), and literally has a
+    "Save as PDF / Print" button — it's an internal SEO checklist for
+    the owner/team, not a customer-facing page. Animating it would work
+    against the one thing it's for (fast reference, clean print output).
+  - DesignStudio.tsx: left untouched. The file itself is 8 lines — a
+    thin lazy-loader for the real studio under `pages/studio/`, a
+    canvas/pointer-gesture-heavy tool explicitly out of scope for motion
+    changes per the premium-motion-recovery command's own section 4
+    ("Design Studio canvas and pointer/touch handlers before touching
+    global motion") and per standing CLAUDE.md caution around the Studio.
+Stopped at: Committed as `95bca4c` and pushed directly to `main`
+  (fast-forward from `c4d9daf`).
+Files/areas changed: artifacts/trynex-storefront/src/components/
+  RevealSection.tsx (new, shared), pages/CommerceCategoryLanding.tsx,
+  pages/KeywordLanding.tsx, pages/EditorialGuide.tsx,
+  pages/PrivacyPolicy.tsx, pages/ReturnPolicy.tsx,
+  pages/ShippingPolicy.tsx, pages/TermsOfService.tsx.
+Remaining work: None outstanding on the storefront motion survey — every
+  page has now been individually checked, not assumed. Admin pages were
+  already covered in bulk by the AdminLayout page-transition wrapper in
+  the previous checkpoint (covers all ~30 admin routes at once, including
+  the ~17 that had zero motion usage of their own).
+Blocker: None.
+Next safe action: None required for this scope. If the owner wants even
+  the legal/SeoGuide/DesignStudio pages reconsidered, that's a deliberate
+  product decision to revisit, not a leftover gap.
+Verification: storefront typecheck clean; 283/283 tests pass; production
+  build succeeds; live Playwright check across /privacy-policy,
+  /custom-mugs-bangladesh, and /custom-tshirt-bangladesh confirmed every
+  section reaches full opacity after scrolling (none stuck invisible),
+  zero console/page errors.
+```
