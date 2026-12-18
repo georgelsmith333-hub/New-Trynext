@@ -6620,3 +6620,78 @@ Verification: storefront typecheck clean; 283/283 tests pass; production
   section reaches full opacity after scrolling (none stuck invisible),
   zero console/page errors.
 ```
+
+## Site-wide click/tap ripple burst + hover glow (2026-12-18)
+
+```text
+Status: complete and pushed.
+Last completed: The owner was clear that the earlier per-page scroll-
+  reveal passes, while real, weren't what was being asked for — the ask
+  was universal click/tap/hover feedback (glow, ripple) on every
+  interactive element, everywhere, not page-entrance animation. Built
+  this as one global layer rather than touching components individually:
+  - `StorefrontMotionScope` in App.tsx now also runs a single
+    `document`-level `pointerdown` listener (mounted once, independent
+    of route changes) that, for any `button`/`[role="button"]`/`a[href]`
+    ancestor of the event target, paints a brand-orange ripple burst at
+    the exact pointer coordinates into a single reusable `position:
+    fixed` overlay layer (`#trynext-click-burst-layer`). Capped at
+    160px diameter, auto-removed after 550ms, `{ passive: true }` and
+    never calls `preventDefault`, so the real click handler underneath
+    is completely unaffected — confirmed navigation still fires through
+    it in testing.
+  - index.css adds a matching hover-only (`(hover: hover) and
+    (pointer: fine)`) lift+glow: buttons/role=button lift 2px with an
+    orange box-shadow glow; plain links glow in place without lifting
+    (lifting inline prose text on hover looks wrong). Both reuse the
+    exact same selector set as the pre-existing `storefront-motion-
+    enabled` press-scale feature, so scoping (non-admin only) was
+    already proven, not new risk.
+  - Caught a real bug via Playwright, not assumption: the hover-glow
+    rule sat in Tailwind v4's `base` layer, so any element with its own
+    `hover:shadow-*` utility (in the later `utilities` layer) always
+    won regardless of CSS specificity — the glow silently never showed
+    on any element that already had a Tailwind hover shadow. Fixed with
+    a targeted `!important` on the glow's box-shadow only; `transform`
+    was deliberately left unforced so a component's own deliberate
+    hover transform (e.g. ProductCard's image zoom) is never clobbered.
+  - Design Studio inclusion: the owner explicitly asked for this to
+    reach Design Studio's own buttons/toolbar too. Investigated first —
+    its resize/rotate/crop handles are real `<button>` elements (for
+    accessibility) but are continuous drag-gesture starters, not
+    discrete clicks; a burst firing every time someone grabs a handle,
+    plus a hover lift potentially nudging a 24px handle mid-interaction,
+    would be noise, not feedback. Marked exactly those three handle
+    groups (`CanvasArea.tsx`'s scale + rotate handles, `ImageCropExtend
+    Dialog.tsx`'s crop-resize handles) with `data-studio-drag-handle`
+    and excluded that attribute from both the JS selector and the CSS
+    hover rule. Every other Studio control (toolbar buttons, edit/crop/
+    delete, close, etc.) gets the same effect as the rest of the site —
+    confirmed empirically (storefront-motion-enabled is active on
+    `/design-studio` since it's not under `/admin`, and a plain toolbar
+    button there did spawn a burst in testing).
+Stopped at: Committed as `c9a0972` and pushed directly to `main`
+  (fast-forward from `58f7960`).
+Files/areas changed: artifacts/trynex-storefront/src/App.tsx,
+  src/index.css, src/components/storefront-motion.regressions.test.ts
+  (new case), src/pages/studio/CanvasArea.tsx,
+  src/pages/studio/panels/ImageCropExtendDialog.tsx.
+Remaining work: None outstanding for this ask. If a physical touch
+  device becomes available, a tap-and-drag sanity check on an actual
+  phone (vs. Playwright's touchscreen emulation) would be the only thing
+  this pass couldn't independently verify.
+Blocker: None.
+Next safe action: None required.
+Verification: storefront typecheck clean; 284/284 tests pass (283 + 1
+  new regression case); production build succeeds. Live Playwright
+  checks: burst spawns at the correct size/position and cleans up after
+  ~550ms; hover glow renders in brand orange (not a generic grey shadow)
+  after the !important fix; admin routes get zero bursts and never
+  carry the storefront-motion-enabled class; reduced-motion disables the
+  effect entirely (zero bursts); a real click's own navigation still
+  completes normally through the overlay; Design Studio's own toolbar
+  buttons get the burst while its drag-handle buttons are excluded by
+  construction (verified via the new regression test plus direct
+  inspection, since reproducing a selected-layer state to click an
+  actual handle needs a fuller design flow than this pass drove).
+```
