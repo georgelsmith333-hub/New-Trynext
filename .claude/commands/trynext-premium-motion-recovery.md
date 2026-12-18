@@ -1,39 +1,28 @@
 ---
 name: trynext-premium-motion-recovery
-description: Recover and quality-audit Trynext's premium storefront motion across desktop, mobile, touch, and reduced-motion contexts without disturbing commerce or Design Studio behavior.
+description: Execute a complete Trynext premium-motion recovery across hero, storefront sections, mouse, touch, mobile, desktop, accessibility, performance, and production-quality verification. Do not stop at a partial visual polish.
 ---
 
-# Trynext Premium Motion Recovery — Claude Code Command
+# Trynext Premium Motion Recovery — Full Claude Code Command
 
-You are taking ownership of a **full recovery and quality-audit pass**, not a cosmetic accessibility-only polish. Work in the confirmed repository `georgelsmith333-hub/New-Trynext` and treat the current checkout, current source, tests, and the newest handoff as authoritative.
+You are the lead frontend motion engineer and quality owner for Trynext Lifestyle. Take ownership of a **complete, production-quality premium motion recovery**, not a small accessibility tweak and not a desktop-only visual patch.
 
-## User-reported production symptoms
+The owner has reported that desktop shows the hero phrase rotation, but mobile is not responding or does not visibly show the intended animation. The owner also reports that the premium background mouse/touch effect is either missing or leaking across the whole website. The previous pass was not sufficient. Investigate, repair, and prove the complete experience.
 
-The desktop homepage now visibly rotates complete hero product-family phrases such as:
+Do not stop after changing one component, making one screenshot attractive, or making tests pass superficially. Continue through source audit, design system review, implementation, responsive behavior, interaction behavior, accessibility, performance, regression tests, browser evidence, handoff, and a concise completion report.
 
-- `T-Shirts.`
-- `Hoodies.`
-- `Long Sleeve.` / `Long Sleeves.`
-- `Mugs.`
-- `Caps.`
-- `Water Bottles.`
-- `Custom Gifts.`
-- `আপনার ডিজাইন.`
+## 1. Non-negotiable startup protocol
 
-However, the owner reports that on mobile the hero animation is not responding or is not visibly behaving as intended. The owner also reports that the premium background touch/mouse-hover effect appears to affect the whole website instead of a deliberate visual surface, and that the intended premium interaction is still badly missing.
-
-Do not dismiss this as subjective. Establish the facts with source inspection, focused tests, responsive browser evidence, and a clear before/after explanation.
-
-## Required startup protocol
-
-Before editing anything:
+Before editing:
 
 1. Read `AGENTS.md`.
-2. Read the newest dated checkpoint in `AGENT_HANDOFF.md`.
+2. Read the newest dated section of `AGENT_HANDOFF.md`.
 3. Read `CLAUDE_HANDOFF_CHECKLIST.md`.
-4. Read `replit.md` only for architecture and historical context.
-5. Inspect `git status`, current branch, remote, current `main`, and the current source.
-6. Report these headings before implementation:
+4. Read `replit.md` for architecture/history only.
+5. Inspect `git status`, branch, remote, current `main`, recent commits, package scripts, and deployment workflows.
+6. Inspect the live bundle/read-only public behavior if network access is available. Do not infer live state from old chat.
+7. Search the full storefront source for every motion, hover, pointer, touch, transform, filter, parallax, and global CSS rule before choosing a fix.
+8. Before implementation, report exactly these headings:
    - Completed
    - Last stopping point
    - Remaining work
@@ -43,167 +32,308 @@ Before editing anything:
    - Verification
    - Safe parallel work
 
-Do not assume the previous PR or production state from chat. Verify the current branch and deployed source independently.
+If the current branch or repository state differs from the handoff, stop and reconcile the facts before editing.
 
-## Primary outcome
+## 2. Required outcome
 
-Deliver a polished, clearly perceptible, responsive premium-motion system in the customer storefront where:
+Deliver a cohesive, premium, responsive motion system that feels intentional on **desktop mouse, tablet, mobile touch, keyboard, coarse pointer, fine pointer, and reduced-motion devices**.
 
-1. The homepage hero works visibly and reliably at desktop, tablet, and narrow mobile widths.
-2. Complete product-family phrases rotate; never return to a character-by-character typewriter or blinking-cursor illusion.
-3. The stable prefix remains exactly `You Imagine, We Craft`; only the complete product-family phrase transitions.
-4. The transition is intentional and perceptible during ordinary viewing: use a composed phrase-level transition with an appropriate hold, reserved layout space, no clipping, and no accidental horizontal overflow.
-5. Mobile behavior is not dependent on mouse hover, `mouseenter`, `mousemove`, or a fine pointer. Touch/coarse-pointer devices must receive the intended visual experience without requiring a tap to make the hero advance.
-6. Any premium pointer-following or ambient background effect is scoped to its intended hero/section surface, never the whole document, never arbitrary links/buttons, and never the admin panel.
-7. Desktop mouse interaction and mobile touch interaction are distinct where necessary. Do not emulate hover on touch by leaving sticky states on the page.
-8. Reduced-motion users receive a complete static phrase and no nonessential phrase, pointer, hover, parallax, or decorative transforms.
+The result should feel like a high-end custom design and commerce brand, not a collection of random hover effects. Motion should guide attention, communicate hierarchy, and reward interaction without making the page noisy, slow, inaccessible, or fragile.
 
-## Current implementation clues to verify, not blindly trust
+The final storefront must have:
 
-The current storefront implementation includes:
+- A visibly rotating hero phrase experience on every supported viewport.
+- A stable `You Imagine, We Craft` prefix with only the complete product-family phrase changing.
+- Complete phrases such as `T-Shirts.`, `Hoodies.`, `Long Sleeve.`, `Caps.`, `Mugs.`, `Water Bottles.`, `Custom Gifts.`, and `আপনার ডিজাইন.` where configured/defaulted.
+- A premium ambient background/spotlight effect that is localized to the intended hero or explicitly opted-in section.
+- Mouse interaction on fine-hover devices without document-wide effects.
+- A graceful, deliberate touch response on mobile without requiring hover and without sticky hover states.
+- Section entrance and product-card motion that is restrained, staged, and performant rather than perpetual bobbing.
+- Consistent interaction language across the customer storefront without affecting admin, Design Studio editing, cart, checkout, or modal semantics.
+- An honest final report that proves what was changed and what could not be verified.
 
-- Hero source: `artifacts/trynex-storefront/src/components/home/TypewriterHero.tsx`
-- Hero regression coverage: `artifacts/trynex-storefront/src/components/home/TypewriterHero.rotation.test.ts`
-- Global motion regression coverage: `artifacts/trynex-storefront/src/components/storefront-motion.regressions.test.ts`
-- App motion scope and global `MotionConfig`: `artifacts/trynex-storefront/src/App.tsx`
-- Global styles and interaction selectors: `artifacts/trynex-storefront/src/index.css`
-- Customer/admin scope is represented by `storefront-motion-enabled`; preserve and strengthen this boundary.
-- The hero currently has a desktop/tablet product grid and a separate mobile horizontal product strip. Audit both paths; do not fix only the desktop branch.
-- The current global CSS includes scoped tactile rules targeting broad `button`, `a[href]`, and `[role="button"]` selectors. Determine whether those selectors, portal content, generic hover rules, or any pointer-following code cause the reported whole-site effect. Replace broad behavior with explicit opt-in classes or data attributes where appropriate.
+## 3. Design direction: extraordinary but disciplined
 
-Search the entire storefront source for all of these before deciding the root cause:
+Use the existing Trynext brand language: warm cream/orange palette, premium editorial typography, product craftsmanship, custom design, and Bangladesh-focused commerce. Do not invent an unrelated visual identity.
+
+Aim for the following quality bar:
+
+### Hero art direction
+
+- Build a clear visual hierarchy: stable headline, phrase transition, supporting copy, CTAs, product-family showcase, and trust indicators.
+- Use a composed phrase transition such as opacity + vertical displacement + light blur or masked reveal. It must be perceptible in ordinary viewing but never flash, jitter, or cause layout shift.
+- Keep phrase timing intentional: a readable hold, a short transition, and no frantic cycling. Measure and justify timing.
+- Add a localized ambient light/gradient/mesh/spotlight layer only inside the hero boundary. The effect can respond to mouse coordinates, but it must not mutate the entire page background.
+- Use high-definition rendering techniques available in the existing stack: crisp CSS gradients, layered radial lighting, SVG/CSS masks, device-pixel-aware canvas only if justified, optimized existing product imagery, and GPU-friendly transforms. Do not download random external video or copyrighted assets.
+- Preserve image clarity. Never apply a blur/filter to product images merely to create “premium” atmosphere.
+- Avoid fake depth that makes text unreadable, hides CTAs, or competes with products.
+
+### Storefront motion language
+
+Audit the customer home and key storefront surfaces for coherent, purposeful motion:
+
+- Header/announcement: subtle entrance or state changes only; no distracting perpetual movement.
+- Hero: staged entrance, phrase transition, localized ambient response, and product-family reveal.
+- Product/category sections: viewport-aware one-time reveals with stagger limits; avoid every card animating repeatedly on scroll.
+- Product cards: hover/focus response only where appropriate, no pointer-state tilt that causes instability, and no touch-stuck hover.
+- CTAs: clear hover/focus/press feedback with no page-wide scale.
+- Testimonials/blog/social sections: gentle reveal or image treatment only if it improves hierarchy.
+- Cart, checkout, account, dialogs, and admin: motion should communicate state, not become decorative spectacle.
+
+Do not add animation everywhere simply because the request says “everywhere.” Make every animated surface intentional, scoped, and justified. “Premium” means coherent and reliable.
+
+## 4. Mandatory source audit
+
+Inspect at minimum:
+
+- `artifacts/trynex-storefront/src/components/home/TypewriterHero.tsx`
+- `artifacts/trynex-storefront/src/components/home/TypewriterHero.rotation.test.ts`
+- `artifacts/trynex-storefront/src/components/storefront-motion.regressions.test.ts`
+- `artifacts/trynex-storefront/src/App.tsx`
+- `artifacts/trynex-storefront/src/index.css`
+- `artifacts/trynex-storefront/src/pages/Home.tsx`
+- ProductCard and all home section components
+- `ScrollContext`, `useLenis`, route transitions, portals, cart drawer, dialogs, and any shared motion utilities
+- Design Studio canvas and pointer/touch handlers before touching global motion
+
+Search for all of these across the storefront:
 
 - `storefront-motion-enabled`
-- `mousemove`, `pointermove`, `mouseenter`, `mouseleave`, `touchstart`, `touchmove`
+- `mousemove`, `pointermove`, `mouseenter`, `mouseleave`, `pointerenter`, `pointerleave`
+- `touchstart`, `touchmove`, `touchend`, `touch-action`
 - `whileHover`, `whileTap`, `onHoverStart`, `onHoverEnd`
 - global `a[href]`, `button`, `[role="button"]`, `:hover`, `:active`
-- document/body style mutation, CSS variables, pointer coordinates, `transform`, `filter`, `backdrop-filter`, and `box-shadow`
-- `AnimatePresence`, `MotionConfig`, and every route-level page wrapper
+- body/document/root style or class mutation
+- pointer coordinates, CSS variables, `transform`, `filter`, `backdrop-filter`, `box-shadow`
+- `AnimatePresence`, `MotionConfig`, `useInView`, `requestAnimationFrame`, `setInterval`, and infinite CSS animations
 
-## Implementation requirements
+Identify the exact cause of the reported whole-site effect. If the current broad selectors in `index.css` are responsible, replace them with explicit opt-in classes/data attributes and test the scope contract.
 
-### A. Hero phrase rotation
+## 5. Hero implementation requirements
 
-- Preserve settings-driven custom phrases and the fallback product-family phrase list.
-- Normalize phrases safely and keep complete punctuation-bearing phrases.
-- Reserve phrase width without forcing mobile overflow. Use a responsive strategy such as measured/container-safe sizing, wrapping where appropriate, or a stable phrase slot that is tested at approximately 320–390 CSS px widths.
-- Keep the accessible heading meaningful. Do not expose character-by-character announcements.
-- Use a polite, atomic phrase-level live region only when the phrase changes.
-- Ensure the timer is cleaned up on unmount, does not duplicate under React Strict Mode, and does not advance while reduced motion is active.
-- Ensure phrase changes continue on mobile without mouse events. Do not make advancement depend on visibility of the desktop product grid.
-- Use `prefers-reduced-motion` and the existing global `MotionConfig reducedMotion="user"`; do not remove or bypass the global configuration.
-- Preserve semantic Wouter links for all hero product tiles and usable keyboard focus.
+- Preserve settings-driven custom phrases and safe fallback phrases.
+- Preserve punctuation and complete product-family meaning.
+- Never regress to a character-by-character typewriter or blinking cursor.
+- Keep the phrase slot responsive at 320, 360, 390, 430, 768, 1024, and 1440 CSS px widths.
+- Prevent horizontal overflow, clipping, overlap, layout shift, and text disappearing behind the viewport.
+- Ensure rotation runs while the hero is visible on mobile even when no hover capability exists.
+- Timer behavior must be Strict Mode-safe, cleaned up on unmount, paused/disabled under reduced motion, and not duplicated.
+- Use a phrase-level polite atomic live region; never announce individual characters.
+- Keep heading semantics, `aria-label`, keyboard focus, and semantic Wouter links.
+- Preserve the mobile product-family strip as a real horizontal touch-scroll surface with safe vertical scrolling.
+- Use `AnimatePresence` correctly; do not introduce navigation blank screens with `mode="wait"` in route transitions.
 
-### B. Mobile and touch behavior
+## 6. Premium ambient pointer/touch system
 
-- Reproduce the reported mobile problem at representative widths, at minimum 320×844, 360×800, 390×844, and 430×932, plus tablet 768×900.
-- Test with a coarse pointer/touch emulation and with no hover capability. If browser tooling cannot fully emulate a real phone, record that limitation precisely and use the strongest available touch emulation.
-- Confirm the phrase advances while the user simply views the hero; it must not require tapping, hovering, swiping, or focusing a hidden control.
-- Confirm the mobile product strip remains horizontally scrollable, keyboard/focus usable where applicable, and does not steal vertical page scrolling.
-- Do not introduce `touch-action: none` on page-wide ancestors. Use `touch-action` only on a deliberately interactive gesture surface, such as an existing Design Studio canvas or a narrowly scoped pointer effect.
-- Do not attach global pointer listeners that cause page-wide repaint or change the entire document background.
-- Avoid sticky `:hover` visual states on coarse pointers with media queries such as `(hover: hover) and (pointer: fine)` where appropriate.
-- Keep touch targets usable and preserve safe-area behavior, CTA navigation, cart access, and scroll behavior.
+If the intended premium background interaction is missing, implement it as a reusable, narrowly scoped surface primitive or an equivalent architecture-consistent solution.
 
-### C. Premium background/pointer effect
+The effect must:
 
-First identify exactly what the owner calls the “premium background touch or mouse hovering effect.” If the effect is absent, broken, or too broad, implement or repair it deliberately rather than adding a generic cursor gimmick.
+- Be attached only to an explicit surface such as the hero, never to `body`, `html`, the root app, or all anchors/buttons.
+- Keep decorative layers `pointer-events: none` so links, buttons, product cards, scrolling, and focus remain usable.
+- Track mouse only when `(hover: hover) and (pointer: fine)` is true.
+- Convert coordinates into local surface coordinates using the element’s bounding box; never use raw viewport coordinates to paint the entire page.
+- Update through `requestAnimationFrame` or a bounded equivalent and avoid a state update on every pointer event when CSS variables/ref mutation is sufficient.
+- Remove listeners and cancel frames on unmount.
+- Use CSS variables on the opted-in surface, with sensible fallback values and no forced layout reads in the hot path.
+- Respond to touch with either a short-lived localized ripple/glow at the touch point or a static premium fallback. Do not follow a finger continuously over the whole page.
+- Never capture or cancel page-wide touch/pointer events.
+- Remain visually stable when the user scrolls, rotates the device, resizes, changes orientation, or switches pointer mode.
+- Disable or freeze the effect under reduced motion.
+- Have a clear contrast/readability fallback for low-power devices and forced-colors contexts.
 
-The intended effect must:
+If a full-canvas/WebGL/large video effect is proposed, reject it unless the repository already supports it and performance evidence proves it is safe. Prefer crisp CSS/SVG/compositor-friendly layers over a heavy runtime.
 
-- Be visually premium but restrained: a localized ambient glow, gradient shift, or spotlight within the hero/explicitly opted-in section.
-- Follow a mouse only on fine-hover devices and only inside the opted-in surface bounds.
-- Respond to touch as a short-lived localized interaction or gracefully fall back to static ambient styling; never continuously follow a finger across the whole page.
-- Use `requestAnimationFrame` or an equivalent bounded update strategy if pointer coordinates drive CSS variables.
-- Prefer CSS custom properties on the effect surface over mutating `document.body` or the root document.
-- Be `pointer-events: none` for decorative layers so links, buttons, product tiles, and scrolling remain usable.
-- Be absent or static under reduced motion.
-- Never affect `/admin` or admin portals, Design Studio editing surfaces, cart/checkout controls, modal focus behavior, or customer interaction semantics.
-- Never make every link/button scale, glow, move, or blur merely because it exists under a body class. Generic button/link tactile feedback must remain small, scoped, and intentional.
-- Avoid perpetual decorative floating/bobbing loops. Use entrance motion and user-triggered responses only.
+## 7. Desktop, mobile, and touch parity matrix
 
-If the current whole-site behavior comes from the global selectors in `index.css`, replace it with explicit opt-in selectors/classes and add regression tests proving unrelated routes and controls are unaffected.
+Verify all of these, not just screenshots at one size:
 
-### D. Preserve existing product and commerce behavior
+| Context | Required behavior |
+|---|---|
+| 1440×900 fine mouse | Hero phrase rotates; local spotlight follows only inside hero; CTA/card hover is deliberate; no page-wide glow/scale. |
+| 1024×900 fine mouse | No overlap; product showcase remains usable; motion remains visible but restrained. |
+| 768×900 tablet | Correct responsive layout; no desktop-only dependency; touch or mouse both remain usable. |
+| 430×932 coarse touch | Phrase rotates while simply viewing; touch response is localized; no sticky hover; page scroll works. |
+| 390×844 coarse touch | No horizontal page overflow; product strip scrolls horizontally; CTAs and cart remain reachable. |
+| 360×800 coarse touch | Headline and phrase remain readable; no clipping or layout shift; hero is not excessively tall. |
+| 320×844 coarse touch | Narrowest supported layout remains functional and readable. |
+| Keyboard only | Focus rings, tab order, semantic links, and no mouse-only content dependency. |
+| Reduced motion | Static complete phrase, no pointer-following, no nonessential transforms/entrances/loops; links and CTAs remain usable. |
+| `/admin/*` | No customer premium background or global tactile leakage. |
+| `/design-studio` | Existing drag/resize/rotate/pinch/pointer capture/canvas/export behavior unchanged. |
 
-Do not alter the following except where a direct motion bug requires a narrowly scoped change:
+If a real device is unavailable, use the strongest available browser touch/coarse-pointer emulation and explicitly label the limitation.
 
-- Product catalogue, ProductCard pricing/availability, filters, sorting, and navigation.
-- Cart drawer, cart state, checkout, payment validation, COD 25% advance policy, account/auth, order tracking, invoices, and API clients.
-- Admin route rendering, authentication, settings, page builder, AI developer, and admin-only styling.
-- Customer-only `storefront-motion-enabled` behavior and the global `MotionConfig reducedMotion="user"` contract.
-- Design Studio artwork dragging, resizing, rotation, pinch, pointer capture, canvas editing, export, 2D/3D composition, original upload metadata, and cart snapshots.
-- Smart v10.3 runtime assets, canonical six-family surface routing, protected product details, and fail-closed mockup rules.
-- Runtime asset URLs, provider settings, database schema, production data, native mobile app behavior, and API behavior.
+## 8. Accessibility and interaction quality
 
-Do not turn a web storefront responsive fix into an Expo mobile-app rewrite unless current evidence proves the report is about the native app and the owner explicitly expands the scope.
+- Keep WCAG-conscious contrast over every animated background state.
+- Keep visible keyboard focus and logical tab order.
+- Keep links as semantic links and buttons as semantic buttons.
+- Respect `prefers-reduced-motion` both in React and CSS.
+- Do not use animation to convey information without an accessible equivalent.
+- Do not trap touch, pointer, keyboard, or scroll events outside existing intentional gesture surfaces.
+- Keep touch targets at least the project’s established usable size and preserve safe-area insets.
+- Ensure screen readers receive a meaningful complete heading and phrase-level updates only.
+- Test forced colors/high contrast where tooling allows.
 
-## Tests to add or update before claiming completion
+## 9. Performance and “HD” quality gates
 
-Write regression coverage first for every confirmed defect. At minimum cover:
+“Best HD live animations” means crisp, high-quality, production-safe visuals—not a heavy effect that drops frames.
 
-1. Complete phrase rotation includes the product-family phrases and never renders a character cursor/typewriter loop.
-2. Phrase rotation remains enabled on mobile/no-hover conditions and is disabled under reduced motion.
-3. Phrase-level live announcements are polite, atomic, and not per-character.
-4. Phrase slot does not create horizontal overflow at narrow widths.
-5. Hero links remain semantic and keyboard-addressable on desktop and mobile.
-6. Pointer-following/background variables are scoped to an opted-in hero/section element, not `document.body`, `document.documentElement`, or arbitrary routes.
-7. Coarse-pointer/touch paths do not retain sticky hover or require a mouse event.
-8. Admin routes and portals are not affected by customer premium motion.
-9. Design Studio pointer/touch handlers and global reduced-motion behavior remain intact.
-10. No perpetual decorative animation is introduced outside the intended hero/section.
+Measure or reason about:
 
-Use deterministic fake timers or injected timing where possible. Do not write brittle tests that only search for a particular implementation string; test the behavior and the scope contract.
+- No unnecessary React rerender on every pointer event.
+- No layout reads/writes loop that causes forced synchronous layout.
+- No unbounded timers, event listeners, or animation frames.
+- No large new video, font, image, or shader dependency without explicit justification.
+- No animation of expensive layout properties when compositor-friendly opacity/transform is sufficient.
+- No blur/filter stack that tanks mobile GPU performance.
+- Hero remains readable and interactive while assets load or fail.
+- First load and route navigation are not materially slowed by decorative motion.
+- Motion is paused or reduced when the tab is hidden where appropriate.
+- Use `will-change` sparingly and only for active/near-term animated surfaces.
 
-## Verification gates
+Where possible, capture a lightweight before/after performance observation: console errors, long tasks, frame stability during pointer movement, and bundle/build impact. Do not invent numerical performance claims.
 
-Run, record, and report the exact results:
+## 10. Tests to add or update
+
+Write focused failing tests for confirmed defects before implementation. Cover at minimum:
+
+1. Complete phrase rotation and all required product-family fallback phrases.
+2. Mobile/no-hover rotation without mouse events.
+3. Strict Mode-safe timer setup and cleanup.
+4. Reduced-motion static phrase and disabled decorative motion.
+5. Phrase-level polite atomic live announcements.
+6. Narrow-width overflow/clipping protection.
+7. Hero links semantic and keyboard-addressable.
+8. Ambient variables scoped to an opted-in hero/section element.
+9. No `document.body`/`document.documentElement` pointer-following mutation.
+10. No broad global selector that applies premium transforms/glows to every link/button.
+11. Fine-pointer mouse behavior and coarse-pointer/touch behavior are distinct and deterministic.
+12. No sticky hover state on touch.
+13. Admin routes/portals unaffected.
+14. Design Studio pointer/touch handlers preserved.
+15. No perpetual decorative loop outside explicitly approved surfaces.
+16. CTA, cart, navigation, focus, scroll, and modal semantics preserved.
+
+Use deterministic fake timers, injected clocks, and behavior-level scope assertions. Avoid brittle tests that only check for a particular implementation string.
+
+## 11. Verification gates — do not report completion before all applicable gates
+
+Run and record exact commands/results:
 
 - Focused hero and motion tests.
-- Full storefront test suite.
+- Full storefront tests.
 - Storefront typecheck.
+- Relevant workspace/root typecheck.
 - Production storefront build.
-- Root/workspace typecheck if relevant to changed files.
 - `git diff --check`.
-- Browser evidence at desktop, tablet, and narrow mobile widths.
-- Touch/coarse-pointer evidence where tooling allows.
-- Reduced-motion evidence where tooling allows.
-- Admin route isolation evidence.
-- No console errors attributable to the change.
+- Responsive browser checks at every matrix size available.
+- Fine mouse and coarse touch checks.
+- Reduced-motion check.
+- Keyboard/focus and semantic-link check.
+- Admin isolation check.
+- Design Studio non-regression check.
+- Console/runtime error review.
+- Build output/diff review for unrelated files, generated data, screenshots, secrets, and attachments.
 
-Local API/catalogue limitations must be stated honestly. Do not claim populated ProductCard, cart drawer, checkout, order/payment, or live Design Studio interactions were tested if backing API data is unavailable.
+If API/catalogue data is missing, say exactly which populated commerce flows could not be claimed. Do not pretend an empty local API is a successful cart/checkout/product-card test.
 
-## Release and handoff rules
+## 12. “Do not stop early” completion contract
 
-- Work on a focused feature branch.
-- Do not force-push, rewrite history, merge, auto-merge, deploy, mutate provider settings, change production configuration, mutate customer data, create orders, or submit payments unless the owner separately authorizes those actions.
-- Keep the diff limited to the motion implementation, focused tests, and durable handoff notes.
-- Do not commit screenshots, caches, pasted chat records, secrets, credentials, or unrelated attachments.
-- Update `AGENT_HANDOFF.md` with the exact status format required by `AGENTS.md`:
+You are not done when the first visible effect works. You are done only when:
+
+- The root cause is documented.
+- The mobile and desktop behaviors are both repaired.
+- The premium effect is visibly present, localized, and interaction-safe.
+- The full motion surface audit is complete.
+- Reduced motion, accessibility, performance, admin isolation, commerce, and Design Studio gates are checked.
+- Focused and full tests, typechecks, build, diff checks, and responsive evidence are complete.
+- Remaining limitations are explicit and evidence-based.
+- The handoff is updated.
+
+If a gate is blocked, do not silently skip it or claim “complete.” Mark it `BLOCKED` or `UNVERIFIED`, explain why, and continue every independent safe verification before stopping.
+
+## 13. Required one-glance final report
+
+After the full pass, report back in exactly this compact format so the owner can understand the result at one glance:
 
 ```text
-Status:
-Last completed:
-Stopped at:
-Files/areas changed:
-Remaining work:
-Blocker:
-Next safe action:
+PREMIUM MOTION RECOVERY — FINAL REPORT
+
+Status: COMPLETE | READY FOR REVIEW | BLOCKED
+Branch:
+Commits:
+PR:
+Merged: YES/NO
+Deployed: YES/NO
+
+Executive result:
+- <one sentence describing the user-visible outcome>
+
+Root causes found:
+- <cause 1>
+- <cause 2>
+
+Implemented:
+- Hero:
+- Mobile/touch:
+- Mouse/fine pointer:
+- Premium background/ambient effect:
+- Storefront-wide motion:
+- Accessibility/reduced motion:
+- Performance:
+
+Preserved:
+- Commerce/cart/checkout/payments:
+- Auth/admin:
+- Design Studio gestures/export/cart snapshots:
+- Runtime assets/API/provider/database:
+
 Verification:
+- Focused tests:
+- Full tests:
+- Typechecks:
+- Production build:
+- Browser matrix:
+- Touch/coarse pointer:
+- Reduced motion:
+- Admin isolation:
+- Console/performance:
+
+Limitations / blockers:
+- <only evidence-based items; say None when none remain>
+
+Files changed:
+- <file>: <purpose>
+
+Next action:
+- <exact safe next action, or None>
 ```
 
-Final report must distinguish clearly among local, committed, pushed, merged, and deployed states.
+Also update `AGENT_HANDOFF.md` using the required status format. Distinguish local, committed, pushed, merged, and deployed states. Do not report a deployment unless the production bundle and live behavior were independently verified.
 
-## Suggested execution sequence
+## 14. Release boundaries
 
-1. Establish the current branch/main/live bundle facts.
-2. Reproduce the desktop, tablet, mobile, coarse-pointer, and reduced-motion states.
-3. Trace the hero mobile branch and all global motion/pointer selectors.
-4. Add failing focused tests for each confirmed gap.
-5. Implement the smallest architecture-consistent repair with explicit opt-in motion scopes.
-6. Re-run focused tests, full storefront tests, typecheck, build, and diff checks.
-7. Re-run responsive browser evidence, including mobile/no-hover and reduced motion.
-8. Review the diff for commerce/admin/Design Studio regressions and secret or attachment leakage.
-9. Update the handoff and stop at a review-ready branch unless separate publication approval is supplied.
+- Work on a focused feature branch.
+- Do not force-push or rewrite history.
+- Do not merge, auto-merge, deploy, change provider settings, change production configuration, mutate production/customer data, create orders, or submit payments without separate explicit authorization.
+- Do not put secrets, credentials, pasted chat, screenshots, caches, or unrelated attachments in the commit.
+- Do not rewrite the API, database, native Expo app, Design Studio architecture, or Smart v10.3 runtime for a motion issue unless evidence proves a direct dependency and the scope is explicitly expanded.
+- Keep the change focused, but do not omit required tests, handoff, or verification merely to keep the diff small.
 
-Do not declare success because a desktop screenshot looks attractive. Success requires mobile responsiveness, correct touch semantics, a clearly scoped premium effect, reduced-motion correctness, preserved commerce/accessibility behavior, and evidence for every claim.
+## 15. Execution sequence
+
+1. Establish current repository, branch, live bundle, and deployment facts.
+2. Reproduce desktop, tablet, mobile, coarse-pointer, fine-pointer, keyboard, and reduced-motion behavior.
+3. Trace the hero mobile path and every global motion/pointer selector.
+4. Record a short design/interaction plan and identify the confirmed root causes.
+5. Add failing tests for each confirmed gap.
+6. Implement the premium hero and scoped ambient interaction.
+7. Audit and repair related storefront motion surfaces without introducing broad global effects.
+8. Re-run focused tests, full tests, typechecks, build, and diff checks.
+9. Re-run the full responsive interaction matrix and review console/performance evidence.
+10. Inspect the final diff and handoff for scope leaks.
+11. Stop only with the required one-glance final report and an explicit local/committed/pushed/merged/deployed state.
+
+A desktop screenshot that looks attractive is not completion. Completion means the experience works coherently and safely across mobile touch, desktop mouse, keyboard, reduced motion, customer routes, admin isolation, commerce flows, and Design Studio interactions—with evidence.

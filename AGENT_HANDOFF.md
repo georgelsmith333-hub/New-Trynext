@@ -6283,3 +6283,32 @@ Verification: Command file existence/content checks passed, `git diff --check`
   was clean after the push. No production, provider, database, order, payment,
   customer, or Design Studio runtime state was mutated.
 ```
+
+
+## 2026-12-19 — Premium motion command expanded for full execution
+
+```text
+Status: expanded command prepared and ready for Claude execution
+Last completed: Re-edited `.claude/commands/trynext-premium-motion-recovery.md` into
+  a 339-line full production brief. It now covers extraordinary-but-disciplined
+  premium art direction, hero and storefront motion language, HD-quality CSS/SVG/
+  compositor-safe effects, fine mouse and coarse touch parity, mobile viewport
+  matrix, accessibility, reduced motion, performance budgets, global motion audit,
+  Design Studio/admin/commerce preservation, strict verification gates, and a
+  required one-glance final report.
+Stopped at: The revised command is locally validated but not yet committed or
+  pushed in this checkpoint.
+Files/areas changed: `.claude/commands/trynext-premium-motion-recovery.md` only
+  so far; storefront implementation remains unchanged.
+Remaining work: Commit and push the revised command branch; then Claude must run
+  the command and implement/verify the actual motion recovery in a separate
+  feature branch and PR.
+Blocker: None for command publication. The underlying mobile and whole-site motion
+  defects remain an implementation task; this command does not claim them fixed.
+Next safe action: Commit the revised command and handoff, push normally, and
+  invoke `/trynext-premium-motion-recovery` in Claude Code.
+Verification: Required-section markers and file completeness checks passed;
+  command is 339 lines / approximately 20KB; `git diff --check` passed. No
+  storefront source, production, provider, database, commerce, customer, or
+  Design Studio runtime state was changed.
+```
