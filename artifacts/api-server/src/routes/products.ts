@@ -13,7 +13,7 @@ import { eq, ilike, or, and, sql, desc, asc } from "drizzle-orm";
 import { requireAdmin } from "../middlewares/adminAuth";
 import { logActivity, getAdminId } from "../lib/activityLog";
 import { redisCacheGet, redisCacheSet } from "../lib/redis";
-import { pingSitemaps } from "../lib/sitemapPing";
+import { pingSitemaps, pushIndexNow } from "../lib/sitemapPing";
 
 // ── Zod validation schemas ────────────────────────────────────────────────
 const moneyValue = z.union([z.string(), z.number()])
@@ -442,6 +442,7 @@ router.post("/products", requireAdmin, async (req, res) => {
     logActivity({ action: "create", entity: "product", entityId: product.id, entityName: product.name, after: product as unknown as Record<string, unknown>, adminId: getAdminId(req) });
     await invalidateProductCache();
     pingSitemaps();
+    pushIndexNow([`https://trynext.shop/product/${product.slug}`]);
     res.status(201).json(mapProduct(product));
   } catch (err: any) {
     req.log.error({ err }, "Failed to create product");
@@ -511,6 +512,7 @@ router.put("/products/:id", requireAdmin, async (req, res) => {
     logActivity({ action: "update", entity: "product", entityId: id, entityName: product.name, before: existing as unknown as Record<string, unknown>, after: product as unknown as Record<string, unknown>, adminId: getAdminId(req) });
     await invalidateProductCache();
     pingSitemaps();
+    pushIndexNow([`https://trynext.shop/product/${product.slug}`]);
     res.json(mapProduct(product));
   } catch (err: any) {
     req.log.error({ err }, "Failed to update product");
