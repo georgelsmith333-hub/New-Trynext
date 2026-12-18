@@ -36,17 +36,25 @@ describe("Home hero keyword rotation", () => {
     expect(source).toContain("px-3 py-1 sm:py-1.5");
   });
 
-  it("resets safely after configured phrases change and keeps reduced motion static", () => {
+  it("rotates complete phrases with a visible composed transition and keeps reduced motion static", () => {
     const source = readHeroSource();
 
-    expect(source).toContain('indexRef.current = 0;');
-    expect(source).toContain('setText(safe[0]);');
-    expect(source).toContain('setPhase("holding");');
-    expect(source).toContain('if (enabled) return;');
-    expect(source).toContain("enabled: !reduced");
-    expect(source).toContain("if (!enabled) return;");
+    expect(source).toContain("function usePhraseRotation");
+    expect(source).toContain("window.setInterval");
+    expect(source).toContain("const activePhrase = usePhraseRotation(phrases, !reduced)");
+    expect(source).toContain("<AnimatePresence initial={false} mode=\"wait\">");
+    expect(source).toContain('duration: 0.42');
+    expect(source).toContain('minWidth: "13ch"');
     expect(source).toContain('setAnnouncedPhrase(phrases[0] ?? "");');
-    expect(source).not.toContain('const id = window.setInterval(() => {');
-    expect(source).toContain('animation: reduced ? undefined : "twCursorBlink 1s steps(2, start) infinite"');
+    expect(source).not.toContain("useTypewriter");
+    expect(source).not.toContain("twCursorBlink");
+  });
+
+  it("keeps every desktop showcase tile on a semantic Wouter link", () => {
+    const source = readHeroSource();
+
+    expect(source).toContain('<Link href={p.href}');
+    expect(source).not.toContain("window.location.href");
+    expect(source).not.toContain("repeat: Infinity");
   });
 });

@@ -51,11 +51,11 @@ export function ProductCard({ product, index = 0, eagerImage = true }: ProductCa
     const [imgLoaded, setImgLoaded] = useState(false);
     const [quickViewOpen, setQuickViewOpen] = useState(false);
     const cardRef = useRef<HTMLDivElement>(null);
-    const [tilt, setTilt] = useState({ x: 0, y: 0, glare: { x: 50, y: 50 } });
     const [isMobile, setIsMobile] = useState(typeof window !== 'undefined' && window.innerWidth < 768);
     const [shouldLoadImage, setShouldLoadImage] = useState(eagerImage && index === 0);
 
-    // Track mobile breakpoint correctly
+    // Keep the existing responsive cart layout; quick view is independently
+    // available on coarse pointers through the always-mounted control below.
     useEffect(() => {
       const check = () => setIsMobile(window.innerWidth < 768);
       window.addEventListener('resize', check, { passive: true });
@@ -109,27 +109,8 @@ export function ProductCard({ product, index = 0, eagerImage = true }: ProductCa
     );
     const whatsappUrl = waNumber ? `https://wa.me/${waNumber}?text=${whatsappMsg}` : "";
 
-    const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-      if (isMobile) return;
-      const card = cardRef.current;
-      if (!card) return;
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      const cx = rect.width / 2;
-      const cy = rect.height / 2;
-      const rotateX = ((y - cy) / cy) * -8;
-      const rotateY = ((x - cx) / cx) * 8;
-      setTilt({
-        x: rotateX,
-        y: rotateY,
-        glare: { x: (x / rect.width) * 100, y: (y / rect.height) * 100 },
-      });
-    }, [isMobile]);
-
     const handleMouseLeave = useCallback(() => {
       setHovered(false);
-      setTilt({ x: 0, y: 0, glare: { x: 50, y: 50 } });
     }, []);
 
     const [isPending, setIsPending] = useState(false);
@@ -234,7 +215,6 @@ export function ProductCard({ product, index = 0, eagerImage = true }: ProductCa
         <div
           ref={cardRef}
           onMouseEnter={() => { setHovered(true); prefetchDetail(); }}
-          onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
           onFocus={prefetchDetail}
           onTouchStart={prefetchDetail}
@@ -244,12 +224,7 @@ export function ProductCard({ product, index = 0, eagerImage = true }: ProductCa
             boxShadow: hovered
               ? '0 20px 60px rgba(232,93,4,0.15), 0 8px 24px rgba(0,0,0,0.1)'
               : '0 2px 12px rgba(0,0,0,0.05)',
-            transform: hovered && !isMobile
-              ? `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) translateZ(4px)`
-              : 'rotateX(0deg) rotateY(0deg)',
-            transition: hovered ? 'transform 0.1s ease, box-shadow 0.3s ease, border-color 0.3s ease' : 'all 0.5s cubic-bezier(0.22,1,0.36,1)',
-            willChange: 'transform',
-            transformStyle: 'preserve-3d',
+            transition: 'box-shadow 0.3s ease, border-color 0.3s ease',
           }}
         >
           {/* Stretched semantic link — covers card for click + keyboard nav */}
@@ -258,17 +233,6 @@ export function ProductCard({ product, index = 0, eagerImage = true }: ProductCa
             aria-label={`View ${product.name}`}
             className="absolute inset-0 z-10 rounded-2xl focus:outline-none"
           />
-
-          {/* Glare overlay */}
-          {hovered && !isMobile && (
-            <div
-              className="absolute inset-0 pointer-events-none rounded-2xl z-30"
-              style={{
-                background: `radial-gradient(circle at ${tilt.glare.x}% ${tilt.glare.y}%, rgba(255,255,255,0.18) 0%, transparent 60%)`,
-                mixBlendMode: 'screen',
-              }}
-            />
-          )}
 
           {/* Image */}
           <div className="relative aspect-[4/5] overflow-hidden" style={{ background: '#f9f5f2', aspectRatio: '4/5' }}>
@@ -308,14 +272,12 @@ export function ProductCard({ product, index = 0, eagerImage = true }: ProductCa
                 </span>
               )}
               {isLowStock && (
-                <motion.span
-                  animate={{ scale: [1, 1.04, 1] }}
-                  transition={{ duration: 1.8, repeat: Infinity }}
+                <span
                   className="px-2.5 py-1 rounded-lg text-[10px] font-black text-amber-700 flex items-center gap-1"
                   style={{ background: 'rgba(251,191,36,0.15)', border: '1px solid rgba(251,191,36,0.35)' }}>
                   <span className="live-dot bg-amber-500" />
                   Only {product.stock} left!
-                </motion.span>
+                </span>
               )}
               {product.stock === 0 && (
                 <span className="px-2.5 py-1 rounded-lg text-[10px] font-black text-red-600"
@@ -331,7 +293,7 @@ export function ProductCard({ product, index = 0, eagerImage = true }: ProductCa
               onClick={handleWishlist}
               aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
               aria-pressed={wishlisted}
-              className="pointer-events-auto absolute top-3 right-3 z-20 w-10 h-10 rounded-full flex items-center justify-center transition-colors duration-200 overflow-visible"
+              className="pointer-events-auto absolute top-3 right-3 z-20 w-11 h-11 rounded-full flex items-center justify-center transition-colors duration-200 overflow-visible"
               style={{
                 background: wishlisted ? '#fff1f0' : 'rgba(255,255,255,0.92)',
                 border: wishlisted ? '1.5px solid #fecaca' : '1px solid rgba(0,0,0,0.08)',
@@ -368,15 +330,10 @@ export function ProductCard({ product, index = 0, eagerImage = true }: ProductCa
               </motion.span>
             </motion.button>
 
-            {/* Quick view — desktop hover */}
-            <AnimatePresence>
-              {!isMobile && (
-                <motion.div
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: hovered ? 1 : 0, y: hovered ? 0 : 8 }}
-                  transition={{ duration: 0.2 }}
-                  className="absolute bottom-3 left-3 right-3 z-20"
-                >
+            {/* Quick view is always discoverable on coarse pointers, and appears
+                on fine-pointer hover or keyboard focus. */}
+            <div className="product-card-quick-view absolute bottom-3 left-3 right-3 z-20">
+
                   <button
                     type="button"
                     onClick={(e) => { e.preventDefault(); e.stopPropagation(); setQuickViewOpen(true); }}
@@ -386,9 +343,7 @@ export function ProductCard({ product, index = 0, eagerImage = true }: ProductCa
                   >
                     <Eye className="w-3.5 h-3.5" /> Quick View
                   </button>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            </div>
           </div>
 
           {/* Product Info */}
