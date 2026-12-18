@@ -19,3 +19,10 @@ artifacts/api-server/uploads/
 # compact public URL manifest used by the guarded image migration.
 generated-product-images/*
 !generated-product-images/catalog_image_urls.json
+
+# This project uses hand-written, numbered SQL migrations in lib/db/migrations/
+# (applied by lib/db's own migrationRunner), not drizzle-kit's generate/push
+# journal workflow. `drizzle-kit generate` is still useful for bootstrapping a
+# brand-new local dev database from scratch, but its output is local scratch,
+# not a tracked part of the migration system.
+lib/db/drizzle/
