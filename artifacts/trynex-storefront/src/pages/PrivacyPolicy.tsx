@@ -2,6 +2,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { SEOHead } from "@/components/SEOHead";
 import { ShieldCheck } from "lucide-react";
+import { motion } from "framer-motion";
 
 export default function PrivacyPolicy() {
   return (
@@ -14,7 +15,12 @@ export default function PrivacyPolicy() {
       <Navbar />
       <main className="flex-1 pt-header pb-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="mb-10">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="mb-10"
+          >
             <span className="section-eyebrow mb-4">
               <ShieldCheck className="w-3 h-3" /> Privacy
             </span>
@@ -23,7 +29,7 @@ export default function PrivacyPolicy() {
               Your privacy matters to us. This policy explains how Trynext Lifestyle collects, uses, and protects your information.
             </p>
             <p className="text-xs text-gray-400 mt-2">Last updated: April 7, 2026</p>
-          </div>
+          </motion.div>
 
           <div className="prose prose-sm prose-gray max-w-none space-y-8">
             <section>

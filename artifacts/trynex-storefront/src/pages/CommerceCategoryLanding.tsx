@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { ArrowRight, CheckCircle2, Truck } from "lucide-react";
 import { SEOHead } from "@/components/SEOHead";
 import { ProductCard } from "@/components/ProductCard";
+import { RevealSection } from "@/components/RevealSection";
 import { getApiUrl, formatPrice, resolveImageUrl } from "@/lib/utils";
 import { getCustomerProductColors, getCustomerProductImage, hasVerifiedStock } from "@/lib/product-options";
 import { useSiteSettings } from "@/context/SiteSettingsContext";
@@ -54,7 +55,7 @@ async function loadProductGroups(content: CommerceCategoryContent): Promise<Prod
 }
 
 function FaqSection({ faqs }: { faqs: CommerceCategoryContent["faqs"] }) {
-  return <section className="bg-white px-4 py-14" aria-labelledby="category-faq-heading">
+  return <RevealSection className="bg-white px-4 py-14" aria-labelledby="category-faq-heading">
     <div className="mx-auto max-w-4xl">
       <h2 id="category-faq-heading" className="mb-8 text-center text-3xl font-black text-neutral-950">Frequently asked questions</h2>
       <div className="divide-y divide-neutral-200 border-y border-neutral-200">
@@ -64,7 +65,7 @@ function FaqSection({ faqs }: { faqs: CommerceCategoryContent["faqs"] }) {
         </article>)}
       </div>
     </div>
-  </section>;
+  </RevealSection>;
 }
 
 function AvailableProductGroups({ groups }: { groups: ProductGroupResult[] }) {
@@ -192,32 +193,32 @@ export default function CommerceCategoryLanding({ kind }: { kind: CategoryKind }
         </div>
       </section>
 
-      <section className="border-y border-neutral-100 bg-white px-4 py-5">
+      <RevealSection className="border-y border-neutral-100 bg-white px-4 py-5">
         <div className="mx-auto grid max-w-6xl gap-4 text-center sm:grid-cols-2 lg:grid-cols-4">
           <div className="flex items-center justify-center gap-2 text-sm font-semibold text-neutral-700"><CheckCircle2 className="h-5 w-5 text-green-600" />Live catalog products</div>
           <div className="flex items-center justify-center gap-2 text-sm font-semibold text-neutral-700"><Truck className="h-5 w-5 text-blue-600" />Delivery across Bangladesh</div>
           <div className="flex items-center justify-center gap-2 text-sm font-semibold text-neutral-700"><CheckCircle2 className="h-5 w-5 text-orange-600" />COD may require 25% advance</div>
           <div className="flex items-center justify-center gap-2 text-sm font-semibold text-neutral-700"><CheckCircle2 className="h-5 w-5 text-purple-600" />Options and preview vary by item</div>
         </div>
-      </section>
+      </RevealSection>
 
-      <section className="bg-neutral-50 px-4 py-14" aria-labelledby="current-products-heading">
+      <RevealSection className="bg-neutral-50 px-4 py-14" aria-labelledby="current-products-heading">
         <div className="mx-auto max-w-6xl">
           <h2 id="current-products-heading" className="text-center text-3xl font-black text-neutral-950">Browse current customizable products</h2>
           <p className="mx-auto mt-3 max-w-3xl text-center leading-7 text-neutral-600">Each product card comes from the live catalog. Check the item’s own options, availability and current price; if you use Design Studio, confirm any customization charge and the complete total in your cart.</p>
           <AvailableProductGroups groups={groups} />
         </div>
-      </section>
+      </RevealSection>
 
-      <section className="bg-white px-4 py-14" aria-labelledby="personalization-ideas-heading">
+      <RevealSection className="bg-white px-4 py-14" aria-labelledby="personalization-ideas-heading">
         <div className="mx-auto max-w-5xl">
           <h2 id="personalization-ideas-heading" className="text-center text-3xl font-black text-neutral-950">What can you personalize?</h2>
           <p className="mx-auto mt-3 max-w-3xl text-center leading-7 text-neutral-600">These are design ideas, not a promise that every combination is supported. Use only the tools shown for the selected live listing or in its Design Studio flow.</p>
           <div className="mt-8 grid gap-4 sm:grid-cols-2">{content.personalizationIdeas.map((idea) => <article key={idea.title} className="rounded-2xl border border-neutral-200 bg-neutral-50 p-5"><h3 className="font-black text-neutral-900">{idea.title}</h3><p className="mt-2 text-sm leading-7 text-neutral-700">{idea.description}</p></article>)}</div>
         </div>
-      </section>
+      </RevealSection>
 
-      {kind === "mugs" && <section className="bg-white px-4 py-14" aria-labelledby="photo-guide-heading">
+      {kind === "mugs" && <RevealSection className="bg-white px-4 py-14" aria-labelledby="photo-guide-heading">
         <div className="mx-auto max-w-5xl">
           <p className="text-center text-xs font-black uppercase tracking-[0.18em] text-orange-700">Artwork checklist</p>
           <h2 id="photo-guide-heading" className="mt-2 text-center text-3xl font-black text-neutral-950">How to prepare a photo for a custom mug</h2>
@@ -230,9 +231,9 @@ export default function CommerceCategoryLanding({ kind }: { kind: CategoryKind }
           </ul>
           <p className="mt-6 text-center"><Link href="/blog/how-to-design-a-custom-photo-mug" className="font-bold text-orange-700 underline decoration-orange-200 underline-offset-4">Read the full photo mug design guide</Link></p>
         </div>
-      </section>}
+      </RevealSection>}
 
-      {kind === "drinkware" && content.comparison && <section className="bg-white px-4 py-14" aria-labelledby="comparison-heading">
+      {kind === "drinkware" && content.comparison && <RevealSection className="bg-white px-4 py-14" aria-labelledby="comparison-heading">
         <div className="mx-auto max-w-5xl">
           <p className="text-center text-xs font-black uppercase tracking-[0.18em] text-orange-700">Compare product types</p>
           <h2 id="comparison-heading" className="mt-2 text-center text-3xl font-black text-neutral-950">Mugs or water bottles?</h2>
@@ -245,32 +246,32 @@ export default function CommerceCategoryLanding({ kind }: { kind: CategoryKind }
             </table>
           </div>
         </div>
-      </section>}
+      </RevealSection>}
 
-      {content.businessInquiry && <section className="bg-orange-50 px-4 py-12" aria-labelledby="business-inquiry-heading">
+      {content.businessInquiry && <RevealSection className="bg-orange-50 px-4 py-12" aria-labelledby="business-inquiry-heading">
         <div className="mx-auto max-w-5xl rounded-3xl border border-orange-100 bg-white p-6 shadow-sm sm:p-8">
           <h2 id="business-inquiry-heading" className="text-2xl font-black text-neutral-950">{content.businessInquiry.title}</h2>
           <p className="mt-3 max-w-3xl leading-7 text-neutral-700">{content.businessInquiry.description}</p>
           <Link href="/contact" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-orange-600 px-5 py-3 text-sm font-bold text-white hover:bg-orange-700">Ask Trynext about a team or event request <ArrowRight className="h-4 w-4" /></Link>
         </div>
-      </section>}
+      </RevealSection>}
 
-      <section className="bg-neutral-950 px-4 py-14 text-white" aria-labelledby="gift-ideas-heading">
+      <RevealSection className="bg-neutral-950 px-4 py-14 text-white" aria-labelledby="gift-ideas-heading">
         <div className="mx-auto max-w-5xl">
           <h2 id="gift-ideas-heading" className="text-3xl font-black">Ideas for a personal gift</h2>
           <p className="mt-3 max-w-3xl leading-7 text-neutral-300">Start from the person and the moment rather than adding more decoration than the design needs.</p>
           <ul className="mt-7 grid gap-3 sm:grid-cols-2">{content.giftIdeas.map((idea) => <li key={idea} className="rounded-xl border border-white/10 bg-white/5 p-4 text-sm leading-7 text-neutral-200">{idea}</li>)}</ul>
         </div>
-      </section>
+      </RevealSection>
 
-      {kind === "drinkware" && <section className="bg-white px-4 py-14" aria-labelledby="drinkware-artwork-heading">
+      {kind === "drinkware" && <RevealSection className="bg-white px-4 py-14" aria-labelledby="drinkware-artwork-heading">
         <div className="mx-auto max-w-5xl">
           <h2 id="drinkware-artwork-heading" className="text-center text-3xl font-black text-neutral-950">Artwork checks for either product</h2>
           <ul className="mt-7 grid gap-4 sm:grid-cols-2">{content.imageTips.map((tip) => <li key={tip} className="rounded-2xl border border-neutral-200 bg-neutral-50 p-5 text-sm leading-7 text-neutral-700">{tip}</li>)}</ul>
         </div>
-      </section>}
+      </RevealSection>}
 
-      <section className="bg-orange-50 px-4 py-14" aria-labelledby="order-steps-heading">
+      <RevealSection className="bg-orange-50 px-4 py-14" aria-labelledby="order-steps-heading">
         <div className="mx-auto max-w-5xl">
           <h2 id="order-steps-heading" className="text-center text-3xl font-black text-neutral-950">How to place a custom order</h2>
           <ol className="mt-8 grid gap-4 md:grid-cols-2">
@@ -280,9 +281,9 @@ export default function CommerceCategoryLanding({ kind }: { kind: CategoryKind }
             </li>)}
           </ol>
         </div>
-      </section>
+      </RevealSection>
 
-      <section className="bg-white px-4 py-14" aria-labelledby="shipping-payment-heading">
+      <RevealSection className="bg-white px-4 py-14" aria-labelledby="shipping-payment-heading">
         <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-2">
           <div className="rounded-3xl border border-neutral-200 p-6 sm:p-8">
             <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 text-blue-700"><Truck className="h-5 w-5" /></div>
@@ -296,9 +297,9 @@ export default function CommerceCategoryLanding({ kind }: { kind: CategoryKind }
             <Link href={supportHref} target={supportNumber ? "_blank" : undefined} rel={supportNumber ? "noopener noreferrer" : undefined} className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-orange-700 underline underline-offset-4">{supportLabel}<ArrowRight className="h-4 w-4" /></Link>
           </div>
         </div>
-      </section>
+      </RevealSection>
 
-      <section className="bg-neutral-50 px-4 py-14" aria-labelledby="related-guides-heading">
+      <RevealSection className="bg-neutral-50 px-4 py-14" aria-labelledby="related-guides-heading">
         <div className="mx-auto max-w-5xl">
           <h2 id="related-guides-heading" className="text-center text-3xl font-black text-neutral-950">Related design and gift guides</h2>
           <div className="mt-7 grid gap-4 sm:grid-cols-2">{content.relatedGuides.map((guide) => <Link key={guide.href} href={guide.href} className="group rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-orange-200 hover:shadow-md">
@@ -306,14 +307,14 @@ export default function CommerceCategoryLanding({ kind }: { kind: CategoryKind }
             <p className="mt-2 text-sm leading-6 text-neutral-600">{guide.description}</p>
           </Link>)}</div>
         </div>
-      </section>
+      </RevealSection>
 
       <FaqSection faqs={content.faqs} />
-      <section className="bg-orange-600 px-4 py-10 text-center text-white">
+      <RevealSection className="bg-orange-600 px-4 py-10 text-center text-white">
         <h2 className="text-2xl font-black">Ready to choose a design?</h2>
         <p className="mx-auto mt-2 max-w-2xl text-sm leading-6 text-orange-50">Start with the current catalog and confirm the exact customization, delivery and payment terms for your order.</p>
         <div className="mt-5 flex flex-wrap justify-center gap-3">{content.productGroups.map((group) => <Link key={group.key} href={group.productLink} className="rounded-xl bg-white px-5 py-3 text-sm font-bold text-orange-800 hover:bg-orange-50">{group.productLinkLabel}</Link>)}<Link href="/design-studio" className="rounded-xl border border-white/40 px-5 py-3 text-sm font-bold text-white hover:bg-white/10">Open Design Studio</Link></div>
-      </section>
+      </RevealSection>
     </main>
   </>;
 }
