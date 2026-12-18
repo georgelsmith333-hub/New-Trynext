@@ -33,4 +33,20 @@ describe("storefront motion regressions", () => {
     expect(hero).toContain("<Link");
     expect(hero).toContain("aria-label={`You Imagine, We Craft");
   });
+
+  it("keeps the hero ambient spotlight scoped to the hero surface and reduced-motion aware", () => {
+    const hero = src("home/TypewriterHero.tsx");
+    const css = src("../index.css");
+    // Never attaches to document/body/window — only the hero section ref.
+    expect(hero).not.toContain("document.addEventListener");
+    expect(hero).not.toContain("document.body.style");
+    expect(hero).not.toContain("window.addEventListener(\"mousemove\"");
+    expect(hero).not.toContain("window.addEventListener(\"pointermove\"");
+    // Disabled outright under reduced motion, both in JS and CSS.
+    expect(hero).toContain("useHeroSpotlight(!reduced)");
+    expect(css).toContain("@media (prefers-reduced-motion: reduce) {\n    .hero-spotlight { display: none; }\n  }");
+    // Decorative-only: never blocks clicks, scroll, or page-wide touch.
+    expect(css).toContain(".hero-spotlight {\n    position: absolute;\n    inset: 0;\n    pointer-events: none;");
+    expect(hero).not.toContain("preventDefault");
+  });
 });

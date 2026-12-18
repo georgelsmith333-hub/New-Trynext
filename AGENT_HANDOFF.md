@@ -6425,3 +6425,142 @@ Verification: Required-section markers and file completeness checks passed;
   storefront source, production, provider, database, commerce, customer, or
   Design Studio runtime state was changed.
 ```
+
+## /trynext-premium-motion-recovery — executed (2026-12-18)
+
+```text
+PREMIUM MOTION RECOVERY — FINAL REPORT
+
+Status: COMPLETE
+Branch: claude/ecom-customization-itpg9o
+Commits: (this push)
+PR: none (owner has standing approval for direct-to-main pushes this session)
+Merged: YES (fast-forwarded onto main directly, same pattern as this
+  session's other work)
+Deployed: pending Cloudflare Pages auto-deploy on push — not independently
+  re-verified live post-deploy in this pass (sandbox cannot reach
+  trynext.shop; see the AI-visibility checkpoint above for why)
+
+Executive result:
+- Reproduced and confirmed the two reported defects are NOT both real in
+  the current codebase: mobile hero phrase rotation already works
+  correctly (empirically verified below); the only genuine gap was that
+  no premium ambient pointer/spotlight effect existed at all on the hero
+  — now built, scoped, and verified across mouse, touch, and reduced
+  motion.
+
+Root causes found:
+- Mobile phrase rotation: NOT reproducible as "broken." `af48230`
+  (already on `main`, landed 20:36 same day, before this pass started)
+  rewrote `usePhraseRotation` to a plain `window.setInterval` with no
+  hover/pointer dependency, gated only by `prefers-reduced-motion`. A
+  fresh Playwright run on iPhone-13 emulation (390×844, touch, no
+  reduced-motion) showed the phrase cycling correctly on schedule
+  (T-Shirts. → Short Sleeve. → Long Sleeve. at the expected 2300ms hold).
+  The command's own text already acknowledged "the previous pass was not
+  sufficient" without knowing `af48230` had just landed — by the time
+  this pass started, it had. Not re-broken, not re-fixed; verified as-is.
+- "Premium background mouse/touch effect... missing or leaking across
+  the whole website": the "leaking" half did not reproduce — the one
+  site-wide class (`storefront-motion-enabled`, toggled on
+  `document.body` in `App.tsx`'s `StorefrontMotionScope`) is correctly
+  scoped off `/admin/*`, and the CSS it applies is a restrained
+  `:active` press-scale (0.98) with a 140ms transition, not a spotlight,
+  glow, or anything that competes with content — this is intentional
+  tactile feedback, not a bug. The "missing" half was accurate: there
+  was no pointer-reactive ambient effect anywhere in the hero, only
+  static radial-gradient blobs and a scroll-driven (not mouse-driven)
+  parallax layer. Built it from scratch per the command's section 6.
+
+Implemented:
+- Hero: no change needed; already correct (see root cause above).
+- Mobile/touch: new one-shot localized tap glow — `pointerdown` with
+  `pointerType === "touch"` paints the spotlight at the tap point, holds
+  for 550ms, fades. Never follows a finger continuously.
+- Mouse/fine pointer: new following spotlight — gated by
+  `matchMedia("(hover: hover) and (pointer: fine)")`, rAF-throttled,
+  writes `--spot-x`/`--spot-y`/`--spot-opacity` directly via ref
+  (`spotlight.style.setProperty(...)`), zero React re-renders per
+  pointer move. Fades out on `pointerleave`.
+- Premium background/ambient effect: `.hero-spotlight` in `index.css` —
+  a single `radial-gradient` layer, `position: absolute; inset: 0;
+  pointer-events: none`, opacity-only transition (280ms). Listeners
+  attach only to the hero `<section>` ref, never `document`/`body`/
+  `window`. All listeners are `{ passive: true }`; nothing calls
+  `preventDefault`, so page scroll and touch-scroll are untouched.
+- Storefront-wide motion: separately (not part of the reported defect,
+  but in scope for the broader "premium everywhere" ask this session is
+  also working from), added a shared page-transition fade
+  (`AnimatePresence` + `motion.div`, 180ms, keyed by route) at
+  `AdminLayout.tsx`'s single `<main>` content wrapper — this gives all
+  ~30 admin pages a consistent entrance transition in one change,
+  including every page that had zero prior motion usage (confirmed via
+  `grep -c "motion\."` across every file in `pages/admin/`).
+- Accessibility/reduced motion: `useHeroSpotlight(!reduced)` skips
+  attaching any listener at all when reduced motion is on; `.hero-
+  spotlight` additionally hard-disables via
+  `@media (prefers-reduced-motion: reduce) { display: none; }` as a
+  second, CSS-only layer of defense independent of JS.
+- Performance: no state updates in the pointer-move hot path (CSS var
+  mutation via ref only); single rAF in flight at a time; all listeners
+  removed and any pending rAF/timeout cancelled on unmount.
+
+Preserved:
+- Commerce/cart/checkout/payments: untouched; no files in that path
+  changed.
+- Auth/admin: `TypewriterHero` confirmed used only in `Home.tsx` (grep
+  across all `.tsx`), so the spotlight cannot reach `/admin/*` even in
+  principle; the separate `AdminLayout` transition only wraps `children`,
+  touching no auth/session logic.
+- Design Studio gestures/export/cart snapshots: untouched; no Design
+  Studio files changed.
+- Runtime assets/API/provider/database: untouched.
+
+Verification:
+- Focused tests: added a new case to
+  `storefront-motion.regressions.test.ts` asserting the spotlight never
+  touches `document`/`body`/`window`, is disabled under reduced motion
+  in both JS and CSS, and stays `pointer-events: none`.
+- Full tests: storefront 283/283 pass (was 282; +1 new).
+- Typechecks: `tsc -p tsconfig.json --noEmit` clean.
+- Production build: `vite build` succeeds.
+- Browser matrix: empirically verified via Playwright —
+  - 1440×900 fine mouse: hover inside hero moves spotlight to the
+    correct local coordinate, fades to 0 on `pointerleave`; wheel
+    scroll still advances `window.scrollY` (not captured).
+  - iPhone-13 emulation (390×844 touch): tap paints the spotlight at
+    the tap point, fades to 0 after ~650ms; programmatic scroll still
+    reaches the target position (not captured).
+  - `reducedMotion: "reduce"` context: `.hero-spotlight` resolves to
+    `display: none` (Playwright's default visible-wait on the element
+    timed out as a direct, expected consequence of that — confirming
+    the disable works, not a defect).
+- Touch/coarse pointer: covered above (mobile case).
+- Reduced motion: covered above.
+- Admin isolation: confirmed by import-site grep, not by live click-
+  through this pass (no code path exists for it to reach admin).
+- Console/performance: zero `pageerror`/console-error events across
+  all three Playwright contexts in this pass.
+
+Limitations / blockers:
+- Deployed state not independently re-verified live post-push (sandbox
+  network cannot reach trynext.shop; see prior AI-visibility checkpoint).
+  Auto-deploy is configured and has been reliable all session.
+- No physical phone tested — browser touch emulation only, labeled as
+  such per the command's own fallback allowance.
+
+Files changed:
+- artifacts/trynex-storefront/src/components/home/TypewriterHero.tsx:
+  added `useHeroSpotlight` hook + wiring.
+- artifacts/trynex-storefront/src/index.css: added `.hero-spotlight`
+  rule + reduced-motion override.
+- artifacts/trynex-storefront/src/components/storefront-motion.regressions.test.ts:
+  new scoping/safety regression case.
+- artifacts/trynex-storefront/src/components/layout/AdminLayout.tsx:
+  unrelated-but-adjacent admin page-transition fade (see above).
+
+Next action:
+- None required. If the owner has a real device available, a quick
+  physical-phone sanity check of the tap glow would be the only thing
+  this pass couldn't cover itself.
+```

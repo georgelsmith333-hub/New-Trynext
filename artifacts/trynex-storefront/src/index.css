@@ -148,6 +148,28 @@
     outline-offset: 2px;
     border-radius: 4px;
   }
+
+  /* Hero ambient spotlight — opt-in, scoped to a single explicit surface
+     (see TypewriterHero.tsx). Driven by --spot-x/--spot-y/--spot-opacity,
+     written directly via ref in the hot path so pointer movement never
+     triggers a React re-render. pointer-events: none keeps every link,
+     button and the scroll surface underneath fully interactive. */
+  .hero-spotlight {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: var(--spot-opacity, 0);
+    transition: opacity 280ms ease;
+    background: radial-gradient(
+      420px circle at var(--spot-x, 50%) var(--spot-y, 40%),
+      rgba(251, 133, 0, 0.22),
+      rgba(232, 93, 4, 0.08) 45%,
+      transparent 70%
+    );
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-spotlight { display: none; }
+  }
 }
 
 @layer utilities {

@@ -50,6 +50,78 @@ function usePrefersReducedMotion() {
   return reduced;
 }
 
+// Localized ambient spotlight for the hero only. Never attaches to
+// document/body/window — only to this section's own element — and never
+// triggers a React re-render on pointer movement (CSS vars written
+// directly via ref, rAF-throttled). Fine-pointer mouse hover gets a
+// following glow; coarse-pointer touch gets a brief tap glow instead of
+// continuous tracking; reduced motion gets neither (see .hero-spotlight
+// in index.css, which also hard-disables via @media).
+function useHeroSpotlight(enabled: boolean) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const spotlightRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!enabled) return;
+    const section = sectionRef.current;
+    const spotlight = spotlightRef.current;
+    if (!section || !spotlight) return;
+
+    const fineHover = typeof window.matchMedia === "function" &&
+      window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+    let raf = 0;
+    let pending: { x: number; y: number } | null = null;
+    let fadeTimer: number | undefined;
+
+    const flush = () => {
+      raf = 0;
+      if (!pending) return;
+      spotlight.style.setProperty("--spot-x", `${pending.x}px`);
+      spotlight.style.setProperty("--spot-y", `${pending.y}px`);
+    };
+
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const rect = section.getBoundingClientRect();
+      pending = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      spotlight.style.setProperty("--spot-opacity", "1");
+      if (!raf) raf = window.requestAnimationFrame(flush);
+    };
+    const onLeave = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      spotlight.style.setProperty("--spot-opacity", "0");
+    };
+    const onTouchTap = (e: PointerEvent) => {
+      if (e.pointerType !== "touch") return;
+      const rect = section.getBoundingClientRect();
+      spotlight.style.setProperty("--spot-x", `${e.clientX - rect.left}px`);
+      spotlight.style.setProperty("--spot-y", `${e.clientY - rect.top}px`);
+      spotlight.style.setProperty("--spot-opacity", "1");
+      window.clearTimeout(fadeTimer);
+      fadeTimer = window.setTimeout(() => spotlight.style.setProperty("--spot-opacity", "0"), 550);
+    };
+
+    if (fineHover) {
+      section.addEventListener("pointermove", onMove, { passive: true });
+      section.addEventListener("pointerleave", onLeave, { passive: true });
+    }
+    // Touch tap glow is independent of the fine-hover check above —
+    // a hybrid device (touchscreen laptop) can have both capabilities.
+    section.addEventListener("pointerdown", onTouchTap, { passive: true });
+
+    return () => {
+      section.removeEventListener("pointermove", onMove);
+      section.removeEventListener("pointerleave", onLeave);
+      section.removeEventListener("pointerdown", onTouchTap);
+      if (raf) window.cancelAnimationFrame(raf);
+      window.clearTimeout(fadeTimer);
+    };
+  }, [enabled]);
+
+  return { sectionRef, spotlightRef };
+}
+
 function usePhraseRotation(phrases: string[], enabled: boolean, holdMs = 2300) {
   const safe = phrases.length > 0 ? phrases : [""];
   const [index, setIndex] = useState(0);
@@ -92,6 +164,8 @@ export function TypewriterHero() {
   // Rotate complete phrases so the product family is unmistakable in normal use.
   const activePhrase = usePhraseRotation(phrases, !reduced);
 
+  const { sectionRef, spotlightRef } = useHeroSpotlight(!reduced);
+
   // Lightweight scroll-driven parallax for the background blob layer.
   const bgRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
@@ -133,6 +207,7 @@ export function TypewriterHero() {
 
   return (
     <section
+      ref={sectionRef}
       className="relative overflow-hidden pb-12 md:pb-16"
       style={{ paddingTop: "calc(var(--announcement-height, 0px) + 4.25rem + clamp(1rem, 4vw, 2.5rem))" }}
       aria-label="Hero"
@@ -174,6 +249,7 @@ export function TypewriterHero() {
             backgroundSize: "30px 30px",
           }}
         />
+        <div ref={spotlightRef} className="hero-spotlight" />
       </div>
 
       <div className="relative z-10 w-full container-wide grid grid-cols-1 md:grid-cols-[1.1fr_1fr] gap-6 md:gap-8 lg:gap-12 items-center">
