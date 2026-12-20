@@ -6777,3 +6777,5 @@ Verification: storefront typecheck clean; 284/284 tests pass;
 - **Verification:** storefront `tsc --noEmit` clean; vitest 42 files / 284 tests passed; production build succeeded. Browser test: Chromium only, mocked read-only API, no writes sent.
 - **Not done on purpose:** new product angles / gallery derivatives need an approved image source; all live-data work stays owner-gated.
 - **Next safe action:** merge when green, then post the December report for Manus.
+
+- **Report for Manus posted:** `claude/DECEMBER_MANUS_REPORT_2026-12.md` (state of work, what Claude needs, reply section). Claude's hourly watch now also checks that file's blob for a Manus reply. PR #148 and #149 merged.
