@@ -278,7 +278,7 @@ function AuthorCard({ author, bio, avatarUrl }: { author: string; bio?: string; 
     <div className="rounded-3xl p-6 sm:p-8 flex gap-6 items-start"
       style={{ background: "rgba(232,93,4,0.04)", border: "1px solid rgba(232,93,4,0.12)" }}>
       {avatarUrl ? (
-        <img src={avatarUrl} alt={author} className="w-16 h-16 rounded-2xl object-cover flex-shrink-0" />
+        <img src={avatarUrl} alt={author} width={64} height={64} loading="lazy" decoding="async" className="w-16 h-16 rounded-2xl object-cover flex-shrink-0" />
       ) : (
         <div className="w-16 h-16 rounded-2xl flex items-center justify-center flex-shrink-0 text-2xl font-black text-white"
           style={{ background: "linear-gradient(135deg, var(--color-primary, #E85D04), var(--color-primary-medium, #FB8500))" }}>
@@ -521,7 +521,7 @@ export default function BlogPost() {
               >
                 <div className="flex items-center gap-2">
                   {post.authorAvatarUrl ? (
-                    <img src={post.authorAvatarUrl} alt={post.author} className="w-8 h-8 rounded-full object-cover" />
+                    <img src={post.authorAvatarUrl} alt={post.author} width={32} height={32} loading="lazy" decoding="async" className="w-8 h-8 rounded-full object-cover" />
                   ) : (
                     <div className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-black text-white"
                       style={{ background: "linear-gradient(135deg, var(--color-primary, #E85D04), var(--color-primary-medium, #FB8500))" }}>
