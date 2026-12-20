@@ -29,10 +29,10 @@ describe("Home hero keyword rotation", () => {
   it("keeps mobile hero statistics clear of the fixed support control with compact spacing", () => {
     const source = readHeroSource();
 
-    expect(source).toContain("clamp(1rem, 4vw, 2.5rem)");
+    expect(source).toContain("clamp(0.75rem, 3vw, 2rem)");
     expect(source).toContain("mb-1 md:mb-6");
-    expect(source).toContain('className="md:hidden w-full mt-1"');
-    expect(source).toContain("gap-1 sm:gap-2.5 justify-center md:justify-start mb-2 sm:mb-7");
+    expect(source).toContain('className="md:hidden w-full"');
+    expect(source).toContain("gap-1 sm:gap-2.5 justify-center md:justify-start mb-1 sm:mb-7");
     expect(source).toContain("px-3 py-1 sm:py-1.5");
   });
 
@@ -44,7 +44,8 @@ describe("Home hero keyword rotation", () => {
     expect(source).toContain("const activePhrase = usePhraseRotation(phrases, !reduced)");
     expect(source).toContain("<AnimatePresence initial={false} mode=\"wait\">");
     expect(source).toContain('duration: 0.42');
-    expect(source).toContain('minWidth: "13ch"');
+    expect(source).toContain('className="hero-phrase-slot"');
+    expect(source).toContain('className="hero-phrase"');
     expect(source).toContain('setAnnouncedPhrase(phrases[0] ?? "");');
     expect(source).not.toContain("useTypewriter");
     expect(source).not.toContain("twCursorBlink");

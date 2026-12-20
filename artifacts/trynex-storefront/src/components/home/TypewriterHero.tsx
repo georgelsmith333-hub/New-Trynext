@@ -208,8 +208,8 @@ export function TypewriterHero() {
   return (
     <section
       ref={sectionRef}
-      className="relative overflow-hidden pb-12 md:pb-16"
-      style={{ paddingTop: "calc(var(--announcement-height, 0px) + 4.25rem + clamp(1rem, 4vw, 2.5rem))" }}
+      className="relative overflow-hidden pb-8 md:pb-16"
+      style={{ paddingTop: "calc(var(--announcement-height, 0px) + 4.25rem + clamp(0.75rem, 3vw, 2rem))" }}
       aria-label="Hero"
     >
       {/* Hidden phrase-level live region for assistive tech */}
@@ -307,7 +307,7 @@ export function TypewriterHero() {
               <span
                 aria-hidden="true"
                 className="hero-phrase-slot"
-                style={{ display: "inline-grid", minWidth: "13ch", minHeight: "1.12em", maxWidth: "100%", verticalAlign: "baseline" }}
+                style={{ display: "inline-grid", minHeight: "1.12em", maxWidth: "100%", verticalAlign: "baseline" }}
               >
                 <AnimatePresence initial={false} mode="wait">
                   <motion.span
@@ -356,7 +356,7 @@ export function TypewriterHero() {
           >
             <Link
               href="/design-studio"
-              className="group inline-flex items-center justify-center gap-2 px-7 sm:px-9 py-3.5 sm:py-4 rounded-2xl font-bold text-white text-[0.95rem] sm:text-base transition-transform active:scale-95 hover:-translate-y-0.5 relative overflow-hidden"
+              className="storefront-motion-target group inline-flex items-center justify-center gap-2 px-7 sm:px-9 py-3.5 sm:py-4 rounded-2xl font-bold text-white text-[0.95rem] sm:text-base transition-transform active:scale-95 hover:-translate-y-0.5 relative overflow-hidden"
               style={{
                 background: "linear-gradient(135deg, var(--color-primary), #FB8500)",
                 boxShadow: "0 12px 32px rgba(232,93,4,0.38)",
@@ -374,7 +374,7 @@ export function TypewriterHero() {
             </Link>
             <Link
               href={settings.heroCTALink?.trim() || "/products?sort=bestsellers"}
-              className="inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl font-bold text-gray-800 text-[0.95rem] sm:text-base bg-white/90 backdrop-blur-sm border-2 border-gray-200 hover:border-orange-300 hover:text-orange-600 hover:shadow-lg transition-all"
+              className="storefront-motion-target inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl font-bold text-gray-800 text-[0.95rem] sm:text-base bg-white/90 backdrop-blur-sm border-2 border-gray-200 hover:border-orange-300 hover:text-orange-600 hover:shadow-lg transition-all"
               data-testid="hero-cta-secondary"
             >
               <Sparkles className="w-4 h-4" aria-hidden="true" />
@@ -387,7 +387,7 @@ export function TypewriterHero() {
             initial={reduced ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.55 }}
-            className="md:hidden w-full mt-1"
+            className="md:hidden w-full"
           >
             <div className="flex items-center justify-between px-1 pb-1 text-[10px] font-semibold text-gray-500">
               <span>Explore product families</span>
@@ -400,14 +400,14 @@ export function TypewriterHero() {
               role="region"
               aria-label="Featured product families. Scroll horizontally to explore."
               tabIndex={0}
-              className="flex gap-3 overflow-x-auto pb-2 -mx-4 px-4 snap-x snap-mandatory focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500"
+              className="flex gap-3 overflow-x-auto pb-1 -mx-4 px-4 snap-x snap-mandatory focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500"
               style={{ scrollbarWidth: "none", msOverflowStyle: "none", WebkitOverflowScrolling: "touch" }}
             >
               {HERO_PRODUCT_GRID.map((p, i) => (
                 <Link
                   key={p.label}
                   href={p.href}
-                  className="flex-none relative rounded-2xl overflow-hidden snap-start"
+                  className="storefront-motion-target flex-none relative rounded-2xl overflow-hidden snap-start"
                   style={{
                     width: "130px",
                    background: p.surface ?? "rgba(255,253,251,0.94)",
@@ -443,7 +443,7 @@ export function TypewriterHero() {
             initial={reduced ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.35 }}
-            className="w-full flex flex-wrap gap-1 sm:gap-2.5 justify-center md:justify-start mb-2 sm:mb-7"
+            className="w-full flex flex-wrap gap-1 sm:gap-2.5 justify-center md:justify-start mb-1 sm:mb-7"
           >
             {[
               { icon: Zap, label: "24hr Production" },
