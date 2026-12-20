@@ -7,13 +7,15 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const src = (file: string) => fs.readFileSync(path.resolve(here, file), "utf8");
 
 describe("storefront motion regressions", () => {
-  it("scopes body tap feedback away from admin routes and covers portals", () => {
+  it("scopes premium press feedback to explicit motion targets and away from generic controls", () => {
     const app = src("../App.tsx");
     const css = src("../index.css");
     expect(app).toContain('document.body.classList.toggle("storefront-motion-enabled", enabled)');
     expect(app).toContain('!/^\\/admin(?:\\/|$)/.test(location)');
-    expect(css).toContain("body.storefront-motion-enabled button:not(:disabled):not([aria-disabled=\"true\"])");
-    expect(css).toContain("body.storefront-motion-enabled a[href]");
+    expect(css).toContain("body.storefront-motion-enabled .storefront-motion-target");
+    expect(css).not.toContain("body.storefront-motion-enabled a[href]:active");
+    expect(css).not.toContain("body.storefront-motion-enabled button:not(:disabled):not([aria-disabled=\"true\"]):active");
+    expect(css).not.toContain("body.storefront-motion-enabled a[href]:hover");
   });
 
   it("does not retain pointer-state card tilt or looping checkout shimmer", () => {
