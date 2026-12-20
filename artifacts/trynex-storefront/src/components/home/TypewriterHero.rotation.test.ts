@@ -36,12 +36,12 @@ describe("Home hero keyword rotation", () => {
     expect(source).toContain("px-3 py-1 sm:py-1.5");
   });
 
-  it("rotates complete phrases with a visible composed transition and keeps reduced motion static", () => {
+  it("rotates complete phrases while reduced motion disables only the transition", () => {
     const source = readHeroSource();
 
     expect(source).toContain("function usePhraseRotation");
     expect(source).toContain("window.setInterval");
-    expect(source).toContain("const activePhrase = usePhraseRotation(phrases, !reduced)");
+    expect(source).toContain("const activePhrase = usePhraseRotation(phrases, true)");
     expect(source).toContain("<AnimatePresence initial={false} mode=\"wait\">");
     expect(source).toContain('duration: 0.42');
     expect(source).toContain('className="hero-phrase-slot"');
