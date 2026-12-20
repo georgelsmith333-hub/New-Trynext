@@ -1600,7 +1600,7 @@ export default function ProductDetail() {
                 <div className="relative flex flex-col items-center gap-2 w-28">
                   <div className="w-28 h-28 rounded-2xl overflow-hidden border-2 border-orange-400 shadow-md">
                     {customerProductImage || product.imageUrl ? (
-                      <img src={resolveImageUrl(customerProductImage || product.imageUrl)} alt={product.name} className="w-full h-full object-cover" loading="eager" decoding="async" width={900} height={900} onError={e => { e.currentTarget.src = "/images/product-placeholder.svg"; }} />
+                      <img src={resolveImageUrl(customerProductImage || product.imageUrl)} alt={product.name} className="w-full h-full object-cover" loading="eager" decoding="async" width={900} height={900} onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = "/images/product-placeholder.svg"; }} />
                     ) : (
                       <div className="w-full h-full bg-orange-50 flex items-center justify-center">
                         <ShoppingCart className="w-8 h-8 text-orange-300" />

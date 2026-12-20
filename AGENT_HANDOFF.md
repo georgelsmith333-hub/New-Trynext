@@ -6758,3 +6758,14 @@ Verification: storefront typecheck clean; 284/284 tests pass;
   button's CSS transform actually changes (scale animates) within
   150ms of clicking a real product's Add to Cart control.
 ```
+
+## 2026-12-21 — Claude: product-detail image fallback hardening (round 2, first item)
+
+- **Status:** local → committed → pushed (see PR). Not deployed by Claude; live behavior UNVERIFIED.
+- **Last completed:** `ProductDetail.tsx` related-image `onError` now clears `onerror` before swapping to the placeholder, matching the other handlers on that page. Hardening only; the placeholder file exists, so no live loop was observed.
+- **Files changed:** `artifacts/trynex-storefront/src/pages/ProductDetail.tsx` (one line), this file.
+- **Verification:** storefront `tsc --noEmit` clean; storefront vitest 42 files / 284 tests passed. No build, no browser or live check.
+- **Manus check (2026-12-21 ~22:00 UTC):** no new Manus report, `manus/*` heads, `claude/reports.md`, root `reports.md` and `ANSWER:` lines all unchanged; no `CLAUDE_TASK_003.md`. `main` moved only by the owner's motion fixes (`d90d7dd`, `5a7b5d2`).
+- **Remaining:** rest of round 2 (gallery derivatives, further product-page polish) is untouched; Task 003 still needs the owner's standby target, replication mechanism and sanitized evidence; N1, N2/N3/N8, N4, N9–N11 open.
+- **Blocker:** none for this change.
+- **Next safe action:** merge once checks are green.
