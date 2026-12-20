@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { motion } from "framer-motion";
 import { Link } from "wouter";
 import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
@@ -115,17 +116,27 @@ export default function EditorialGuide({ slug }: { slug: string }) {
         <Link href="/blog" className="inline-flex items-center gap-1.5 font-semibold hover:text-orange-700"><ArrowLeft className="h-4 w-4" /> Blog</Link>
         <span aria-hidden="true">/</span><span aria-current="page" className="line-clamp-1">{guide.title}</span>
       </nav>
-      <header className="mb-10 max-w-3xl">
+      <motion.header
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        className="mb-10 max-w-3xl"
+      >
         <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-orange-50 px-3 py-1.5 text-xs font-black uppercase tracking-[0.15em] text-orange-700"><BookOpen className="h-3.5 w-3.5" />{guide.category}</p>
         <h1 className="text-3xl font-black leading-tight tracking-tight text-neutral-950 sm:text-5xl">{guide.title}</h1>
         <p className="mt-5 text-lg leading-8 text-neutral-600">{guide.excerpt}</p>
         <p className="mt-4 text-sm text-neutral-500">Trynext Lifestyle Editorial Team · Practical guide for shoppers in Bangladesh</p>
-      </header>
+      </motion.header>
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_280px]">
         <article className="min-w-0">
           <ArticleBody markdown={guide.contentMarkdown} />
-          {currentProducts.length > 0 && <section className="mt-10 rounded-2xl border border-neutral-200 bg-neutral-50 p-5 sm:p-6" aria-labelledby="guide-current-products-heading">
+          {currentProducts.length > 0 && <motion.section
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-10 rounded-2xl border border-neutral-200 bg-neutral-50 p-5 sm:p-6" aria-labelledby="guide-current-products-heading">
             <h2 id="guide-current-products-heading" className="text-xl font-black text-neutral-950">Current customizable products</h2>
             <p className="mt-2 text-sm leading-6 text-neutral-600">Live catalog links; confirm current options and the full total on the selected product page.</p>
             <ul className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -139,7 +150,7 @@ export default function EditorialGuide({ slug }: { slug: string }) {
                 </li>;
               })}
             </ul>
-          </section>}
+          </motion.section>}
           {guide.faqs.length > 0 && <section className="mt-12 border-t border-neutral-200 pt-8" aria-labelledby="guide-faq-heading">
             <h2 id="guide-faq-heading" className="mb-5 text-2xl font-black text-neutral-950">Frequently asked questions</h2>
             <div className="space-y-6">
@@ -149,13 +160,19 @@ export default function EditorialGuide({ slug }: { slug: string }) {
               </div>)}
             </div>
           </section>}
-          <section className="mt-12 rounded-3xl bg-neutral-950 p-6 text-white sm:p-8">
+          <motion.section
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-12 rounded-3xl bg-neutral-950 p-6 text-white sm:p-8"
+          >
             <h2 className="text-2xl font-black">Explore current Trynext options</h2>
             <p className="mt-3 max-w-2xl leading-7 text-neutral-300">Use the live product listing and checkout to confirm availability, customization options, current price and delivery terms for your order.</p>
             <div className="mt-6 flex flex-wrap gap-3">
               {guide.relatedLinks.map((link) => <Link key={link.href} href={link.href} className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-bold text-neutral-900 hover:bg-orange-50">{link.title}<ArrowRight className="h-4 w-4" /></Link>)}
             </div>
-          </section>
+          </motion.section>
         </article>
 
         <aside className="h-fit rounded-2xl border border-neutral-200 bg-neutral-50 p-5 lg:sticky lg:top-28">

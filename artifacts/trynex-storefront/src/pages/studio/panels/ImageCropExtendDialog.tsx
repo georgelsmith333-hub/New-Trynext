@@ -216,6 +216,7 @@ export function ImageCropExtendDialog({ layer, initialMode, onApply, onClose }: 
                 {handles.map(({ id, className }) => (
                   <button
                     key={id}
+                    data-studio-drag-handle="true"
                     type="button"
                     aria-label={`Resize crop ${id}`}
                     className={`absolute flex h-11 w-11 items-center justify-center rounded-full touch-none ${className}`}

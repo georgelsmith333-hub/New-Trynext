@@ -8,7 +8,7 @@ import { useSiteSettings } from "@/context/SiteSettingsContext";
 import { useAuth } from "@/context/AuthContext";
 import { cn, getApiUrl } from "@/lib/utils";
 import { prefetchDesignStudio } from "@/lib/prefetch";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useAnimationControls } from "framer-motion";
 import { CartDrawer } from "@/components/CartDrawer";
 import { useListProducts, useListCategories } from "@workspace/api-client-react";
 import { lockBodyScroll } from "@/lib/scrollLock";
@@ -90,9 +90,36 @@ export function Navbar() {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const desktopSearchRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
+  const shopTriggerRef = useRef<HTMLButtonElement>(null);
+  const helpTriggerRef = useRef<HTMLButtonElement>(null);
+  const companyTriggerRef = useRef<HTMLButtonElement>(null);
   const { itemCount } = useCart();
   const { count: wishlistCount } = useWishlist();
   const isHomePage = location === "/" || location === "";
+
+  // Delight moment: bounce + glow-pulse the cart button whenever an item is
+  // actually added (itemCount increases), visible from anywhere on the
+  // site since Navbar is global. Never fires on initial mount or on
+  // decreases (removing an item), only on a genuine increase.
+  const cartBounceControls = useAnimationControls();
+  const prevItemCountRef = useRef(itemCount);
+  useEffect(() => {
+    if (itemCount > prevItemCountRef.current) {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!reduced) {
+        cartBounceControls.start({
+          scale: [1, 1.22, 0.96, 1.06, 1],
+          boxShadow: [
+            "0 4px 16px rgba(232,93,4,0.3)",
+            "0 4px 28px rgba(251,133,0,0.65)",
+            "0 4px 16px rgba(232,93,4,0.3)",
+          ],
+          transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
+        });
+      }
+    }
+    prevItemCountRef.current = itemCount;
+  }, [itemCount, cartBounceControls]);
 
   useEffect(() => {
     let ticking = false;
@@ -223,6 +250,17 @@ export function Navbar() {
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, []);
+
+  useEffect(() => {
+    const onDisclosureKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (shopOpen) { setShopOpen(false); shopTriggerRef.current?.focus(); }
+      if (helpOpen) { setHelpOpen(false); helpTriggerRef.current?.focus(); }
+      if (companyOpen) { setCompanyOpen(false); companyTriggerRef.current?.focus(); }
+    };
+    document.addEventListener("keydown", onDisclosureKey);
+    return () => document.removeEventListener("keydown", onDisclosureKey);
+  }, [shopOpen, helpOpen, companyOpen]);
 
   // Stable identity so memoized children inside CartDrawer can bail out of re-renders.
   const closeCartDrawer = useCallback(() => setCartDrawerOpen(false), []);
@@ -365,11 +403,14 @@ export function Navbar() {
                   key={link.href}
                   className="relative"
                   onMouseEnter={() => setShopOpen(true)}
+                  onFocus={() => setShopOpen(true)}
+                  onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setShopOpen(false); }}
                   onMouseLeave={() => setShopOpen(false)}
                 >
                   <button
+                    ref={shopTriggerRef}
                     type="button"
-                    aria-haspopup="menu"
+                    aria-controls="shop-disclosure"
                     aria-expanded={shopOpen}
                     aria-label="Open shop menu"
                     className={cn(
@@ -389,6 +430,7 @@ export function Navbar() {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 8, scale: 0.96 }}
                         transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+                        id="shop-disclosure"
                         className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-56 bg-white rounded-2xl shadow-xl shadow-gray-200/50 border border-gray-100 overflow-hidden p-1.5 z-50"
                       >
                         {SHOP_CATEGORIES.map((cat) => (
@@ -410,11 +452,14 @@ export function Navbar() {
                   key="help-dropdown"
                   className="relative"
                   onMouseEnter={() => setHelpOpen(true)}
+                  onFocus={() => setHelpOpen(true)}
+                  onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setHelpOpen(false); }}
                   onMouseLeave={() => setHelpOpen(false)}
                 >
                   <button
+                    ref={helpTriggerRef}
                     type="button"
-                    aria-haspopup="menu"
+                    aria-controls="help-disclosure"
                     aria-expanded={helpOpen}
                     aria-label="Open help menu"
                     className={cn(
@@ -434,6 +479,7 @@ export function Navbar() {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 8, scale: 0.96 }}
                         transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+                        id="help-disclosure"
                         className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-52 bg-white rounded-2xl shadow-xl shadow-gray-200/50 border border-gray-100 overflow-hidden p-1.5 z-50"
                       >
                         {HELP_LINKS.map((item) => (
@@ -455,11 +501,14 @@ export function Navbar() {
                   key="company-dropdown"
                   className="relative"
                   onMouseEnter={() => setCompanyOpen(true)}
+                  onFocus={() => setCompanyOpen(true)}
+                  onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setCompanyOpen(false); }}
                   onMouseLeave={() => setCompanyOpen(false)}
                 >
                   <button
+                    ref={companyTriggerRef}
                     type="button"
-                    aria-haspopup="menu"
+                    aria-controls="company-disclosure"
                     aria-expanded={companyOpen}
                     aria-label="Open company menu"
                     className={cn(
@@ -479,6 +528,7 @@ export function Navbar() {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 8, scale: 0.96 }}
                         transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+                        id="company-disclosure"
                         className="absolute top-full right-0 mt-2 w-52 bg-white rounded-2xl shadow-xl shadow-gray-200/50 border border-gray-100 overflow-hidden p-1.5 z-50"
                       >
                         {COMPANY_LINKS.map((item) => (
@@ -650,7 +700,7 @@ export function Navbar() {
                                 className="flex items-center gap-3 px-2.5 py-2 rounded-xl hover:bg-orange-50 transition-colors group"
                               >
                                 {p.imageUrl ? (
-                                  <img src={resolveImageUrl(p.imageUrl)} alt="" className="w-9 h-9 rounded-lg object-cover bg-gray-100 shrink-0" onError={e => { e.currentTarget.style.display = "none"; }} />
+                                  <img src={resolveImageUrl(p.imageUrl)} alt="" loading="lazy" decoding="async" className="w-9 h-9 rounded-lg object-cover bg-gray-100 shrink-0" onError={e => { e.currentTarget.style.display = "none"; }} />
                                 ) : (
                                   <div className="w-9 h-9 rounded-lg bg-gray-100 shrink-0" />
                                 )}
@@ -688,7 +738,7 @@ export function Navbar() {
                 matching the user's requested header order on mobile + desktop) */}
             <Link
               href="/wishlist"
-              className="btn-press relative flex items-center justify-center w-10 h-10 rounded-full text-gray-500 hover:text-orange-600 hover:bg-orange-50/60 transition-all"
+              className="btn-press relative flex items-center justify-center w-11 h-11 rounded-full text-gray-500 hover:text-orange-600 hover:bg-orange-50/60 transition-all"
               title="Wishlist"
               aria-label={`Wishlist with ${wishlistCount} items`}
               data-testid="link-wishlist"
@@ -844,7 +894,7 @@ export function Navbar() {
                   title={customer?.name}
                 >
                   {customer?.avatar ? (
-                    <img src={customer.avatar} alt="" className="w-7 h-7 rounded-full object-cover border-2 border-orange-200" />
+                    <img src={customer.avatar} alt="" loading="lazy" decoding="async" className="w-7 h-7 rounded-full object-cover border-2 border-orange-200" />
                   ) : (
                     <div className="w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-black" style={{ background: "linear-gradient(135deg,#E85D04,#FB8500)" }}>
                       {customer?.name?.[0]?.toUpperCase() || "U"}
@@ -922,8 +972,9 @@ export function Navbar() {
               </Link>
             )}
 
-            <button
+            <motion.button
               onClick={() => setCartDrawerOpen(true)}
+              animate={cartBounceControls}
               className={cn(
                 "relative flex items-center gap-2 rounded-full font-bold text-[0.8125rem] transition-all active:scale-95",
                 itemCount > 0
@@ -941,7 +992,7 @@ export function Navbar() {
                 {itemCount > 0 ? `Cart (${itemCount})` : "Cart"}
               </span>
               {itemCount > 0 && <span className="sm:hidden font-black text-xs">{itemCount}</span>}
-            </button>
+            </motion.button>
 
             <button
               onClick={() => setMobileOpen(!mobileOpen)}
@@ -1032,7 +1083,7 @@ export function Navbar() {
                   <>
                     <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-orange-50 mb-1">
                       {customer?.avatar ? (
-                        <img src={customer.avatar} alt={customer.name ? `${customer.name}'s avatar` : "User avatar"} className="w-9 h-9 rounded-full object-cover border-2 border-orange-200 shrink-0" />
+                        <img src={customer.avatar} alt={customer.name ? `${customer.name}'s avatar` : "User avatar"} loading="lazy" decoding="async" className="w-9 h-9 rounded-full object-cover border-2 border-orange-200 shrink-0" />
                       ) : (
                         <div className="w-9 h-9 rounded-full flex items-center justify-center text-white font-black shrink-0" style={{ background: "linear-gradient(135deg,#E85D04,#FB8500)" }} aria-hidden="true">
                           {customer?.name?.[0]?.toUpperCase() || "U"}
@@ -1153,7 +1204,7 @@ export function Navbar() {
                             className="flex items-center gap-3 px-2.5 py-2 rounded-xl hover:bg-orange-50 transition-colors"
                           >
                             {p.imageUrl ? (
-                              <img src={resolveImageUrl(p.imageUrl)} alt="" className="w-9 h-9 rounded-lg object-cover bg-gray-100 shrink-0" />
+                              <img src={resolveImageUrl(p.imageUrl)} alt="" loading="lazy" decoding="async" className="w-9 h-9 rounded-lg object-cover bg-gray-100 shrink-0" />
                             ) : (
                               <div className="w-9 h-9 rounded-lg bg-gray-100 shrink-0" />
                             )}

@@ -30,6 +30,7 @@ vi.mock("../lib/redis", () => ({
 
 vi.mock("../lib/sitemapPing", () => ({
   pingSitemaps: vi.fn().mockResolvedValue(undefined),
+  pushIndexNow: vi.fn(),
 }));
 
 vi.mock("@workspace/db", () => ({

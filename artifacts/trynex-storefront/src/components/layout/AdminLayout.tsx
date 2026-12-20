@@ -6,6 +6,7 @@ import {
   ChevronRight, DatabaseZap, Images, Bot, KeyRound, Store, CircleUserRound, Zap, Activity,
 } from "lucide-react";
 import { useAdminLogout, useAdminMe } from "@workspace/api-client-react";
+import { motion, AnimatePresence } from "framer-motion";
 import React, { useEffect, useState } from "react";
 import { Loader } from "@/components/ui/Loader";
 import { cn, getAuthHeaders } from "@/lib/utils";
@@ -237,7 +238,18 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
           </div>
         </header>
         <main className="admin-canvas admin-grid min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-          <div className="mx-auto w-full max-w-[1500px]">{children}</div>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={location}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="mx-auto w-full max-w-[1500px]"
+            >
+              {children}
+            </motion.div>
+          </AnimatePresence>
         </main>
       </div>
       <AdminAIAssistant />

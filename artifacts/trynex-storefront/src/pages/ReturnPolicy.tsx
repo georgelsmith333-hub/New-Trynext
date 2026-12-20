@@ -2,6 +2,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { SEOHead } from "@/components/SEOHead";
 import { RotateCcw, ShieldCheck, AlertCircle, CheckCircle2, XCircle, Clock } from "lucide-react";
+import { motion } from "framer-motion";
 
 export default function ReturnPolicy() {
   return (
@@ -15,7 +16,12 @@ export default function ReturnPolicy() {
       <Navbar />
       <main className="flex-1 pt-header pb-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="mb-10">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="mb-10"
+          >
             <span className="section-eyebrow mb-4">
               <RotateCcw className="w-3 h-3" /> Returns
             </span>
@@ -23,7 +29,7 @@ export default function ReturnPolicy() {
             <p className="text-gray-500 mt-4 max-w-2xl">
               We stand behind every product we craft. If something isn't right, we'll make it right.
             </p>
-          </div>
+          </motion.div>
 
           <div className="space-y-8">
             <section>

@@ -2,6 +2,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { SEOHead } from "@/components/SEOHead";
 import { FileText } from "lucide-react";
+import { motion } from "framer-motion";
 
 export default function TermsOfService() {
   return (
@@ -14,7 +15,12 @@ export default function TermsOfService() {
       <Navbar />
       <main className="flex-1 pt-header pb-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="mb-10">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="mb-10"
+          >
             <span className="section-eyebrow mb-4">
               <FileText className="w-3 h-3" /> Terms
             </span>
@@ -23,7 +29,7 @@ export default function TermsOfService() {
               By using Trynext Lifestyle's website and services, you agree to the following terms and conditions.
             </p>
             <p className="text-xs text-gray-400 mt-2">Last updated: April 7, 2026</p>
-          </div>
+          </motion.div>
 
           <div className="space-y-8">
             <section>

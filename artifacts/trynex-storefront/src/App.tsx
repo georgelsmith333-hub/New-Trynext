@@ -1,6 +1,6 @@
 import { useEffect, lazy, Suspense, type ComponentType, type LazyExoticComponent } from "react";
 import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { HelmetProvider } from "react-helmet-async";
 import { Toaster } from "@/components/ui/toaster";
@@ -155,9 +155,9 @@ function Router() {
     <AnimatePresence initial={false}>
       <motion.div
         key={location}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0, position: "absolute" as const, top: 0, left: 0, right: 0, zIndex: -1 }}
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -2, position: "absolute" as const, top: 0, left: 0, right: 0, zIndex: -1 }}
         transition={{ duration: 0.12, ease: "easeOut" }}
         style={{ minHeight: "100vh", width: "100%", position: "relative" }}
       >
@@ -287,6 +287,65 @@ function CaptureReferralCode() {
   return null;
 }
 
+// Excludes Design Studio's resize/rotate/crop drag handles (marked
+// data-studio-drag-handle) — those are <button> elements for
+// accessibility, but functionally they're continuous drag gestures, not
+// discrete clicks, so a decorative burst at the gesture's start point
+// would be visual noise rather than feedback.
+const CLICKABLE_SELECTOR = 'button:not(:disabled):not([aria-disabled="true"]):not([data-studio-drag-handle]), [role="button"]:not([aria-disabled="true"]):not([data-studio-drag-handle]), a[href]';
+
+// One global click/tap ripple burst for the whole storefront (never
+// admin — see the body-class scoping below). Attaches once, reads the
+// current scope/reduced-motion state live on every pointerdown rather
+// than re-binding on navigation, and paints into a single reusable
+// fixed overlay layer so it never touches the clicked element's own
+// DOM, layout, or overflow.
+function spawnClickBurst(target: Element, clientX: number, clientY: number) {
+  let layer = document.getElementById("trynext-click-burst-layer");
+  if (!layer) {
+    layer = document.createElement("div");
+    layer.id = "trynext-click-burst-layer";
+    layer.className = "trynext-click-burst-layer";
+    document.body.appendChild(layer);
+  }
+  const rect = target.getBoundingClientRect();
+  const size = Math.min(Math.max(rect.width, rect.height) * 1.5, 160);
+  const burst = document.createElement("span");
+  burst.className = "trynext-click-burst";
+  burst.style.left = `${clientX}px`;
+  burst.style.top = `${clientY}px`;
+  burst.style.width = `${size}px`;
+  burst.style.height = `${size}px`;
+  layer.appendChild(burst);
+  window.setTimeout(() => burst.remove(), 550);
+}
+
+function StorefrontMotionScope() {
+  const [location] = useLocation();
+
+  useEffect(() => {
+    const enabled = !/^\/admin(?:\/|$)/.test(location);
+    document.body.classList.toggle("storefront-motion-enabled", enabled);
+    return () => {
+      document.body.classList.remove("storefront-motion-enabled");
+    };
+  }, [location]);
+
+  useEffect(() => {
+    const onPointerDown = (e: PointerEvent) => {
+      if (!document.body.classList.contains("storefront-motion-enabled")) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const el = e.target instanceof Element ? e.target.closest(CLICKABLE_SELECTOR) : null;
+      if (!el) return;
+      spawnClickBurst(el, e.clientX, e.clientY);
+    };
+    document.addEventListener("pointerdown", onPointerDown, { passive: true });
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, []);
+
+  return null;
+}
+
 function AppInner() {
   useLenis();
   useUtmCapture();
@@ -296,6 +355,7 @@ function AppInner() {
 function App() {
   return (
     <AppErrorBoundary>
+    <MotionConfig reducedMotion="user">
     <HelmetProvider>
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
@@ -306,6 +366,7 @@ function App() {
               <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
               <ScrollProvider>
                 <AppInner />
+                <StorefrontMotionScope />
                 <ScrollProgressBar />
                 <CaptureReferralCode />
                 <TrackingPixels />
@@ -330,6 +391,7 @@ function App() {
         </TooltipProvider>
       </QueryClientProvider>
     </HelmetProvider>
+    </MotionConfig>
     </AppErrorBoundary>
   );
 }

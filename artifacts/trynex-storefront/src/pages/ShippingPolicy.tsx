@@ -2,6 +2,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { SEOHead } from "@/components/SEOHead";
 import { Truck, Clock, MapPin, Package, ShieldCheck, AlertCircle } from "lucide-react";
+import { motion } from "framer-motion";
 
 const SHIPPING_ZONES = [
   { zone: "Dhaka City", time: "24 hours", cost: "৳60" },
@@ -22,7 +23,12 @@ export default function ShippingPolicy() {
       <Navbar />
       <main className="flex-1 pt-header pb-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-12">
-          <div className="mb-6 sm:mb-10">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="mb-6 sm:mb-10"
+          >
             <span className="section-eyebrow mb-4">
               <Truck className="w-3 h-3" /> Shipping
             </span>
@@ -30,7 +36,7 @@ export default function ShippingPolicy() {
             <p className="text-gray-500 mt-4 max-w-2xl">
               We deliver to all 64 districts of Bangladesh. Orders above ৳1,500 qualify for free shipping.
             </p>
-          </div>
+          </motion.div>
 
           <div className="space-y-8">
             <section>

@@ -689,15 +689,32 @@ export default function Home() {
       bgColor ? "home-section-custom-bg" : "",
       padding ? HOME_SECTION_PADDING_CLASS[padding] : "",
     ].filter(Boolean).join(" ");
+    const style = bgColor ? ({ "--home-section-bg": bgColor } as React.CSSProperties) : undefined;
+    // The hero renders above the fold on first paint — it should be there
+    // immediately, not wait for a scroll-triggered reveal. Every other
+    // section gets a restrained fade-and-rise as it enters the viewport;
+    // MotionConfig reducedMotion="user" (App.tsx) makes this a no-op for
+    // anyone with prefers-reduced-motion set, with zero extra code here.
+    if (section.type === "hero") {
+      return (
+        <div key={section.id} className={className} data-home-section={section.type} style={style}>
+          {node}
+        </div>
+      );
+    }
     return (
-      <div
+      <motion.div
         key={section.id}
         className={className}
         data-home-section={section.type}
-        style={bgColor ? ({ "--home-section-bg": bgColor } as React.CSSProperties) : undefined}
+        style={style}
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15, margin: "0px 0px -80px 0px" }}
+        transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
       >
         {node}
-      </div>
+      </motion.div>
     );
   });
 
@@ -1003,6 +1020,8 @@ export default function Home() {
                             alt="Design Studio"
                             width={400}
                             height={500}
+                            loading={i < 2 ? "eager" : "lazy"}
+                            decoding="async"
                             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-orange-500/15 to-transparent pointer-events-none" />
@@ -1013,11 +1032,13 @@ export default function Home() {
                           </div>
                         </div>
                       ) : (
-                        <img 
-                          src={imageMap[cat.icon as string] || "/images/product-placeholder.svg"} 
+                        <img
+                          src={imageMap[cat.icon as string] || "/images/product-placeholder.svg"}
                           alt={cat.name}
                           width={400}
                           height={500}
+                          loading={i < 2 ? "eager" : "lazy"}
+                          decoding="async"
                           className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105 p-4"
                         />
                       )}

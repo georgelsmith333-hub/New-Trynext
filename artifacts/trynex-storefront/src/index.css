@@ -119,6 +119,67 @@
     cursor: not-allowed;
   }
 
+  /* Opt-in tactile feedback. Keep premium press motion on deliberate motion
+     targets only; generic customer controls and portal UI must not inherit it. */
+  body.storefront-motion-enabled .storefront-motion-target:not([data-studio-drag-handle]) {
+    transition: transform 140ms ease, filter 140ms ease;
+  }
+  body.storefront-motion-enabled .storefront-motion-target:not([data-studio-drag-handle]):active {
+    transform: scale(0.98);
+  }
+
+  /* Desktop-only hover lift + glow — gated to real hover/fine-pointer
+     devices so it never gets "stuck" after a tap on touch. Buttons and
+     button-role controls lift slightly; plain links glow in place only
+     (lifting inline text on hover looks wrong mid-sentence). */
+  @media (hover: hover) and (pointer: fine) {
+    body.storefront-motion-enabled .storefront-motion-target:not([data-studio-drag-handle]) {
+      transition: transform 180ms ease, box-shadow 220ms ease, filter 140ms ease;
+    }
+    body.storefront-motion-enabled .storefront-motion-target:not([data-studio-drag-handle]):hover {
+      transform: translateY(-2px);
+      /* !important: Tailwind v4's `utilities` layer (e.g. an element's own
+         hover:shadow-*) always wins over this @layer base rule by cascade
+         layer order, regardless of selector specificity — without this,
+         any element with its own Tailwind hover-shadow utility would keep
+         a plain grey shadow instead of the brand glow. Transform is left
+         unforced on purpose, so a component's own deliberate hover
+         transform (e.g. a product image zoom) is never clobbered. */
+      box-shadow: 0 10px 28px -6px rgba(251, 133, 0, 0.42), 0 0 0 1px rgba(251, 133, 0, 0.10) !important;
+    }
+    body.storefront-motion-enabled .storefront-motion-target:not([data-studio-drag-handle]):hover {
+      box-shadow: 0 0 0 1px rgba(251, 133, 0, 0.10), 0 2px 14px -2px rgba(251, 133, 0, 0.35) !important;
+    }
+  }
+
+  /* Global click/tap ripple burst — a single fixed overlay layer (see
+     StorefrontMotionScope in App.tsx) that paints a short-lived glow at
+     the exact pointer position on every button, button-role control and
+     link, site-wide. Never attached to the clicked element itself (no
+     overflow/clipping risk to existing absolutely-positioned badges),
+     purely decorative (pointer-events: none throughout), and hard-
+     disabled under reduced motion. */
+  .trynext-click-burst-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2147483647;
+  }
+  .trynext-click-burst {
+    position: fixed;
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgba(251, 133, 0, 0.55), rgba(232, 93, 4, 0.22) 55%, transparent 75%);
+    animation: trynext-click-burst 520ms ease-out forwards;
+    will-change: transform, opacity;
+  }
+  @keyframes trynext-click-burst {
+    from { opacity: 0.6; transform: translate(-50%, -50%) scale(0); }
+    to { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .trynext-click-burst-layer { display: none; }
+  }
+
   /* Keyboard focus ring — visible only on keyboard nav, never on mouse click.
      Uses brand orange so it matches the visual language. */
   button:focus-visible,
@@ -130,6 +191,28 @@
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
     border-radius: 4px;
+  }
+
+  /* Hero ambient spotlight — opt-in, scoped to a single explicit surface
+     (see TypewriterHero.tsx). Driven by --spot-x/--spot-y/--spot-opacity,
+     written directly via ref in the hot path so pointer movement never
+     triggers a React re-render. pointer-events: none keeps every link,
+     button and the scroll surface underneath fully interactive. */
+  .hero-spotlight {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: var(--spot-opacity, 0);
+    transition: opacity 280ms ease;
+    background: radial-gradient(
+      420px circle at var(--spot-x, 50%) var(--spot-y, 40%),
+      rgba(251, 133, 0, 0.22),
+      rgba(232, 93, 4, 0.08) 45%,
+      transparent 70%
+    );
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-spotlight { display: none; }
   }
 }
 
@@ -547,9 +630,8 @@
       rgba(255,255,255,0.25) 50%,
       transparent 100%
     );
-    will-change: transform;
-    animation: shimmer-sweep 2.8s infinite linear;
     pointer-events: none;
+    opacity: 0;
   }
 
   /* ── Gradient border button (GPU-only: opacity transition) ── */
@@ -598,6 +680,23 @@
     background: linear-gradient(90deg, #E85D04 0%, #FB8500 30%, #fbd580 60%, #FB8500 80%, #E85D04 100%);
   }
 }
+
+  .product-card-quick-view {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 180ms ease, transform 180ms ease;
+  }
+  .group:hover .product-card-quick-view,
+  .group:focus-within .product-card-quick-view {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  @media (hover: none), (pointer: coarse) {
+    .product-card-quick-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -839,6 +938,15 @@
     0 4px 16px rgba(232,93,4,0.15),
     inset 0 1px 0 rgba(255,255,255,0.92);
   transform: translateY(-6px);
+}
+
+/* Stable desktop phrase width without forcing a narrow phone headline wider
+   than its container. */
+.hero-phrase-slot { min-width: 13ch; }
+.hero-phrase { white-space: nowrap; }
+@media (max-width: 640px) {
+  .hero-phrase-slot { min-width: 0; }
+  .hero-phrase { white-space: normal; overflow-wrap: anywhere; }
 }
 
 /* Category card hover shadow */

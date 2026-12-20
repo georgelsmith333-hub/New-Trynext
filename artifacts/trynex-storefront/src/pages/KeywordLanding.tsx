@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { SEOHead } from "@/components/SEOHead";
 import { ProductCard } from "@/components/ProductCard";
+import { RevealSection } from "@/components/RevealSection";
 import { getLandingPage } from "@/data/landingPages";
 import { getApiUrl } from "@/lib/utils";
 import { ChevronDown, ChevronUp, ArrowRight, CheckCircle2, Truck, ShieldCheck, Headphones } from "lucide-react";
@@ -201,7 +202,7 @@ export default function KeywordLanding({ params }: { params: { slug: string } })
       </section>
 
       {/* ── Trust signals ────────────────────────────────────────────── */}
-      <section className="bg-white border-y border-neutral-100 py-6 px-4">
+      <RevealSection className="bg-white border-y border-neutral-100 py-6 px-4">
         <div className="max-w-4xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
           {[
             { icon: <CheckCircle2 className="w-5 h-5 text-green-500" />, label: "Premium Quality" },
@@ -215,11 +216,11 @@ export default function KeywordLanding({ params }: { params: { slug: string } })
             </div>
           ))}
         </div>
-      </section>
+      </RevealSection>
 
       {/* ── Products ─────────────────────────────────────────────────── */}
       {products.length > 0 && (
-        <section className="py-14 px-4 bg-neutral-50">
+        <RevealSection className="py-14 px-4 bg-neutral-50">
           <div className="max-w-6xl mx-auto">
             <h2 className="text-2xl md:text-3xl font-black text-neutral-900 mb-2 text-center">
               Featured {config.h1}
@@ -242,11 +243,11 @@ export default function KeywordLanding({ params }: { params: { slug: string } })
               </Link>
             </div>
           </div>
-        </section>
+        </RevealSection>
       )}
 
       {/* ── How to Order ─────────────────────────────────────────────── */}
-      <section className="py-14 px-4 bg-white">
+      <RevealSection className="py-14 px-4 bg-white">
         <div className="max-w-4xl mx-auto">
           <h2 className="text-2xl md:text-3xl font-black text-neutral-900 mb-10 text-center">
             How to Order — 3 Simple Steps
@@ -277,10 +278,10 @@ export default function KeywordLanding({ params }: { params: { slug: string } })
             ))}
           </div>
         </div>
-      </section>
+      </RevealSection>
 
       {/* ── Why Trynext ───────────────────────────────────────────────── */}
-      <section className="py-14 px-4 bg-neutral-900 text-white">
+      <RevealSection className="py-14 px-4 bg-neutral-900 text-white">
         <div className="max-w-4xl mx-auto text-center">
           <h2 className="text-2xl md:text-3xl font-black mb-3">
             Why Choose Trynext for Custom Gifts
@@ -304,10 +305,10 @@ export default function KeywordLanding({ params }: { params: { slug: string } })
             ))}
           </div>
         </div>
-      </section>
+      </RevealSection>
 
       {/* ── FAQ ──────────────────────────────────────────────────────── */}
-      <section className="py-14 px-4 bg-white" id="faq">
+      <RevealSection className="py-14 px-4 bg-white" id="faq">
         <div className="max-w-3xl mx-auto">
           <h2 className="text-2xl md:text-3xl font-black text-neutral-900 mb-2 text-center">
             Frequently Asked Questions
@@ -321,10 +322,10 @@ export default function KeywordLanding({ params }: { params: { slug: string } })
             ))}
           </div>
         </div>
-      </section>
+      </RevealSection>
 
       {/* ── Related pages (Internal linking) ─────────────────────────── */}
-      <section className="py-10 px-4 bg-orange-50">
+      <RevealSection className="py-10 px-4 bg-orange-50">
         <div className="max-w-4xl mx-auto">
           <h2 className="text-lg font-bold text-neutral-700 mb-4 text-center">
             Explore More from Trynext
@@ -353,10 +354,10 @@ export default function KeywordLanding({ params }: { params: { slug: string } })
             </Link>
           </div>
         </div>
-      </section>
+      </RevealSection>
 
       {/* ── Final CTA ─────────────────────────────────────────────────── */}
-      <section className="py-14 px-4 bg-gradient-to-r from-orange-500 to-orange-600 text-white text-center">
+      <RevealSection className="py-14 px-4 bg-gradient-to-r from-orange-500 to-orange-600 text-white text-center">
         <div className="max-w-2xl mx-auto">
           <h2 className="text-2xl md:text-3xl font-black mb-3">
             Ready to Order Your {config.h1}?
@@ -383,7 +384,7 @@ export default function KeywordLanding({ params }: { params: { slug: string } })
             )}
           </div>
         </div>
-      </section>
+      </RevealSection>
     </>
   );
 }

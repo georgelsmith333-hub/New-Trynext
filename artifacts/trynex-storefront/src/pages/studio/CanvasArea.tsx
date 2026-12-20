@@ -652,6 +652,7 @@ export function CanvasArea({
               ] as Array<[PrintFrameHandle, string]>).map(([handle, className]) => (
                 <button
                   key={handle}
+                  data-studio-drag-handle="true"
                   type="button"
                   aria-label={`Scale artwork from ${handle}`}
                   className={`pointer-events-auto absolute h-6 w-6 rounded-full border-2 border-white bg-slate-800 shadow-[0_2px_8px_rgba(15,23,42,0.28)] transition hover:bg-orange-500 hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-300 ${className}`}
@@ -660,6 +661,7 @@ export function CanvasArea({
                 />
               ))}
               <button
+                data-studio-drag-handle="true"
                 type="button"
                 aria-label="Rotate artwork"
                 className="pointer-events-auto absolute left-1/2 -top-12 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full border-2 border-white bg-slate-900 text-white shadow-[0_3px_10px_rgba(15,23,42,0.3)] transition hover:bg-orange-500 hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-300"

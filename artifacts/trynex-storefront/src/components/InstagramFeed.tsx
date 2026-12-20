@@ -95,6 +95,8 @@ export function InstagramFeed() {
               <img
                 src={post.imageUrl}
                 alt={post.caption}
+                loading={i < 2 ? "eager" : "lazy"}
+                decoding="async"
                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                 onError={(e) => {
                   (e.target as HTMLImageElement).src = post.fallback;

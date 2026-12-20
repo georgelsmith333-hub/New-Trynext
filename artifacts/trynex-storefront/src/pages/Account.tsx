@@ -371,7 +371,7 @@ export default function Account() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3 sm:gap-4">
                     {customer.avatar ? (
-                      <img src={customer.avatar} alt={customer.name} className="w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-white/50 shadow-lg object-cover" onError={e => { e.currentTarget.style.display = "none"; }} />
+                      <img src={customer.avatar} alt={customer.name} loading="lazy" decoding="async" className="w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-white/50 shadow-lg object-cover" onError={e => { e.currentTarget.style.display = "none"; }} />
                     ) : (
                       <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white/20 flex items-center justify-center border-2 border-white/50">
                         <User className="w-7 h-7 text-white" />
@@ -655,10 +655,10 @@ export default function Account() {
                                                   className="rounded overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 cursor-zoom-in"
                                                   aria-label={`View ${item.productName} preview full size`}
                                                 >
-                                                  <img src={src} alt={item.productName} className="w-6 h-6 object-cover" />
+                                                  <img src={src} alt={item.productName} loading="lazy" decoding="async" className="w-6 h-6 object-cover" />
                                                 </button>
                                               ) : (
-                                                <img src={src} alt={item.productName} className="w-6 h-6 rounded object-cover" />
+                                                <img src={src} alt={item.productName} loading="lazy" decoding="async" className="w-6 h-6 rounded object-cover" />
                                               )
                                             )}
                                             <span className="text-xs text-gray-700 font-medium whitespace-nowrap">{item.productName}</span>
@@ -1031,7 +1031,7 @@ export default function Account() {
                           >
                             <div className="aspect-square bg-gray-100 overflow-hidden">
                               {product.imageUrl ? (
-                                <img src={resolveImageUrl(product.imageUrl)} alt={product.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onError={e => { e.currentTarget.style.display = "none"; }} />
+                                <img src={resolveImageUrl(product.imageUrl)} alt={product.name} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onError={e => { e.currentTarget.style.display = "none"; }} />
                               ) : (
                                 <div className="w-full h-full flex items-center justify-center text-gray-300">
                                   <Package className="w-8 h-8" />
