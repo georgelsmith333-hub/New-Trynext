@@ -196,8 +196,15 @@ These are dated observations. Recheck them at the start of the next session.
   as a shipped app feature or integrate it without including it in the approved
   scope. Reported: building the Expo drawer is follow-up work that needs owner
   approval.
-- [ ] Optional: browser-test the web `Products.tsx` filter drawer at narrow and
-  tall viewports.
+- [x] Optional: browser-test the web `Products.tsx` filter drawer at narrow and
+  tall viewports. (2026-12-21, Chromium via Playwright against the local Vite dev
+  server with a mocked read-only API; every write was blocked. 390x844, 360x640,
+  390x1200: trigger and close are 44 px tall, apply is 48 px; opens as a modal
+  dialog with `aria-expanded`; focus moves to Close; Tab stays trapped inside;
+  body scroll locks; the drawer fills the screen height and scrolls inside; Escape
+  and "Show N products" both close it; focus returns to the trigger. At 768 px the
+  trigger is hidden and the sidebar shows as designed. Limitations: Chromium only,
+  no real phone or Safari, mocked product data, script not added to the repo.)
 
 **2026-10-09 update (owner delegated the decision, "do everything"):** the Expo
 shop now has a filter sheet (`components/ShopFilterSheet.tsx`, `lib/shopFilters.ts`):

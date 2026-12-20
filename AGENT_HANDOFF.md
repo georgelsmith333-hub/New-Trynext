@@ -6769,3 +6769,11 @@ Verification: storefront typecheck clean; 284/284 tests pass;
 - **Remaining:** rest of round 2 (gallery derivatives, further product-page polish) is untouched; Task 003 still needs the owner's standby target, replication mechanism and sanitized evidence; N1, N2/N3/N8, N4, N9–N11 open.
 - **Blocker:** none for this change.
 - **Next safe action:** merge once checks are green.
+
+## 2026-12-21 — Claude: round-2 polish sweep (avatars, drawer test, scans)
+
+- **Status:** local → committed → pushed (see PR). Not deployed by Claude; live behavior UNVERIFIED.
+- **Done:** (1) Blog author avatars (`BlogPost.tsx`, two `<img>`) now have explicit `width`/`height` and `loading="lazy"` / `decoding="async"`. (2) Browser-tested the web shop filter drawer (see checklist section B for the full result): all behaviours pass at 390x844, 360x640, 390x1200. (3) Scanned customer-facing `<img>` tags: all have `alt`; hero and product-page images are intentionally eager. (4) Scanned app source for TODO/FIXME: none; the only "stub"/"coming soon" matches are two intentional no-op compatibility stubs in `objectStorage.ts` and the SalePage empty state. (5) Confirmed size guide, delivery estimate and sticky add-to-cart already exist on the product page; precache is 2.2 MB and vendor chunks are already split, so I made no bundle change.
+- **Verification:** storefront `tsc --noEmit` clean; vitest 42 files / 284 tests passed; production build succeeded. Browser test: Chromium only, mocked read-only API, no writes sent.
+- **Not done on purpose:** new product angles / gallery derivatives need an approved image source; all live-data work stays owner-gated.
+- **Next safe action:** merge when green, then post the December report for Manus.
