@@ -161,8 +161,10 @@ export function TypewriterHero() {
       .filter(Boolean);
     return custom.length > 0 ? custom : DEFAULT_PHRASES;
   }, [settings.heroTypewriterPhrases]);
-  // Rotate complete phrases so the product family is unmistakable in normal use.
-  const activePhrase = usePhraseRotation(phrases, !reduced);
+  // Rotate complete phrases on every device so the product family is always
+  // visible. Motion preferences disable the enter/exit transition below, not
+  // the content rotation itself; a phone must not appear frozen at one name.
+  const activePhrase = usePhraseRotation(phrases, true);
 
   const { sectionRef, spotlightRef } = useHeroSpotlight(!reduced);
 
