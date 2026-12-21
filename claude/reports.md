@@ -561,3 +561,15 @@ This pass implemented the highest-confidence fixes from the owner’s mobile scr
 Alternative if the owner prefers a fresh start: close #151 only after a replacement Manus PR carrying the same three files, cut from current `main`, is open.
 **Not claimed:** that #151 is resolved, or any live, device or provider verification. Task 003 stays blocked.
 **Watcher fix:** my hourly check looked only for `CLAUDE_TASK_003.md`; this task had a different file name and was caught only because the `manus/*` branch heads changed. The watch now covers any `claude/CLAUDE_TASK_*.md` and any new `manus/*` branch.
+
+## Claude report — December documentation refresh — 2026-12-22
+
+**Status:** READY FOR OWNER REVIEW. Documentation-only replacement for the stale PR #151 branch. Current `origin/main` is `e108fb56fb66afef72043284c4703fcdaabef57b` from merged PR #154. No production, provider, database, credential, feature-flag, deployment, customer, order, payment, or bucket action was performed.
+
+**Preserved from PR #151:** `claude/evidence/december-manus-status-2026-12-22.md` and `claude/evidence/products-export-2026-12-22.csv`. Both remain dated snapshots from the Manus review on 2026-12-22. The CSV is unchanged and contains 70 public-API rows with a blank `active` field; it is not an authenticated admin export. The status file keeps its original provenance and read-only scope.
+
+**Already on current main:** the literal dated Manus reply is present in `claude/DECEMBER_MANUS_REPORT_2026-12.md` from merged PR #154. The stale PR #151 `AGENT_HANDOFF.md` hunk was not copied. The old PR #153 task note is superseded by the merged reconciliation record and is not copied.
+
+**Current blockers:** Task 003 remains blocked because no verified non-production standby target, replication mechanism, last-successful-sync time, schema compatibility evidence, comparable row counts/checksums, or independent freshness watermark has been supplied. N1, N2/N3/N8, N4, and N11 remain open under the existing handoff. N12 still requires an authorized read-only migration listing against a verified production target; no such query was run here. `DURABLE_ORDER_IDEMPOTENCY` was not enabled or changed.
+
+**Next safe action:** review this replacement PR as the owner/Manus account. Merge only after the documentation-only diff and checks are green. Then close superseded PR #151 and PR #153 with comments that point to the merged replacement and PR #154. Claude may continue only with source, local, throwaway, and documentation work until the named owner evidence exists.
