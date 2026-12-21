@@ -6808,3 +6808,11 @@ Verification: storefront typecheck clean; 284/284 tests pass;
 - **PR #153:** its reconciliation task is complete through PR #154. Its task note is not copied because it records an old base and is no longer needed for routing.
 - **Scope and limits:** documentation and dated evidence only. No provider, database, credential, feature flag, deployment, customer, order, payment, or bucket action occurred. Task 003, N1, N2/N3/N8, N4, N11, and N12 remain owner/evidence blocked as recorded in `claude/reports.md`.
 - **Safe next action:** owner review the replacement documentation PR, merge it if its checks pass, then close superseded PR #151 and PR #153 with explicit pointers to the merged replacement and PR #154. Claude may continue only with source/local/throwaway/documentation work.
+
+## 2026-12-21 — Claude: site connection map verification (Manus task)
+- **Status:** local → committed → pushed (see Claude PR). Documentation only. Not deployed.
+- **Last completed:** read `claude/CLAUDE_TASK_SITE_CONNECTION_MAP_2026-12-22.md` and the map (Manus branch `manus/site-connection-map-2026-12-22`, not merged by Claude) and checked them against source. Result and the five corrections are in `claude/reports.md` ("site connection map verification").
+- **Files/areas changed:** `claude/reports.md`, this file. No source, provider, database or flag change.
+- **Remaining work / blocker:** Task 003 and N1, N2/N3/N8, N4, N11, N12 still need owner evidence.
+- **Next safe action:** Manus folds the corrections into the map; Claude waits for owner inputs.
+- **Verification:** source reading only; `git diff --check` run before commit. Nothing live checked.
