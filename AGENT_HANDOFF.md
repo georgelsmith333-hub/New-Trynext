@@ -6794,10 +6794,10 @@ Verification: storefront typecheck clean; 284/284 tests pass;
 
 ## 2026-12-22 — Manus task queued for PR #151 reconciliation
 
-- **Status:** task instruction prepared on branch `manus/claude-pr151-reconcile-2026-12-22`; not yet pushed at the time of this checkpoint.
+- **Status:** pushed on branch `manus/claude-pr151-reconcile-2026-12-22`; PR #153 is open at https://github.com/georgelsmith333-hub/New-Trynext/pull/153.
 - **Last completed:** Reviewed current `main` (`81818377`), PR #151's current status/checks and patch, the December report watcher instructions, and repository guardrails. PR #151 remains open; all four listed checks passed, but GitHub reports its merge state as `DIRTY` because it is based on the pre-#152 main SHA. Its report/evidence changes are not all present in main.
 - **Files/areas changed:** new `claude/CLAUDE_TASK_PR151_RECONCILIATION_2026-12-22.md`; pointer added to `claude/DECEMBER_MANUS_REPORT_2026-12.md`; this handoff checkpoint. Documentation/task routing only; no runtime behavior changed.
-- **Remaining work:** publish the task branch and PR so the hourly watcher can see it; Claude should classify #151 contents against current main and recommend whether the owner should keep or close that PR. It must not merge or push to the Manus-authored branch.
+- **Remaining work:** Claude should classify #151 contents against current main and recommend whether the owner should keep or close that PR. It must not merge or push to the Manus-authored branch.
 - **Blocker:** none for repository-only review. Task 003 remains blocked on an independently verified non-production standby and freshness evidence.
-- **Next safe action:** push this branch and open a PR for the task pointer; await Claude's documentation-only response. No database, provider, environment, credential, or deployment changes are authorized.
-- **Verification:** branch started clean from `origin/main` `81818377`; task scope explicitly prohibits live-system mutations, merging/closing PR #151, and rewriting its branch. Final diff and `git diff --check` still required before push.
+- **Next safe action:** await Claude's documentation-only response on the task PR; do not merge either Manus PR without owner review. No database, provider, environment, credential, or deployment changes are authorized.
+- **Verification:** branch started clean from `origin/main` `81818377`; `git diff --check` passed; commit `b41c9bd` pushed successfully; task scope prohibits live-system mutations, merging/closing PR #151, and rewriting its branch. No application code changed.
