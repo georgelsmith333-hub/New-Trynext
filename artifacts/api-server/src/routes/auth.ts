@@ -89,6 +89,34 @@ export async function getConfiguredGoogleClientId(): Promise<string> {
   return (process.env.GOOGLE_CLIENT_ID || "").trim();
 }
 
+// Facebook App ID: the Site Settings panel (DB) wins, env is the fallback.
+export async function getConfiguredFacebookAppId(): Promise<string> {
+  try {
+    const [row] = await db
+      .select()
+      .from(settingsTable)
+      .where(eq(settingsTable.key, "facebookAppId"))
+      .limit(1);
+    const dbValue = row?.value?.trim();
+    if (dbValue) return dbValue;
+  } catch {
+    // Fall through to the env fallback if the settings table is unreachable.
+  }
+  return (process.env.FACEBOOK_APP_ID || "").trim();
+}
+
+/**
+ * True only when the user token was issued to OUR Facebook app. Without this
+ * check a token minted for any other app would be accepted (token substitution).
+ * GET /app with a user token returns the app the token belongs to.
+ */
+export async function facebookTokenBelongsToApp(accessToken: string, appId: string): Promise<boolean> {
+  const r = await fetch(`https://graph.facebook.com/app?fields=id&access_token=${encodeURIComponent(accessToken)}`);
+  if (!r.ok) return false;
+  const data = (await r.json()) as { id?: string };
+  return typeof data.id === "string" && data.id === appId;
+}
+
 const router: IRouter = Router();
 const JWT_SECRET = customerJwtSecret;
 const CUSTOMER_SALT = process.env.CUSTOMER_SALT;
@@ -362,8 +390,23 @@ router.post("/auth/facebook", async (req, res) => {
       return;
     }
 
+    if (typeof accessToken !== "string") {
+      res.status(400).json({ error: "validation_error", message: "Facebook access token is required" });
+      return;
+    }
+
+    const expectedAppId = await getConfiguredFacebookAppId();
+    if (!expectedAppId) {
+      res.status(503).json({ error: "facebook_not_configured", message: "Facebook sign-in is not configured on the server. Please use email login." });
+      return;
+    }
+    if (!(await facebookTokenBelongsToApp(accessToken, expectedAppId))) {
+      res.status(401).json({ error: "invalid_credential", message: "Facebook sign-in could not be verified. Please retry." });
+      return;
+    }
+
     const fbResponse = await fetch(
-      `https://graph.facebook.com/me?fields=id,name,email,picture.type(large)&access_token=${accessToken}`
+      `https://graph.facebook.com/me?fields=id,name,email,picture.type(large)&access_token=${encodeURIComponent(accessToken)}`
     );
 
     if (!fbResponse.ok) {
