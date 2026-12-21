@@ -3,6 +3,7 @@ import type { NextFunction, Request, RequestHandler, Response } from "express";
 import { and, eq, lt } from "drizzle-orm";
 import { db, orderIdempotencyKeysTable } from "@workspace/db";
 import { orderIdempotency } from "./idempotency";
+import { logger } from "./logger";
 
 const KEY_PATTERN = /^[A-Za-z0-9_-]{16,128}$/;
 const DEFAULT_TTL_MS = 30 * 60 * 1000;
@@ -94,16 +95,27 @@ export function createDurableIdempotency(options: DurableOptions = {}) {
       res.json = ((body?: unknown) => {
         if (!settled) {
           settled = true;
-          if (res.statusCode >= 200 && res.statusCode < 300) {
-            void db.update(orderIdempotencyKeysTable).set({
-              state: "done",
-              responseStatus: res.statusCode,
-              responseBody: body,
-              expiresAt,
-            }).where(eq(orderIdempotencyKeysTable.key, key));
-          } else {
-            void db.delete(orderIdempotencyKeysTable).where(eq(orderIdempotencyKeysTable.key, key));
-          }
+          const succeeded = res.statusCode >= 200 && res.statusCode < 300;
+          const statusCode = res.statusCode;
+          // Drizzle queries are lazy: they only run when awaited. A bare
+          // `void db.update(...)` never executes, which left every key
+          // "pending" until it expired (replays then waited and got 503).
+          void (async () => {
+            try {
+              if (succeeded) {
+                await db.update(orderIdempotencyKeysTable).set({
+                  state: "done",
+                  responseStatus: statusCode,
+                  responseBody: body,
+                  expiresAt,
+                }).where(eq(orderIdempotencyKeysTable.key, key));
+              } else {
+                await db.delete(orderIdempotencyKeysTable).where(eq(orderIdempotencyKeysTable.key, key));
+              }
+            } catch (err) {
+              logger.warn({ err }, "durable order idempotency: could not record the response");
+            }
+          })();
         }
         return originalJson(body);
       }) as Response["json"];

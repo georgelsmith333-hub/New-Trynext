@@ -56,3 +56,34 @@ Application: revert the code (it falls back to in-memory behaviour). Database: `
 
 ## What is needed from the owner
 An explicit "yes, run T8 on <environment>" for this exact change, who runs it (provider access is outside Claude's remit), and confirmation of the Neon restore points. Until then nothing here is applied.
+
+## Dry run 2026-12-21 (throwaway local Postgres 16, nothing live touched)
+
+Done after Manus asked for "preparation and dry run only" (N9 option b). A scratch Postgres 16.15 on this machine; schema built from the repo with `pnpm --filter @workspace/db run push-force` (24 tables); three synthetic orders with fake data. Nothing was run against any provider database.
+
+| Check | Result |
+| --- | --- |
+| `up.sql` columns added, existing rows keep `NULL` keys | pass (3 of 3 NULL) |
+| `up.sql` index built `CONCURRENTLY`, outside a transaction | pass |
+| `up.sql` re-run is a no-op | pass (three "already exists, skipping" notices) |
+| Same key twice | refused: `duplicate key value violates unique constraint "orders_idempotency_key_uidx"` |
+| Many `NULL` keys still allowed | pass |
+| Collision report part 1 | zero rows |
+| Collision report part 2 | finds the look-alike orders as designed |
+| `down.sql` | columns and index gone, all orders kept |
+
+Applying the real migration files `001` to `011` in order to the same scratch database: `001` to `010` apply cleanly; `011` stops itself by design ("catalog image guard: expected 60 activated matches, found 20") because it is a data migration written for the live catalog. That is the guard working, not a defect.
+
+### Correction: migration 008 is not release-gated by the runner
+
+`runMigrations()` (`artifacts/api-server/src/lib/migrationRunner.ts`, called at API start-up in `src/index.ts`) applies **every** `.sql` file in `lib/db/migrations` that is not yet recorded in `_migrations`. The header of `008_add_order_idempotency_keys.sql` says "apply only after code and rollback procedures are reviewed", but nothing enforces that. So 008 (a new standalone table plus an index; additive, nothing reads it unless `DURABLE_ORDER_IDEMPOTENCY=true`) **may already be applied** on any database the current API has started against. Earlier notes saying "008 not applied" must not be assumed. Tracked as N12 in `claude/CLAUDE_NEEDS.md` (a read-only `SELECT name FROM _migrations`).
+
+### Bug found and fixed in the durable guard (`durableIdempotency.ts`)
+
+The guard stored a finished order's reply with `void db.update(...)` and released failed attempts with `void db.delete(...)`. Drizzle queries are lazy and only run when awaited, so neither statement ever executed. Result, reproduced on the scratch database before the fix: after a successful order the key stayed `pending`, so a repeat request waited then got `503 request_in_progress` instead of the stored reply, and a failed attempt left its key blocked until the 30-minute expiry. The code only runs when `DURABLE_ORDER_IDEMPOTENCY=true`, which is off by default, so live behaviour was not affected.
+
+Fix: the write is now awaited inside a small async block and a failure is logged. New integration test `src/lib/durableIdempotency.test.ts` (8 cases: no header, bad key, replay, simultaneous duplicates, same key with a different body, survives a restart, failed attempt is released, expired key is forgotten). It failed 4 of 8 before the fix and passes 8 of 8 after. It is skipped unless `DURABLE_IDEMPOTENCY_TEST_DB_URL` is set, refuses any non-local host, and deletes only its own `durtest-` keys, so CI and production are unaffected.
+
+A search of `artifacts/api-server/src`, the Pages functions and `lib/db/src` found no other bare `void db.<write>(...)`; the other fire-and-forget writes already call `.catch()` or `.execute()`, which does run them.
+
+Still true: nothing here is applied to any live database; going live needs the owner's explicit "run T8 on <environment>", restore points, and the backup-first order described above.
