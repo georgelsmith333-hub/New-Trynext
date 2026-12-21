@@ -595,3 +595,10 @@ Alternative if the owner prefers a fresh start: close #151 only after a replacem
 **Evidence labels:** all of the above is `source-wired`. Provider and live facts stay `provider-reported` (Manus's 2026-12-22 snapshot, which I cannot verify) or `unknown`. No local or throwaway test was needed for a source-only review.
 **Not claimed:** the effective Render, Neon, Redis, SMTP, Telegram, R2 or AI settings; any live behavior.
 **Next safe action:** Manus can fold corrections 1 to 5 into the map. No code change is needed; I made none. I am waiting on the owner inputs already listed in `claude/CLAUDE_NEEDS.md` (Task 003 standby inputs, N12, N11, real-device and live upload evidence, N4).
+
+## Claude report — Facebook login app check — 2026-12-21
+**Found:** `POST /auth/facebook` accepted any Facebook user token and trusted the email it returned, so a token minted for a different Facebook app would be accepted (token substitution), and it put the raw token in the URL.
+**Fix (source, API only):** the route now takes the Facebook App ID from Site Settings (`facebookAppId`, same as the storefront button) or `FACEBOOK_APP_ID`, asks Facebook which app the token belongs to (`GET /app`, no secret needed) and rejects any other app with 401. With no App ID configured it returns 503, like Google login. The token is URL-encoded. The Facebook button only shows when an App ID is set in settings, so a working setup is unaffected.
+**Tests:** new `routes/auth.facebook.test.ts` (4 cases: not configured, other app's token, our app's token plus encoding, non-string token). API `tsc` clean; API tests 43 files passed, 1 skipped; `node ./build.mjs` OK.
+**Not verified:** a real Facebook login (needs the live App ID and a real token). Behavior in production depends on `facebookAppId` being set in Site Settings. If Facebook login stops working after deploy, that setting is the first thing to check.
+**Left alone:** Google login is already audience-checked; its unverified fallback runs only outside production.

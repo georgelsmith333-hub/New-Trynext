@@ -6816,3 +6816,11 @@ Verification: storefront typecheck clean; 284/284 tests pass;
 - **Remaining work / blocker:** Task 003 and N1, N2/N3/N8, N4, N11, N12 still need owner evidence.
 - **Next safe action:** Manus folds the corrections into the map; Claude waits for owner inputs.
 - **Verification:** source reading only; `git diff --check` run before commit. Nothing live checked.
+
+## 2026-12-21 — Claude: Facebook login app check
+- **Status:** local → committed → pushed (see Claude PR). Not merged or deployed until the PR says so.
+- **Last completed:** `/auth/facebook` now verifies the token belongs to our Facebook app (App ID from Site Settings or `FACEBOOK_APP_ID`), 503 if none configured, token URL-encoded. New test file `artifacts/api-server/src/routes/auth.facebook.test.ts`.
+- **Files/areas changed:** `artifacts/api-server/src/routes/auth.ts`, the new test, `claude/reports.md`, this file.
+- **Remaining work / blocker:** real Facebook login not verified (needs live App ID and token). Owner inputs for Task 003, N1-N4, N11, N12 unchanged.
+- **Next safe action:** after merge and deploy, owner confirms `facebookAppId` is set in Site Settings and tries Facebook login once.
+- **Verification:** API tsc clean; 4 new tests pass; API suite 297 passed, 8 skipped; `node ./build.mjs` OK; `git diff --check` clean.
