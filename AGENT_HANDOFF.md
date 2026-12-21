@@ -6791,13 +6791,12 @@ Verification: storefront typecheck clean; 284/284 tests pass;
 - **Remaining work / blocker:** Task 003 needs the standby target, replication mechanism and sanitized evidence (none verified). N12, a true admin export with the active flag (N11), N1, N2/N3/N8, N4.
 - **Next safe action:** none required of Claude; keep the hourly check; act on N12 / Task 003 inputs when they arrive.
 
+## 2026-12-21 — Claude: PR #151 reconciliation checkpoint (task from PR #153)
 
-## 2026-12-22 — Manus task queued for PR #151 reconciliation
-
-- **Status:** pushed on branch `manus/claude-pr151-reconcile-2026-12-22`; PR #153 is open at https://github.com/georgelsmith333-hub/New-Trynext/pull/153.
-- **Last completed:** Reviewed current `main` (`81818377`), PR #151's current status/checks and patch, the December report watcher instructions, and repository guardrails. PR #151 remains open; all four listed checks passed, but GitHub reports its merge state as `DIRTY` because it is based on the pre-#152 main SHA. Its report/evidence changes are not all present in main.
-- **Files/areas changed:** new `claude/CLAUDE_TASK_PR151_RECONCILIATION_2026-12-22.md`; pointer added to `claude/DECEMBER_MANUS_REPORT_2026-12.md`; this handoff checkpoint. Documentation/task routing only; no runtime behavior changed.
-- **Remaining work:** Claude should classify #151 contents against current main and recommend whether the owner should keep or close that PR. It must not merge or push to the Manus-authored branch.
-- **Blocker:** none for repository-only review. Task 003 remains blocked on an independently verified non-production standby and freshness evidence.
-- **Next safe action:** await Claude's documentation-only response on the task PR; do not merge either Manus PR without owner review. No database, provider, environment, credential, or deployment changes are authorized.
-- **Verification:** branch started clean from `origin/main` `81818377`; `git diff --check` passed; commit `b41c9bd` pushed successfully; task scope prohibits live-system mutations, merging/closing PR #151, and rewriting its branch. No application code changed.
+- **Status:** local → committed → pushed (see Claude PR). Documentation only. Not deployed by Claude.
+- **Task read:** `claude/CLAUDE_TASK_PR151_RECONCILIATION_2026-12-22.md` on branch `manus/claude-pr151-reconcile-2026-12-22` (PR #153, open, clean, four checks green; not merged by Claude).
+- **Last completed:** classified all four files of PR #151 against current `main` `81818377`; full table, evidence and the recommended owner steps are in `claude/reports.md` ("PR #151 reconciliation"). Summary: `AGENT_HANDOFF.md` hunk stale/superseded and conflicting; the December report reply text, the status evidence and the 70-row CSV are valid, dated snapshots that are not on `main`. #151 is `dirty` (conflicts with `main` in `AGENT_HANDOFF.md`) and also conflicts with #153 in the December report.
+- **Claude-owned PR created:** yes, but only for this report and checkpoint (no evidence copied, no Manus file touched). No no-op PR.
+- **Checks reviewed:** #151 head four checks success; `main` four checks success; #153 four checks success. Sensitive-data scan of #151's text files: clean.
+- **Safest owner action:** leave #151 open; merge #153; have Manus refresh #151 on the new `main` (drop the stale handoff hunk, keep both December-report bullets with "as of" dates, leave the evidence files); owner merges when green. Do not close #151 or delete its branch first: `main` cites it. Do not claim #151 resolved until the owner acts.
+- **Not touched:** Manus branches (no merge, close, push or rewrite), production, providers, credentials, schema, data, deployment, `DURABLE_ORDER_IDEMPOTENCY`, water-bottle hold, the 94 candidate surfaces, COD 25%. Task 003 remains blocked.
