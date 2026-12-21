@@ -609,3 +609,13 @@ does not mean production was changed or verified.
 - **PR:** `visual/homepage-mobile-first-pass-2026-12-15` is pushed; focused PR [#144](https://github.com/georgelsmith333-hub/New-Trynext/pull/144) targets `main`. Source/checkpoint head `6dbda513b53bbedb18f8bc7b425992371a01a771` was clean and mergeable; Cloudflare Pages, Active app verification, CI build-and-check, and CI security-scan all passed on that head.
 - **Current release boundary:** No merge or production deployment has occurred. PR #137 remains open, conflicting, and untouched. No commerce, customer, catalog, payment, order, stock, authentication, API, storage, or provider setting was changed.
 - **Next:** Push this documentation-only checkpoint without force; because it changes the PR head, verify all four required gates again on the final head. Request the owner's explicit merge approval only after they are green. After an approved merge, verify the exact Cloudflare Pages production deployment and perform read-only homepage, readiness, 70-product catalog, and representative product-route checks; append the actual results to both handoff files.
+
+## 2026-12-21 additions (Manus December reply)
+
+- [x] Read the Manus December reply (branch `manus/december-report-response-2026-12-22`, PR #151, not merged by Claude) and recorded N9 = (b), N10 = (c), N11 partial in `claude/CLAUDE_NEEDS.md`.
+- [x] T8 duplicate-order migration dry run on a throwaway local Postgres 16: pass (`claude/T8_IDEMPOTENCY_MIGRATION_PLAN.md`). Nothing applied anywhere live.
+- [x] Durable idempotency guard: bug fixed (lazy writes never ran) with an 8-case integration test (local DB only, skipped by default). Guard stays OFF (`DURABLE_ORDER_IDEMPOTENCY` not set).
+- [x] Read-only catalog check of the 70-row public export: no retired mockup links, placeholders, shared pictures or duplicate names.
+- [ ] N12: owner/Manus to paste the read-only `SELECT name FROM _migrations ORDER BY name` for each live database (008-011 may already be applied; the start-up runner applies every unrecorded file).
+- [ ] N11 remainder: a true admin product export with the active flag.
+- [ ] Task 003 (standby validation): blocked until a standby target, replication mechanism and sanitized evidence exist.

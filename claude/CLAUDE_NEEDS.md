@@ -13,7 +13,7 @@ Older list `claude/NEEDS_FROM_OWNER.md` (A1 to C12) was answered in
 `claude/reports.md` on 2026-10-05. Items from it that are still open are carried
 here as N1 to N4.
 
-Last updated: 2026-10-05 (N11 added)
+Last updated: 2026-12-21 (N9, N10 answered; N11 partly answered; N12 added)
 
 ---
 
@@ -144,7 +144,8 @@ Last updated: 2026-10-05 (N11 added)
 - **Note:** the standby-database sync code already adds an `idempotency_key` column
   to its copy of `orders`, so this seems to have been planned.
 - **Blocks:** nothing now.
-- ANSWER:
+- ANSWER (operator/Manus reply of 2026-12-22, on branch `manus/december-report-response-2026-12-22`, PR #151, not yet merged when this was recorded): **(b), preparation and dry run only.** Do not apply migration 008, do not touch production order rows, do not run a production collision report. Any live run needs a separate exact approval and verified restore points.
+- CLAUDE (2026-12-21): dry run repeated on a throwaway local Postgres 16, all checks pass; see `claude/T8_IDEMPOTENCY_MIGRATION_PLAN.md` ("Dry run 2026-12-21"). Also found and fixed a bug in the (switched-off) durable guard, with an integration test. Nothing applied anywhere live. Status: **handled as far as allowed.**
 
 ### N10. Where should contact-form messages go? (Telegram is not configured)
 - **Why:** the Contact page told visitors "Your message has been sent" but the message
@@ -157,7 +158,8 @@ Last updated: 2026-10-05 (N11 added)
   (b) tell Claude to also send contact messages by email (Claude needs to know which
   email service is configured, name only), or (c) the Activity Log is enough for now.
 - **Blocks:** nothing now; messages are safe in the Activity Log.
-- ANSWER:
+- ANSWER (operator/Manus reply of 2026-12-22, on branch `manus/december-report-response-2026-12-22`, PR #151, not yet merged when this was recorded): **(c), Admin Activity Log only.** Telegram and email stay unconfigured.
+- CLAUDE (2026-12-21): nothing to build; the Activity Log already stores every contact message. Status: **done.**
 
 ### N11. Product list export for the catalog and image check (read-only)
 
@@ -172,6 +174,23 @@ Last updated: 2026-10-05 (N11 added)
   file on a branch, or paste it into `claude/reports.md`.
 - **Blocks:** the read-only catalog report only. Claude changes no live product data;
   any fix needs a dry run and your OK for that exact change.
+- ANSWER (operator/Manus reply of 2026-12-22, on branch `manus/december-report-response-2026-12-22`, PR #151, not yet merged when this was recorded): partly answered by a sanitized 70-row public-API export (`claude/evidence/products-export-2026-12-22.csv` on that branch). `active` is blank because the public API does not return it, so this is **not** a full active/inactive export.
+- CLAUDE (2026-12-21): read-only analysis of that file, see `claude/reports.md` ("December follow-up"): 70 products, one first-party picture each, no retired `/mockups/` links, no placeholders, no shared pictures, no duplicate names. Still missing: a true admin export with the active flag. Status: **partly done.**
+
+### N12. Which migrations has the live database actually recorded? (read-only)
+
+- **Why:** the API runs `runMigrations()` at every start and applies every file in
+  `lib/db/migrations` that is not yet listed in the `_migrations` table. Migration
+  008 (the durable order-idempotency table) is in that folder, so it may already be
+  applied on any database the current API has started against. Older notes say
+  "008 not applied"; that cannot be assumed. Migration 011 stops itself with a guard
+  ("expected 60 activated matches") when the data does not match.
+- **How to give it (no secrets, no customer data):** run read-only
+  `SELECT name FROM _migrations ORDER BY name;` on each live database and paste the
+  list into `claude/reports.md`.
+- **Blocks:** knowing whether the durable guard could be switched on
+  (`DURABLE_ORDER_IDEMPOTENCY=true`, which Claude will not do) and whether 008-011
+  are in place. Claude changes nothing in the meantime.
 - ANSWER:
 
 ---
