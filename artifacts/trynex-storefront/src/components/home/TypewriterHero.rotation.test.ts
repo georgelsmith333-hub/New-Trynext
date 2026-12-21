@@ -36,12 +36,16 @@ describe("Home hero keyword rotation", () => {
     expect(source).toContain("px-3 py-1 sm:py-1.5");
   });
 
-  it("rotates complete phrases while reduced motion disables only the transition", () => {
+  it("rotates complete phrases without hover, and is static under reduced motion", () => {
     const source = readHeroSource();
 
     expect(source).toContain("function usePhraseRotation");
     expect(source).toContain("window.setInterval");
-    expect(source).toContain("const activePhrase = usePhraseRotation(phrases, true)");
+    // The rotation decision goes through the tested helper, not a bare `true`.
+    expect(source).toContain("shouldRotatePhrases({");
+    expect(source).toContain("reducedMotion: reduced");
+    expect(source).toContain("const activePhrase = usePhraseRotation(phrases, rotating)");
+    expect(source).not.toContain("usePhraseRotation(phrases, true)");
     expect(source).toContain("<AnimatePresence initial={false} mode=\"wait\">");
     expect(source).toContain('duration: 0.42');
     expect(source).toContain('className="hero-phrase-slot"');

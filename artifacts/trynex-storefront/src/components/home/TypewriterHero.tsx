@@ -6,6 +6,7 @@ import {
   ArrowRight, Pen, Flame, Zap, Truck, Layers, ShieldCheck, Sparkles,
 } from "lucide-react";
 import { useSiteSettings } from "@/context/SiteSettingsContext";
+import { shouldRotatePhrases, toLocalPoint, toTilt } from "./heroMotion";
 
 const tshirtSrc = "/mockups/psd-master-v10/runtime-roles/tshirt/white/front-base.png";
 const mugSrc    = "/mockups/psd-master-v10/runtime-roles/mug/white/front-base.png";
@@ -74,29 +75,38 @@ function useHeroSpotlight(enabled: boolean) {
     let pending: { x: number; y: number } | null = null;
     let fadeTimer: number | undefined;
 
+    let pendingTilt = { x: 0, y: 0 };
+
     const flush = () => {
       raf = 0;
       if (!pending) return;
       spotlight.style.setProperty("--spot-x", `${pending.x}px`);
       spotlight.style.setProperty("--spot-y", `${pending.y}px`);
+      // Depth variables live on the hero section only (never body/html).
+      section.style.setProperty("--hero-tilt-x", pendingTilt.x.toFixed(3));
+      section.style.setProperty("--hero-tilt-y", pendingTilt.y.toFixed(3));
     };
 
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
       const rect = section.getBoundingClientRect();
-      pending = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      pending = toLocalPoint(rect, e.clientX, e.clientY);
+      pendingTilt = toTilt(rect, e.clientX, e.clientY);
       spotlight.style.setProperty("--spot-opacity", "1");
       if (!raf) raf = window.requestAnimationFrame(flush);
     };
     const onLeave = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
       spotlight.style.setProperty("--spot-opacity", "0");
+      section.style.setProperty("--hero-tilt-x", "0");
+      section.style.setProperty("--hero-tilt-y", "0");
     };
     const onTouchTap = (e: PointerEvent) => {
       if (e.pointerType !== "touch") return;
       const rect = section.getBoundingClientRect();
-      spotlight.style.setProperty("--spot-x", `${e.clientX - rect.left}px`);
-      spotlight.style.setProperty("--spot-y", `${e.clientY - rect.top}px`);
+      const local = toLocalPoint(rect, e.clientX, e.clientY);
+      spotlight.style.setProperty("--spot-x", `${local.x}px`);
+      spotlight.style.setProperty("--spot-y", `${local.y}px`);
       spotlight.style.setProperty("--spot-opacity", "1");
       window.clearTimeout(fadeTimer);
       fadeTimer = window.setTimeout(() => spotlight.style.setProperty("--spot-opacity", "0"), 550);
@@ -120,6 +130,30 @@ function useHeroSpotlight(enabled: boolean) {
   }, [enabled]);
 
   return { sectionRef, spotlightRef };
+}
+
+// True while the page is visible and the given element is on screen.
+function useVisibility(ref: { current: HTMLElement | null }) {
+  const [inView, setInView] = useState(true);
+  const [hidden, setHidden] = useState(
+    () => typeof document !== "undefined" && document.visibilityState === "hidden",
+  );
+  useEffect(() => {
+    const onVisibility = () => setHidden(document.visibilityState === "hidden");
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => setInView(entries.some((entry) => entry.isIntersecting)),
+      { threshold: 0.05 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref]);
+  return { inView, hidden };
 }
 
 function usePhraseRotation(phrases: string[], enabled: boolean, holdMs = 2300) {
@@ -161,12 +195,20 @@ export function TypewriterHero() {
       .filter(Boolean);
     return custom.length > 0 ? custom : DEFAULT_PHRASES;
   }, [settings.heroTypewriterPhrases]);
-  // Rotate complete phrases on every device so the product family is always
-  // visible. Motion preferences disable the enter/exit transition below, not
-  // the content rotation itself; a phone must not appear frozen at one name.
-  const activePhrase = usePhraseRotation(phrases, true);
-
   const { sectionRef, spotlightRef } = useHeroSpotlight(!reduced);
+
+  // Complete phrases rotate on every device with no mouse or hover needed.
+  // Rotation pauses when the tab is hidden or the hero is off screen, and is
+  // static under reduced motion (WCAG 2.2.2: no automatic updates without a
+  // way to stop them), showing the first complete phrase.
+  const { inView, hidden } = useVisibility(sectionRef);
+  const rotating = shouldRotatePhrases({
+    reducedMotion: reduced,
+    documentHidden: hidden,
+    heroInView: inView,
+    phraseCount: phrases.length,
+  });
+  const activePhrase = usePhraseRotation(phrases, rotating);
 
   // Lightweight scroll-driven parallax for the background blob layer.
   const bgRef = useRef<HTMLDivElement | null>(null);
@@ -492,7 +534,7 @@ export function TypewriterHero() {
         </div>
 
         {/* ── RIGHT: Premium multi-product showcase (tablet + desktop) ── */}
-        <div className="hidden md:flex flex-col gap-3 lg:gap-4 w-full max-w-lg ml-auto">
+        <div className="hero-depth hidden md:flex flex-col gap-3 lg:gap-4 w-full max-w-lg ml-auto">
 
           {/* Top row: 3 product cards */}
           <div className="flex gap-2 lg:gap-3">

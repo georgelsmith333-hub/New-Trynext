@@ -6837,3 +6837,13 @@ Verification: storefront typecheck clean; 284/284 tests pass;
 - **Last completed:** added `GET /api/feeds/google-products.xml` (`artifacts/api-server/src/routes/feeds.ts`, tests in `feeds.test.ts`, mounted in `routes/index.ts`); extended `claude/SEO_PLAN_2026-12.md` with the discoverability playbook.
 - **Remaining work:** owner accounts (Search Console, Google Business Profile, Merchant Center, Bing); SEO plan source items.
 - **Verification:** API tsc, 302 tests, `node ./build.mjs`; nothing live checked.
+
+## 2026-12-21 — Claude: premium motion recovery (hero)
+- **Status:** local → committed → pushed (see Claude PR). Not merged or deployed until the PR says so.
+- **Last completed:** audit of the storefront motion surface. Most of the scoped system was already on `main` (hero-only spotlight, scoped tactile styles, admin excluded). Real gaps fixed: the phrase kept rotating under reduced motion (now static, WCAG 2.2.2); rotation never paused (now pauses when the tab is hidden or the hero is off screen); no depth effect (added a fine-mouse-only tilt on the desktop showcase, variables written on the hero section only, CSS gated to hover+fine pointer+no reduced motion).
+- **Files/areas changed:** `artifacts/trynex-storefront/src/components/home/TypewriterHero.tsx`, new `heroMotion.ts` and `heroMotion.test.ts`, `TypewriterHero.rotation.test.ts`, `storefront-motion.regressions.test.ts`, `src/index.css`.
+- **Not changed:** Design Studio, admin, cart, checkout, API, database, the global click burst, product cards.
+- **Remaining work:** real-phone check (none available); live-site check after deploy; the global tap burst still fires on every storefront link and button by prior design.
+- **Blocker:** no real device, live site unreachable from the sandbox.
+- **Next safe action:** owner tests the hero on a real phone after deploy. If the phone has "reduce motion" or battery saver on, the phrase is now intentionally static.
+- **Verification:** new helper tests; storefront suite 43 files / 293 tests; `tsc` clean; production build OK. Chromium (Playwright, mocked read-only API) at 1440, 1024, 768, 430, 390, 360, 320: phrase rotates with no overflow or clipping; reduced motion shows one static phrase and hides the spotlight; touch tap glow is local with no tilt; mouse tilt only inside the hero and no style written on body/html; leaving the hero fades the glow; off-screen hero stops rotating and resumes; `/admin/login` has no storefront motion class or hero. Chromium emulation only, not a real device.
