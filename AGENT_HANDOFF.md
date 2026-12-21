@@ -6824,3 +6824,10 @@ Verification: storefront typecheck clean; 284/284 tests pass;
 - **Remaining work / blocker:** real Facebook login not verified (needs live App ID and token). Owner inputs for Task 003, N1-N4, N11, N12 unchanged.
 - **Next safe action:** after merge and deploy, owner confirms `facebookAppId` is set in Site Settings and tries Facebook login once.
 - **Verification:** API tsc clean; 4 new tests pass; API suite 297 passed, 8 skipped; `node ./build.mjs` OK; `git diff --check` clean.
+
+## 2026-12-21 — Claude: SEO landing pages and plan
+- **Status:** local → committed → pushed (see Claude PR). Not merged or deployed until the PR says so.
+- **Last completed:** added `/custom-cap-bangladesh` and `/custom-long-sleeve-bangladesh` landing pages (data, route, sitemap, both `_middleware.ts` copies, footer, `manus-routes.json`); wrote `claude/SEO_PLAN_2026-12.md`.
+- **Files/areas changed:** `artifacts/trynex-storefront` (landingPages, App, Footer, manus-routes, functions/_middleware), `functions/_middleware.ts`, `artifacts/api-server/src/routes/sitemap.ts`, `claude/` docs.
+- **Remaining work:** SEO plan items 1-7; owner inputs listed in the plan (Search Console export first).
+- **Verification:** storefront tsc, 284 tests, production build; API tsc and tests. Nothing live checked.

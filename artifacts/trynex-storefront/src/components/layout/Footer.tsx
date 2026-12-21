@@ -161,6 +161,8 @@ export function Footer() {
               { label: "Corporate Gift Dhaka",      href: "/corporate-gift-dhaka" },
               { label: "Custom Gift Bangladesh",    href: "/custom-gift-bangladesh" },
               { label: "Birthday Gift Bangladesh",  href: "/birthday-gift-bangladesh" },
+              { label: "Custom Cap Bangladesh",     href: "/custom-cap-bangladesh" },
+              { label: "Custom Long Sleeve Bangladesh", href: "/custom-long-sleeve-bangladesh" },
             ].map(({ label, href }) => (
               <Link
                 key={href}

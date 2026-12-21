@@ -294,6 +294,96 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
       { label: "Corporate Gift Dhaka", href: "/corporate-gift-dhaka" },
     ],
   },
+
+  "custom-cap-bangladesh": {
+    slug: "custom-cap-bangladesh",
+    h1: "Custom Cap Bangladesh",
+    seoTitle: "Custom Cap Bangladesh — Personalized Caps with Name & Logo | Trynext Lifestyle",
+    description:
+      "Custom caps in Bangladesh with your name, logo or design. Gifts, team and brand caps. Fast delivery to Dhaka & all 64 districts. bKash, Nagad & COD accepted.",
+    keywords:
+      "custom cap bangladesh, কাস্টম ক্যাপ বাংলাদেশ, personalized cap dhaka, custom logo cap bd, branded cap bangladesh, team cap bangladesh",
+    heroTag: "Caps Made With Your Design",
+    intro:
+      "Looking for a custom cap in Bangladesh? Trynext Lifestyle prints caps with your name, logo or artwork, for gifts, teams, events and brands. Pick a cap, add your design in the Design Studio, and we deliver across all 64 districts.",
+    searchFilter: "cap",
+    tagFilter: "cap",
+    faqs: [
+      {
+        q: "Can I order just one custom cap?",
+        a: "Yes. There is no minimum order, so you can order a single custom cap. For bulk orders for a team or company, message us on WhatsApp for a quote.",
+      },
+      {
+        q: "Can I put my logo or name on a cap?",
+        a: "Yes. Upload your logo or artwork in our Design Studio, or send it to us on WhatsApp. We accept JPG, PNG, PDF and AI files.",
+      },
+      {
+        q: "How long does custom cap delivery take in Bangladesh?",
+        a: "Standard delivery takes 3–5 business days across Bangladesh. Express delivery to Dhaka is available in 24–48 hours.",
+      },
+      {
+        q: "Which payment methods do you accept for caps?",
+        a: "You can pay with bKash, Nagad or cash on delivery. Cash on delivery orders need a small advance payment to confirm the order.",
+      },
+      {
+        q: "Are custom caps good for corporate gifts?",
+        a: "Yes. Branded caps work well for staff, events and promotions. See our corporate gift page for bulk options and tax invoices.",
+      },
+    ],
+    ctaLabel: "Shop Custom Caps",
+    ctaHref: "/products",
+    relatedPages: [
+      { label: "Custom T-Shirt Bangladesh", href: "/custom-tshirt-bangladesh" },
+      { label: "Custom Hoodie Bangladesh", href: "/custom-hoodie-bangladesh" },
+      { label: "Corporate Gift Dhaka", href: "/corporate-gift-dhaka" },
+      { label: "Design Studio", href: "/design-studio" },
+    ],
+  },
+
+  "custom-long-sleeve-bangladesh": {
+    slug: "custom-long-sleeve-bangladesh",
+    h1: "Custom Long Sleeve T-Shirt Bangladesh",
+    seoTitle: "Custom Long Sleeve T-Shirt Bangladesh — Design Your Own | Trynext Lifestyle",
+    description:
+      "Custom long sleeve t-shirts in Bangladesh with your name, photo or design. No minimum order. Fast delivery to Dhaka & all 64 districts. bKash, Nagad & COD accepted.",
+    keywords:
+      "custom long sleeve bangladesh, কাস্টম ফুল স্লিভ টি-শার্ট, long sleeve t-shirt bd, personalized full sleeve tshirt dhaka, custom full sleeve bangladesh",
+    heroTag: "Long Sleeve Tees, Your Design",
+    intro:
+      "Want a custom long sleeve t-shirt in Bangladesh? Trynext Lifestyle prints your name, photo or artwork on long sleeve tees for winter, teams and gifts. Design it in the Design Studio and we deliver across all 64 districts.",
+    searchFilter: "long sleeve",
+    tagFilter: "long",
+    faqs: [
+      {
+        q: "Is there a minimum order for custom long sleeve t-shirts?",
+        a: "No. You can order a single long sleeve tee. For bulk or team orders, message us on WhatsApp for a quote.",
+      },
+      {
+        q: "Can I print my own design or photo on a long sleeve t-shirt?",
+        a: "Yes. Upload your design in our Design Studio, or send us your artwork on WhatsApp. We accept JPG, PNG, PDF and AI files.",
+      },
+      {
+        q: "How long does delivery take?",
+        a: "Standard delivery takes 3–5 business days across Bangladesh. Express delivery to Dhaka is available in 24–48 hours.",
+      },
+      {
+        q: "Which payment methods can I use?",
+        a: "You can pay with bKash, Nagad or cash on delivery. Cash on delivery orders need a small advance payment to confirm the order.",
+      },
+      {
+        q: "How do I choose the right size?",
+        a: "Check our size guide before ordering. If you are between sizes, message us on WhatsApp and we will help you pick.",
+      },
+    ],
+    ctaLabel: "Shop Long Sleeve Tees",
+    ctaHref: "/products",
+    relatedPages: [
+      { label: "Custom T-Shirt Bangladesh", href: "/custom-tshirt-bangladesh" },
+      { label: "Custom Hoodie Bangladesh", href: "/custom-hoodie-bangladesh" },
+      { label: "Size Guide", href: "/size-guide" },
+      { label: "Design Studio", href: "/design-studio" },
+    ],
+  },
 };
 
 export function getLandingPage(slug: string): LandingPageConfig | undefined {
