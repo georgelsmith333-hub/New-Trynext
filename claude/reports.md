@@ -602,3 +602,9 @@ Alternative if the owner prefers a fresh start: close #151 only after a replacem
 **Tests:** new `routes/auth.facebook.test.ts` (4 cases: not configured, other app's token, our app's token plus encoding, non-string token). API `tsc` clean; API tests 43 files passed, 1 skipped; `node ./build.mjs` OK.
 **Not verified:** a real Facebook login (needs the live App ID and a real token). Behavior in production depends on `facebookAppId` being set in Site Settings. If Facebook login stops working after deploy, that setting is the first thing to check.
 **Left alone:** Google login is already audience-checked; its unverified fallback runs only outside production.
+
+## Claude report — SEO landing pages and plan — 2026-12-21
+**Why:** owner asked for the important SEO improvements. The site already has solid on-page SEO (see `claude/SEO_PLAN_2026-12.md`), so this pass fills the clearest gap: product lines with no search landing page.
+**Done:** new `/custom-cap-bangladesh` and `/custom-long-sleeve-bangladesh` pages (config, route, sitemap, bot-only server-rendered meta in both `_middleware.ts` copies, footer links, route list). No water-bottle page, because of the bottle hold. Page text only uses claims the existing pages already make.
+**Checked:** storefront `tsc` clean, 42 files / 284 tests pass, production build OK; API `tsc` clean, tests pass (297 passed, 8 skipped). Not verified: how the pages look live, and whether Google indexes them (needs Search Console).
+**Plan and owner inputs:** `claude/SEO_PLAN_2026-12.md` lists the next source work and what Manus or the owner should supply (Search Console export, verified sitemap submission, real reviews).

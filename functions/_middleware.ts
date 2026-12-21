@@ -38,7 +38,8 @@ const KNOWN_APP_PATHS = new Set([
   "/hampers/build", "/sale", "/faq", "/about", "/contact", "/size-guide", "/seo-guide",
   "/custom-tshirt-bangladesh", "/custom-hoodie-bangladesh", "/custom-gift-bangladesh",
   "/corporate-gift-dhaka", "/custom-mug-bangladesh", "/custom-mugs-bangladesh",
-  "/custom-drinkware-bangladesh", "/birthday-gift-bangladesh", "/login", "/signup", "/account",
+  "/custom-drinkware-bangladesh", "/birthday-gift-bangladesh", "/custom-cap-bangladesh",
+  "/custom-long-sleeve-bangladesh", "/login", "/signup", "/account",
   "/privacy", "/terms", "/shipping", "/returns", "/refund", "/customize", "/design",
   "/gift-hampers", "/gift-hamper", "/admin", "/admin/login", "/admin/products", "/admin/categories",
   "/admin/orders", "/admin/blog", "/admin/customers", "/admin/backup", "/admin/automation",
@@ -80,6 +81,16 @@ const KEYWORD_PAGES: Record<string, { title: string; description: string; keywor
     title: "Custom Mug Bangladesh — Photo & Name Printed Mugs | Trynext Lifestyle",
     description: "Personalized custom mugs in Bangladesh. Photo, name & design printing. 11oz & 15oz ceramic mugs. Gift-ready packaging. Fast delivery Dhaka & all districts.",
     keywords: "custom mug bangladesh, কাস্টম মগ বাংলাদেশ, photo mug bangladesh, personalized mug dhaka, couple mug bangladesh",
+  },
+  "custom-cap-bangladesh": {
+    title: "Custom Cap Bangladesh — Personalized Caps with Name & Logo | Trynext Lifestyle",
+    description: "Custom caps in Bangladesh with your name, logo or design. Gifts, team and brand caps. Fast delivery to Dhaka & all 64 districts. bKash, Nagad & COD accepted.",
+    keywords: "custom cap bangladesh, কাস্টম ক্যাপ বাংলাদেশ, personalized cap dhaka, custom logo cap bd, branded cap bangladesh, team cap bangladesh",
+  },
+  "custom-long-sleeve-bangladesh": {
+    title: "Custom Long Sleeve T-Shirt Bangladesh — Design Your Own | Trynext Lifestyle",
+    description: "Custom long sleeve t-shirts in Bangladesh with your name, photo or design. No minimum order. Fast delivery to Dhaka & all 64 districts. bKash, Nagad & COD accepted.",
+    keywords: "custom long sleeve bangladesh, কাস্টম ফুল স্লিভ টি-শার্ট, long sleeve t-shirt bd, personalized full sleeve tshirt dhaka, custom full sleeve bangladesh",
   },
   "birthday-gift-bangladesh": {
     title: "Birthday Gift Bangladesh — Unique Personalized Birthday Gifts | Trynext Lifestyle",

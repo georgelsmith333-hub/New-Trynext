@@ -203,6 +203,8 @@ function Router() {
             <Route path="/custom-mugs-bangladesh"   component={() => <CommerceCategoryLanding kind="mugs" />} />
             <Route path="/custom-drinkware-bangladesh" component={() => <CommerceCategoryLanding kind="drinkware" />} />
             <Route path="/birthday-gift-bangladesh"  component={(p: any) => <KeywordLanding params={{ slug: "birthday-gift-bangladesh" }} />} />
+            <Route path="/custom-cap-bangladesh"  component={() => <KeywordLanding params={{ slug: "custom-cap-bangladesh" }} />} />
+            <Route path="/custom-long-sleeve-bangladesh"  component={() => <KeywordLanding params={{ slug: "custom-long-sleeve-bangladesh" }} />} />
             <Route path="/login" component={Login} />
             <Route path="/signup" component={Signup} />
             <Route path="/account" component={Account} />

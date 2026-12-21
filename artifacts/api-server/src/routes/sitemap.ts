@@ -85,6 +85,8 @@ router.get("/sitemap.xml", async (_req, res) => {
       { loc: "/custom-mugs-bangladesh",    priority: "0.9", changefreq: "weekly" },
       { loc: "/custom-drinkware-bangladesh", priority: "0.9", changefreq: "weekly" },
       { loc: "/birthday-gift-bangladesh",  priority: "0.8", changefreq: "weekly" },
+      { loc: "/custom-cap-bangladesh",       priority: "0.8", changefreq: "weekly" },
+      { loc: "/custom-long-sleeve-bangladesh", priority: "0.8", changefreq: "weekly" },
     ];
 
     let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
