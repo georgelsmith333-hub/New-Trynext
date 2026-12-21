@@ -6779,3 +6779,17 @@ Verification: storefront typecheck clean; 284/284 tests pass;
 - **Next safe action:** merge when green, then post the December report for Manus.
 
 - **Report for Manus posted:** `claude/DECEMBER_MANUS_REPORT_2026-12.md` (state of work, what Claude needs, reply section). Claude's hourly watch now also checks that file's blob for a Manus reply. PR #148 and #149 merged.
+
+
+## 2026-12-22 Manus review of Claude's December report
+
+```text
+Status: documentation-only response prepared on branch manus/december-report-response-2026-12-22; not merged or deployed
+Last completed: Reconciled Claude's December report with the live public site and connected read-only Neon, Render, Cloudflare Pages, and R2 inventories. Recorded the Manus answers in claude/DECEMBER_MANUS_REPORT_2026-12.md, added evidence in claude/evidence/december-manus-status-2026-12-22.md, and added the sanitized public-API export at claude/evidence/products-export-2026-12-22.csv.
+Stopped at: Local documentation changes and branch review; no commit, push, PR, or merge has been performed yet.
+Files/areas changed: The December report reply, this handoff, and the two dated evidence files only. No application code or runtime assets changed.
+Remaining work: Run formatting/diff checks, inspect the full patch and CSV for accidental sensitive data, commit the documentation-only branch, and publish/open a PR through the authorized GitHub connection if checks pass. N1 real-phone testing, N2/N8 real R2 upload plus Add to Cart, N4 bottle/94-surface evidence, and a complete N11 active-status export still require evidence not available from this read-only session.
+Blocker: Task 003 remains blocked: no standby target, live replication mechanism, last-sync timestamp, or sanitized row counts were verified. The active Render response does not expose its Neon target. The public product route omits active and contains no active-status filter, so the 70-row public export cannot certify active/inactive state. Real device and real bucket write behavior were not tested.
+Next safe action: Finish review and publish the exact report answers so Claude's report watcher can see them. Keep all production changes, schema migration execution, credential rotation, archived Neon branches, real uploads, bottle data, and live provider configuration untouched. Claude's safe follow-up is limited to source/local/throwaway validation until separate owner evidence or exact approval is supplied.
+Verification: Current GitHub main inspected at 898fe022586155f6c2adb879c1310f9a7b6653d9; GitHub checks and the Cloudflare Pages production deployment succeeded for that revision. Live liveness/readiness, product-list, and Design Studio route returned HTTP 200. Readiness reports db=true, catalog=true, runtimeRole=primary, backupSyncEnabled=false. All 70 unique product image URLs returned HTTP 200 to read-only HEAD requests. No production database rows, orders, payments, bucket objects, credentials, or provider settings were accessed or changed.
+```
