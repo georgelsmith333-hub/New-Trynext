@@ -6831,3 +6831,9 @@ Verification: storefront typecheck clean; 284/284 tests pass;
 - **Files/areas changed:** `artifacts/trynex-storefront` (landingPages, App, Footer, manus-routes, functions/_middleware), `functions/_middleware.ts`, `artifacts/api-server/src/routes/sitemap.ts`, `claude/` docs.
 - **Remaining work:** SEO plan items 1-7; owner inputs listed in the plan (Search Console export first).
 - **Verification:** storefront tsc, 284 tests, production build; API tsc and tests. Nothing live checked.
+
+## 2026-12-21 — Claude: Google Merchant product feed and discoverability playbook
+- **Status:** local → committed → pushed (see Claude PR). Not merged or deployed until the PR says so.
+- **Last completed:** added `GET /api/feeds/google-products.xml` (`artifacts/api-server/src/routes/feeds.ts`, tests in `feeds.test.ts`, mounted in `routes/index.ts`); extended `claude/SEO_PLAN_2026-12.md` with the discoverability playbook.
+- **Remaining work:** owner accounts (Search Console, Google Business Profile, Merchant Center, Bing); SEO plan source items.
+- **Verification:** API tsc, 302 tests, `node ./build.mjs`; nothing live checked.

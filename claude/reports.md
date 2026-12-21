@@ -608,3 +608,9 @@ Alternative if the owner prefers a fresh start: close #151 only after a replacem
 **Done:** new `/custom-cap-bangladesh` and `/custom-long-sleeve-bangladesh` pages (config, route, sitemap, bot-only server-rendered meta in both `_middleware.ts` copies, footer links, route list). No water-bottle page, because of the bottle hold. Page text only uses claims the existing pages already make.
 **Checked:** storefront `tsc` clean, 42 files / 284 tests pass, production build OK; API `tsc` clean, tests pass (297 passed, 8 skipped). Not verified: how the pages look live, and whether Google indexes them (needs Search Console).
 **Plan and owner inputs:** `claude/SEO_PLAN_2026-12.md` lists the next source work and what Manus or the owner should supply (Search Console export, verified sitemap submission, real reviews).
+
+## Claude report — Google product feed and discoverability playbook — 2026-12-21
+**Why:** owner asked how to be found and recommended in Google, by AI assistants and elsewhere.
+**Done (source):** new public, read-only product feed `GET /api/feeds/google-products.xml` in Google Merchant Center format (id, title, description, link, images, price in BDT, sale price, stock, brand, category). Items without a picture or a valid price are left out, nothing is invented, no customer data. 5 new tests; API `tsc` clean; API tests 302 passed, 8 skipped; `node ./build.mjs` OK. The full playbook (Google, AI assistants, other places, what not to do, how to measure) is in `claude/SEO_PLAN_2026-12.md`.
+**Not done and not claimed:** Search Console, Business Profile, Merchant Center and Bing setup need the owner's accounts. Rankings and AI recommendations cannot be promised or checked from here. The feed is not live-verified.
+**Next:** owner/Manus supply the Search Console export and set up the accounts; Claude continues the source items in the plan.
