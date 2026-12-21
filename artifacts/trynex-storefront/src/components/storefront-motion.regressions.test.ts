@@ -40,7 +40,10 @@ describe("storefront motion regressions", () => {
     const hero = src("home/TypewriterHero.tsx");
     const css = src("../index.css");
     // Never attaches to document/body/window — only the hero section ref.
-    expect(hero).not.toContain("document.addEventListener");
+    // Only the non-pointer "visibilitychange" listener may touch document.
+    const docListeners = hero.match(/document\.addEventListener\("[^"]+"/g) ?? [];
+    expect(docListeners).toEqual(['document.addEventListener("visibilitychange"']);
+    expect(hero).not.toMatch(/(document|window)\.addEventListener\("(pointer|mouse|touch)/);
     expect(hero).not.toContain("document.body.style");
     expect(hero).not.toContain("window.addEventListener(\"mousemove\"");
     expect(hero).not.toContain("window.addEventListener(\"pointermove\"");
@@ -71,5 +74,28 @@ describe("storefront motion regressions", () => {
     expect(css).toContain('[data-studio-drag-handle]');
     expect(canvas).toContain('data-studio-drag-handle="true"');
     expect(cropDialog).toContain('data-studio-drag-handle="true"');
+  });
+
+  it("keeps hero depth scoped to a fine mouse, the hero section, and non-reduced motion", () => {
+    const hero = src("home/TypewriterHero.tsx");
+    const css = src("../index.css");
+    // Pointer variables are written on the section element and spotlight only.
+    expect(hero).toContain('section.style.setProperty("--hero-tilt-x"');
+    expect(hero).not.toContain("document.documentElement.style");
+    expect(hero).not.toContain("document.body.style");
+    // The tilt transform only exists for fine hover pointers with motion allowed.
+    expect(css).toContain("@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {\n    .hero-depth {");
+    const outsideMedia = css.split("@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)")[0];
+    expect(outsideMedia).not.toMatch(/\.hero-depth\s*\{[^}]*rotateX/);
+    // Mouse-only: touch uses the short tap glow, never continuous tracking.
+    expect(hero).toContain('if (e.pointerType !== "mouse") return;');
+  });
+
+  it("pauses hero rotation when hidden or off screen instead of running forever", () => {
+    const hero = src("home/TypewriterHero.tsx");
+    expect(hero).toContain("IntersectionObserver");
+    expect(hero).toContain('document.addEventListener("visibilitychange"');
+    expect(hero).toContain('document.removeEventListener("visibilitychange"');
+    expect(hero).toContain("observer.disconnect()");
   });
 });
