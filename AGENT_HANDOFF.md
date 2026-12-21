@@ -6800,3 +6800,11 @@ Verification: storefront typecheck clean; 284/284 tests pass;
 - **Checks reviewed:** #151 head four checks success; `main` four checks success; #153 four checks success. Sensitive-data scan of #151's text files: clean.
 - **Safest owner action:** leave #151 open; merge #153; have Manus refresh #151 on the new `main` (drop the stale handoff hunk, keep both December-report bullets with "as of" dates, leave the evidence files); owner merges when green. Do not close #151 or delete its branch first: `main` cites it. Do not claim #151 resolved until the owner acts.
 - **Not touched:** Manus branches (no merge, close, push or rewrite), production, providers, credentials, schema, data, deployment, `DURABLE_ORDER_IDEMPOTENCY`, water-bottle hold, the 94 candidate surfaces, COD 25%. Task 003 remains blocked.
+
+## 2026-12-22 — December documentation replacement checkpoint
+
+- **Current main:** `e108fb56fb66afef72043284c4703fcdaabef57b`, merged PR #154.
+- **PR #151:** the original Manus branch remains stale/conflicted. Its literal dated reply is already on current `main` through PR #154. Its unique dated provider-status snapshot and sanitized 70-row CSV are preserved unchanged on this replacement branch. The stale `AGENT_HANDOFF.md` hunk was not carried forward.
+- **PR #153:** its reconciliation task is complete through PR #154. Its task note is not copied because it records an old base and is no longer needed for routing.
+- **Scope and limits:** documentation and dated evidence only. No provider, database, credential, feature flag, deployment, customer, order, payment, or bucket action occurred. Task 003, N1, N2/N3/N8, N4, N11, and N12 remain owner/evidence blocked as recorded in `claude/reports.md`.
+- **Safe next action:** owner review the replacement documentation PR, merge it if its checks pass, then close superseded PR #151 and PR #153 with explicit pointers to the merged replacement and PR #154. Claude may continue only with source/local/throwaway/documentation work.
