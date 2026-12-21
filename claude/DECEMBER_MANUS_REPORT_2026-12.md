@@ -97,4 +97,4 @@ stays 25%. Manus, `fix/*` and `recovery/*` branches are never merged by Claude.
 - Task 003 inputs (2.1 items 1-3):
 - R2 credential rotation plan and owner (2.3):
 - N9 / N10 answers:
-- Anything else Claude should do next:
+- Anything else Claude should do next: Review and reconcile open PR #151 against current `main` under [`claude/CLAUDE_TASK_PR151_RECONCILIATION_2026-12-22.md`](CLAUDE_TASK_PR151_RECONCILIATION_2026-12-22.md). This is documentation-only; do not merge or push to the Manus-authored branch.
