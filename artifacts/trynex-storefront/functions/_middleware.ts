@@ -164,21 +164,35 @@ export function injectMeta(html: string, opts: {
   return html;
 }
 
+// Category pages with their own crawler renderer (functions/custom-*-bangladesh.ts).
+// The global middleware must hand search bots to that renderer with next(); serving
+// the plain shell here is what made these pages show the homepage title to Googlebot.
+const COMMERCE_CATEGORY_PATHS = new Set(["/custom-mugs-bangladesh", "/custom-drinkware-bangladesh"]);
+
 export function isKnownAppPath(path: string): boolean {
   if (KNOWN_APP_PATHS.has(path)) return true;
   return /^\/(product|blog|hampers)\/[^/]+$/.test(path);
 }
 
+const NOINDEX_META = '<meta name="robots" content="noindex, nofollow" />';
+
+/** Replace the shell's `index, follow` robots tag (or add one) so the HTML agrees with the 404 header. */
+export function setNoindexMeta(html: string): string {
+  return /<meta\s+name=["']robots["'][^>]*>/i.test(html)
+    ? html.replace(/<meta\s+name=["']robots["'][^>]*>/i, NOINDEX_META)
+    : html.replace("</head>", `${NOINDEX_META}\n</head>`);
+}
+
 function notFoundHtml(html: string, path: string): string {
   const canonical = `${SITE_URL}${path || "/"}`;
-  return injectMeta(html, {
+  return setNoindexMeta(injectMeta(html, {
     title: "Page not found | Trynext Lifestyle",
     description: "The requested Trynext Lifestyle page could not be found.",
     canonical,
     ogType: "website",
     ogImage: DEFAULT_OG,
     jsonLd: [],
-  }).replace(
+  })).replace(
     /<body([^>]*)>/i,
     `<body$1><main><h1>Page not found</h1><p>The requested Trynext Lifestyle page could not be found.</p><a href="${SITE_URL}/">Return to the homepage</a></main>`,
   );
@@ -274,7 +288,7 @@ function buildBlogHtml(html: string, post: any, slug: string): string {
 }
 
 /* ─── Main entry point ───────────────────────────────────────────── */
-export const onRequest: PagesFunction<{ API_URL: string }> = async ({ request, env }) => {
+export const onRequest: PagesFunction<{ API_URL: string }> = async ({ request, env, next }) => {
   if (request.method !== "GET") return env.ASSETS.fetch(request);
 
   const ua = request.headers.get("user-agent") || "";
@@ -294,6 +308,8 @@ export const onRequest: PagesFunction<{ API_URL: string }> = async ({ request, e
       },
     });
   }
+
+  if (isBot(ua) && COMMERCE_CATEGORY_PATHS.has(path)) return next();
 
   const productMatch = path.match(/^\/product\/([^/]+)$/);
   const blogMatch = path.match(/^\/blog\/([^/]+)$/);

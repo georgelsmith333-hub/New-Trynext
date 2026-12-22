@@ -6856,3 +6856,11 @@ Verification: storefront typecheck clean; 284/284 tests pass;
 - **Not verified:** a real phone; Search Console, Merchant Center and Business Profile (owner accounts); Google indexing of the new pages. Nothing was written to production: only GET requests plus one POST to `/api/auth/facebook` with an invalid token (rejected, nothing created).
 - **Remaining:** owner and Manus inputs in `claude/CLAUDE_NEEDS.md` (Task 003 standby, N12, N11, real-device and upload checks, N4), R2 credential rotation before 2026-12-26, the Search Console and Merchant Center setup in `claude/SEO_PLAN_2026-12.md`.
 - **Watch:** the hourly Manus watch is on again (the 5-minute loop ended at 23:20 UTC).
+
+## 2026-12-22 — Claude: December 22 handoff from Manus (404 robots, mug/drinkware crawler pages)
+- **Status:** local → committed → pushed (see Claude PR). Not merged or deployed until the PR says so.
+- **Last completed:** read `claude/Claude december 22 reports.md`. Fixed (a) 404 HTML now carries `noindex, nofollow` to match the header; (b) search bots on `/custom-mugs-bangladesh` and `/custom-drinkware-bangladesh` now reach their renderers via `next()` (live-observed before the fix: they got the homepage title).
+- **Files/areas changed:** `functions/_middleware.ts`, `artifacts/trynex-storefront/functions/_middleware.ts`, `artifacts/trynex-storefront/functions/middleware.test.ts`, `claude/reports.md`, this file.
+- **Remaining work:** after deploy, GET both pages with a Googlebot user agent and confirm the category titles; owner/Manus items unchanged; Manus to push the SEO audit file (it was only in a local working tree).
+- **Blocker:** none for the code; owner inputs as before.
+- **Verification:** functions tests 43 passed (4 new); storefront suite and `tsc` pass; both middleware copies carry the same edit. Nothing live changed.
