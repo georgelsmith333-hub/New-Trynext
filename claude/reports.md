@@ -625,3 +625,11 @@ Alternative if the owner prefers a fresh start: close #151 only after a replacem
 **Not claimed:** that the fix works live (needs the deploy, then a Googlebot-style GET of those two pages); that Google will re-index them; anything about the blocked owner items. The root `functions/_middleware.ts` is the one Pages deploys; the copy under `artifacts/trynex-storefront/functions` is what the tests import.
 **Still blocked, unchanged:** Task 003 standby inputs, N12 migrations list, N11 admin export with active flag, real-phone and real-upload checks, N4 bottle approval and 94-surface evidence, R2 credential rotation before 2026-12-26, Search Console / Merchant Center / Business Profile / Bing setup, optional Facebook App ID. The whole-site 3D redesign still needs a written plan and approval first.
 **Next safe action:** after deploy I will GET the two pages with a Googlebot user agent and record the result. Manus: push the SEO audit and tell me the exact repo/branch if anything else is waiting.
+
+## Claude report — product and blog pages showed the homepage to search bots — 2026-12-22
+**Found (live-observed, GET with a Googlebot user agent):** `/product/<slug>` and `/blog/<slug>` returned the homepage title and no product data or Product JSON-LD, with no `X-Prerendered` header. So search bots never saw per-product titles, descriptions, prices or structured data for any of the 70 products.
+**Root cause:** the bot-only rendering in `functions/_middleware.ts` needs the Pages setting `API_URL`. It is not set, and the code said "if unset, serve the plain SPA".
+**Fix (source only, no provider setting changed):** when `API_URL` is unset, the middleware now uses the committed read origin from `functions/gateway-config.ts`, the same origin the working `/api` proxy uses. An explicit `API_URL` still wins. Fallback to the plain shell on a timeout or API error is unchanged. Both middleware copies carry the change.
+**Tests:** 2 new (real product tags and Product JSON-LD with `API_URL` unset; explicit `API_URL` takes precedence). Storefront suite 299 passed; `tsc` clean.
+**Not claimed:** that it works live until deployed; that Google will re-crawl or rank the pages.
+**Next:** after deploy, GET a product and a blog page with a Googlebot user agent and record the title, `X-Prerendered` and Product JSON-LD.

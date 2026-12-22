@@ -117,4 +117,27 @@ describe("public crawler and route hardening", () => {
     expect(ctx.next).not.toHaveBeenCalled();
     expect(ctx.env.ASSETS.fetch).toHaveBeenCalledTimes(1);
   });
+
+  it("renders real product tags for bots even when the API_URL setting is unset", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      id: 7, name: "Dhaka Skyline Tee", description: "Soft cotton tee.", price: "1200", stock: 5,
+      imageUrl: "https://pub.example.dev/tee.jpg",
+    }), { status: 200, headers: { "Content-Type": "application/json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    const response = await onRequest(context("/product/dhaka-skyline-tee", "Googlebot/2.1", ""));
+    const html = await response.text();
+    expect(String(fetchMock.mock.calls[0][0])).toMatch(/^https:\/\/[^/]+\/api\/products\/dhaka-skyline-tee$/);
+    expect(html).toContain("<title>Dhaka Skyline Tee | Trynext Lifestyle</title>");
+    expect(html).toContain('"@type":"Product"');
+    expect(response.headers.get("X-Prerendered")).toBe("1");
+    vi.unstubAllGlobals();
+  });
+
+  it("still lets an explicit API_URL setting take precedence", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response("nope", { status: 500 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await onRequest(context("/product/dhaka-skyline-tee", "Googlebot/2.1", "https://api.example.test"));
+    expect(String(fetchMock.mock.calls[0][0])).toBe("https://api.example.test/api/products/dhaka-skyline-tee");
+    vi.unstubAllGlobals();
+  });
 });

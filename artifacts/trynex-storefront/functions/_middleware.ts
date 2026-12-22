@@ -23,6 +23,8 @@
 
 // The verified custom domain is the canonical public origin. The Pages
 // hostname remains available as a compatibility URL, but must not win SEO.
+import { resolveOrigins } from "./gateway-config";
+
 const SITE_URL = "https://trynext.shop";
 const DEFAULT_OG = `${SITE_URL}/opengraph.jpg`;
 const API_TIMEOUT_MS = 4000;
@@ -382,8 +384,11 @@ export const onRequest: PagesFunction<{ API_URL: string }> = async ({ request, e
 
   const slug = (productMatch ?? blogMatch)![1];
   const type = productMatch ? "product" : "blog";
-  // No hardcoded Render fallback: if API_URL is unset, serve the plain SPA.
-  const apiBase = (env.API_URL || "").replace(/\/$/, "");
+  // API_URL (a Pages setting) wins. When it is unset, use the committed read
+  // origin from gateway-config, the same one the /api proxy already uses, so
+  // search bots still get real product and blog tags instead of the homepage
+  // shell. Only if neither exists do we serve the plain SPA.
+  const apiBase = (env.API_URL || resolveOrigins(env as unknown as Record<string, string | undefined>).reads[0] || "").replace(/\/$/, "");
   if (!apiBase) return env.ASSETS.fetch(new Request(new URL("/", request.url).toString()));
   const apiUrl = type === "product"
     ? `${apiBase}/api/products/${encodeURIComponent(slug)}`

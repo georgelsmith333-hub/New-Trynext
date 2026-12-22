@@ -6864,3 +6864,10 @@ Verification: storefront typecheck clean; 284/284 tests pass;
 - **Remaining work:** after deploy, GET both pages with a Googlebot user agent and confirm the category titles; owner/Manus items unchanged; Manus to push the SEO audit file (it was only in a local working tree).
 - **Blocker:** none for the code; owner inputs as before.
 - **Verification:** functions tests 43 passed (4 new); storefront suite and `tsc` pass; both middleware copies carry the same edit. Nothing live changed.
+
+## 2026-12-22 — Claude: bot prerender for product and blog pages
+- **Status:** local → committed → pushed (see Claude PR). Not merged or deployed until the PR says so. Also records the earlier state: PR #163 (404 noindex, mug and drinkware crawler pages) is merged and was live-observed (category titles correct for Googlebot; unknown route 404 with noindex in header and HTML).
+- **Last completed:** product and blog bot prerender no longer depends on the `API_URL` Pages setting; it falls back to the committed read origin (`resolveOrigins(env).reads[0]`).
+- **Files/areas changed:** `functions/_middleware.ts`, `artifacts/trynex-storefront/functions/_middleware.ts`, `artifacts/trynex-storefront/functions/middleware.test.ts`, `claude/reports.md`, this file.
+- **Remaining work:** live check after deploy; owner and Manus items unchanged.
+- **Verification:** storefront suite 299 passed (2 new); `tsc` clean. Nothing live changed.
