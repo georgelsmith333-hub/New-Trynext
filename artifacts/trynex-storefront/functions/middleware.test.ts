@@ -129,6 +129,9 @@ describe("public crawler and route hardening", () => {
     expect(String(fetchMock.mock.calls[0][0])).toMatch(/^https:\/\/[^/]+\/api\/products\/dhaka-skyline-tee$/);
     expect(html).toContain("<title>Dhaka Skyline Tee | Trynext Lifestyle</title>");
     expect(html).toContain('"@type":"Product"');
+    expect(html).toContain('"@type":"MerchantReturnPolicy"');
+    expect(html).toContain('"merchantReturnDays":3');
+    expect(html).toContain('https://trynext.shop/return-policy');
     expect(response.headers.get("X-Prerendered")).toBe("1");
     vi.unstubAllGlobals();
   });
