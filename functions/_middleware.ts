@@ -227,6 +227,12 @@ function buildProductHtml(html: string, product: any, slug: string): string {
           availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
           url: pageUrl, itemCondition: "https://schema.org/NewCondition",
           seller: { "@type": "Organization", name: "Trynext Lifestyle" },
+          // Matches the public Return Policy page: 3 days, defective or incorrect items.
+          hasMerchantReturnPolicy: {
+            "@type": "MerchantReturnPolicy", applicableCountry: "BD",
+            returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+            merchantReturnDays: 3, merchantReturnLink: `${SITE_URL}/return-policy`,
+          },
         },
         aggregateRating: {
           "@type": "AggregateRating",

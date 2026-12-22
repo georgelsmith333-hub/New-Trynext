@@ -81,6 +81,20 @@ URL: https://trynext.shop/blog
 - Mobile: Expo React Native (iOS & Android)
 - PWA: Installable as a mobile app from the browser
 
+## Key pages
+
+- Custom T-shirts: https://trynext.shop/custom-tshirt-bangladesh
+- Custom hoodies: https://trynext.shop/custom-hoodie-bangladesh
+- Custom long sleeve T-shirts: https://trynext.shop/custom-long-sleeve-bangladesh
+- Custom caps: https://trynext.shop/custom-cap-bangladesh
+- Custom mugs: https://trynext.shop/custom-mugs-bangladesh
+- Custom drinkware: https://trynext.shop/custom-drinkware-bangladesh
+- Corporate gifts (Dhaka): https://trynext.shop/corporate-gift-dhaka
+- Birthday gifts: https://trynext.shop/birthday-gift-bangladesh
+- Shipping policy: https://trynext.shop/shipping-policy
+- Return policy: https://trynext.shop/return-policy
+- Sitemap: https://trynext.shop/sitemap.xml
+
 ## Social Media
 
 - Facebook: https://www.facebook.com/trynextlifestyle

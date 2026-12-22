@@ -705,7 +705,15 @@ export default function ProductDetail() {
               "availability": product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
               "url": `https://trynext.shop/product/${product.slug || product.id}`,
               "itemCondition": "https://schema.org/NewCondition",
-              "seller": { "@type": "Organization", "name": "Trynext Lifestyle" }
+              "seller": { "@type": "Organization", "name": "Trynext Lifestyle" },
+              // Matches the public Return Policy page: 3 days, defective or incorrect items.
+              "hasMerchantReturnPolicy": {
+                "@type": "MerchantReturnPolicy",
+                "applicableCountry": "BD",
+                "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+                "merchantReturnDays": 3,
+                "merchantReturnLink": "https://trynext.shop/return-policy"
+              }
             },
             ...(stats?.total > 0
               ? {

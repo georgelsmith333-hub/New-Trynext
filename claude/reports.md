@@ -633,3 +633,9 @@ Alternative if the owner prefers a fresh start: close #151 only after a replacem
 **Tests:** 2 new (real product tags and Product JSON-LD with `API_URL` unset; explicit `API_URL` takes precedence). Storefront suite 299 passed; `tsc` clean.
 **Not claimed:** that it works live until deployed; that Google will re-crawl or rank the pages.
 **Next:** after deploy, GET a product and a blog page with a Googlebot user agent and record the title, `X-Prerendered` and Product JSON-LD.
+
+## Claude report — product return policy data and llms.txt — 2026-12-22
+**Live-observed after PR #164 deployed:** a Googlebot request for a product page now gets its own title, canonical, `X-Prerendered: 1`, Product and breadcrumb structured data; a real blog post gets its own title and article data; people still get the normal app. (`/blog/how-to-design-a-custom-photo-mug` is a static guide page, not a database post, so it is unchanged.)
+**Done (source):** Product structured data now includes a MerchantReturnPolicy (3 days, link to the Return Policy page), which matches the public Return Policy page text, in both the app and the bot prerender. `llms.txt` now lists the key pages. Shipping rates are not added: the shipping page gives per-zone costs and delivery times that conflict with other pages (24 hours vs 3-5 days), so adding them could mislead.
+**Tests:** storefront suite 299 passed, `tsc` clean. Not live until deployed.
+**Open question for the owner:** which delivery time is correct (the shipping page says 24 hours by zone; landing pages say 3-5 business days). One answer lets shipping data be added.

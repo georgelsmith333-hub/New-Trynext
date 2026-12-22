@@ -6871,3 +6871,9 @@ Verification: storefront typecheck clean; 284/284 tests pass;
 - **Files/areas changed:** `functions/_middleware.ts`, `artifacts/trynex-storefront/functions/_middleware.ts`, `artifacts/trynex-storefront/functions/middleware.test.ts`, `claude/reports.md`, this file.
 - **Remaining work:** live check after deploy; owner and Manus items unchanged.
 - **Verification:** storefront suite 299 passed (2 new); `tsc` clean. Nothing live changed.
+
+## 2026-12-22 — Claude: return policy structured data, llms.txt; bot prerender verified live
+- **Status:** local → committed → pushed (see Claude PR). PR #164 (bot prerender without `API_URL`) is merged and live-observed.
+- **Last completed:** Product JSON-LD gains `hasMerchantReturnPolicy` (3 days, matches the Return Policy page) in `ProductDetail.tsx` and both `_middleware.ts` copies; `llms.txt` key-pages list.
+- **Remaining work:** owner to confirm the true delivery time so shipping data can be added; live check after deploy; owner and Manus items unchanged.
+- **Verification:** storefront suite 299 passed; `tsc` clean. Nothing live changed by this entry.
