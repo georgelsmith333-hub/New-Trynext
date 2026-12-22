@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { injectMeta, isKnownAppPath, onRequest } from "./_middleware";
+import { injectMeta, isKnownAppPath, onRequest, setNoindexMeta } from "./_middleware";
 
 const baseHtml = `<!doctype html><html><head>
 <title>Trynext Lifestyle | Premium Custom Apparel Bangladesh</title>
@@ -76,5 +76,45 @@ describe("public crawler and route hardening", () => {
     expect(response.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
     expect(await response.text()).toContain("<h1>Page not found</h1>");
     vi.unstubAllGlobals();
+  });
+
+  it("makes the 404 HTML agree with its noindex header", async () => {
+    const ctx = context("/not-a-real-route", "Googlebot/2.1");
+    ctx.env.ASSETS.fetch.mockResolvedValue(new Response(
+      baseHtml.replace("</head>", '<meta name="robots" content="index, follow, max-image-preview:large" /></head>'),
+      { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } },
+    ));
+    const response = await onRequest(ctx);
+    const html = await response.text();
+    expect(response.status).toBe(404);
+    expect(response.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+    expect(html).toContain('<meta name="robots" content="noindex, nofollow" />');
+    expect(html).not.toContain("index, follow");
+  });
+
+  it("replaces an existing robots tag or inserts one when the shell has none", () => {
+    expect(setNoindexMeta('<head><meta name="robots" content="index, follow"></head>'))
+      .toBe('<head><meta name="robots" content="noindex, nofollow" /></head>');
+    expect(setNoindexMeta("<head></head>")).toContain('<meta name="robots" content="noindex, nofollow" />');
+  });
+
+  it("hands search bots to the mug and drinkware crawler renderers instead of the plain shell", async () => {
+    for (const path of ["/custom-mugs-bangladesh", "/custom-drinkware-bangladesh"]) {
+      const ctx = context(path, "Googlebot/2.1");
+      const rendered = new Response("rendered category", { status: 200 });
+      ctx.next = vi.fn().mockResolvedValue(rendered);
+      const response = await onRequest(ctx);
+      expect(response).toBe(rendered);
+      expect(ctx.next).toHaveBeenCalledTimes(1);
+      expect(ctx.env.ASSETS.fetch).not.toHaveBeenCalled();
+    }
+  });
+
+  it("keeps people on the normal app shell for those category pages", async () => {
+    const ctx = context("/custom-mugs-bangladesh", "Mozilla/5.0 (iPhone)");
+    ctx.next = vi.fn();
+    await onRequest(ctx);
+    expect(ctx.next).not.toHaveBeenCalled();
+    expect(ctx.env.ASSETS.fetch).toHaveBeenCalledTimes(1);
   });
 });
