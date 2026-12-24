@@ -6877,3 +6877,9 @@ Verification: storefront typecheck clean; 284/284 tests pass;
 - **Last completed:** Product JSON-LD gains `hasMerchantReturnPolicy` (3 days, matches the Return Policy page) in `ProductDetail.tsx` and both `_middleware.ts` copies; `llms.txt` key-pages list.
 - **Remaining work:** owner to confirm the true delivery time so shipping data can be added; live check after deploy; owner and Manus items unchanged.
 - **Verification:** storefront suite 299 passed; `tsc` clean. Nothing live changed by this entry.
+
+## 2026-12-24 — Claude: crawler view of fixed pages; admin editor bundle removed from customer pages
+- **Status:** local → committed → pushed (see Claude PR). Not merged or deployed until the PR says so. Earlier today's merged work (PRs #158-#165) is live-observed.
+- **Last completed:** bot-only metadata, canonical, heading and links for the fixed pages (`src/content/staticPageMeta.ts` plus both `_middleware.ts` copies); removed the `vendor-editor` manual chunk in `vite.config.ts` so Tiptap stays in the lazy admin chunk.
+- **Remaining work:** after deploy, GET `/faq`, `/about`, `/products?category=hoodies` with a Googlebot user agent and confirm titles and canonicals; measure LCP again; open Admin > Blog once to confirm the editor loads; owner decision on product slugs and descriptions and on the image domain (see `claude/reports.md`).
+- **Verification:** storefront suite and `tsc` pass; production build smoke-tested in Chromium. Nothing live changed by this entry.
