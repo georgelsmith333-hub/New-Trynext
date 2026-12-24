@@ -143,4 +143,31 @@ describe("public crawler and route hardening", () => {
     expect(String(fetchMock.mock.calls[0][0])).toBe("https://api.example.test/api/products/dhaka-skyline-tee");
     vi.unstubAllGlobals();
   });
+
+  it("gives search bots real tags, a heading and links on fixed pages instead of the homepage shell", async () => {
+    const response = await onRequest(context("/faq", "Googlebot/2.1"));
+    const html = await response.text();
+    expect(response.status).toBe(200);
+    expect(response.headers.get("X-Prerendered")).toBe("1");
+    expect(html).toContain("<title>FAQ — Frequently Asked Questions | Trynext Lifestyle</title>");
+    expect(html).toContain('<link rel="canonical" href="https://trynext.shop/faq"');
+    expect(html).toContain("<h1>Frequently Asked Questions</h1>");
+    expect(html).toContain('href="https://trynext.shop/custom-cap-bangladesh"');
+    expect(html).not.toContain('<link rel="canonical" href="https://trynext.shop/"');
+  });
+
+  it("uses the category address as the canonical for known shop categories", async () => {
+    const response = await onRequest(context("/products?category=hoodies", "Googlebot/2.1"));
+    const html = await response.text();
+    expect(html).toContain("<title>Custom Hoodies in Bangladesh | Trynext Lifestyle</title>");
+    expect(html).toContain('<link rel="canonical" href="https://trynext.shop/products?category=hoodies"');
+  });
+
+  it("leaves people on the normal app shell for fixed pages", async () => {
+    const ctx = context("/faq", "Mozilla/5.0 (iPhone)");
+    const response = await onRequest(ctx);
+    const html = await response.text();
+    expect(html).not.toContain("data-prerendered");
+    expect(ctx.env.ASSETS.fetch).toHaveBeenCalledTimes(1);
+  });
 });

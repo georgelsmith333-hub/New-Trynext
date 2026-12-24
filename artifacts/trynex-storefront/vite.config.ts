@@ -206,12 +206,11 @@ export default defineConfig({
             "@radix-ui/react-toast",
             "@radix-ui/react-popover",
           ],
-          // Tiptap only loaded by admin blog editor — keep it out of the
-          // storefront bundle so customers never download it.
-          "vendor-editor": [
-            "@tiptap/react",
-            "@tiptap/starter-kit",
-          ],
+          // Tiptap (admin blog editor) deliberately has no manual chunk: forcing
+          // it into one made the bundler hoist shared helpers into it, so the
+          // main bundle statically imported the whole ~425 KB editor and every
+          // customer page preloaded it. Left to the bundler it stays in the
+          // lazily loaded admin chunk.
         },
       },
     },

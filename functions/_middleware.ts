@@ -23,6 +23,7 @@
 
 import { onRequest as apiGatewayOnRequest } from "./api/[[catchall]]";
 import { resolveOrigins } from "./gateway-config";
+import { botContentBlock, resolveStaticPage } from "../artifacts/trynex-storefront/src/content/staticPageMeta";
 
 // The verified custom domain is the canonical public origin. The Pages
 // hostname remains available as a compatibility URL, but must not win SEO.
@@ -334,9 +335,14 @@ export const onRequest: PagesFunction<{ API_URL: string }> = async (context) => 
   const blogMatch = path.match(/^\/blog\/([^/]+)$/);
   const keywordSlug = path.replace(/^\//, "");
   const keywordPage = KEYWORD_PAGES[keywordSlug];
+  // Fixed pages (/faq, /about, /products ...): search bots get their own tags,
+  // heading and links instead of the homepage shell.
+  const staticPage = isBot(ua) && !productMatch && !blogMatch && !keywordPage
+    ? resolveStaticPage(path, new URL(request.url).searchParams)
+    : null;
 
   // Pass through: not a bot, or not a dynamic page pattern
-  if (!isBot(ua) || (!productMatch && !blogMatch && !keywordPage)) {
+  if (!isBot(ua) || (!productMatch && !blogMatch && !keywordPage && !staticPage)) {
     if (isBot(ua) && path === "/design-studio") {
       const baseRes = await env.ASSETS.fetch(new Request(new URL("/", request.url).toString()));
       const baseHtml = await baseRes.text();
@@ -361,6 +367,33 @@ export const onRequest: PagesFunction<{ API_URL: string }> = async (context) => 
       });
     }
     return env.ASSETS.fetch(request);
+  }
+
+  if (staticPage) {
+    const baseRes = await env.ASSETS.fetch(new Request(new URL("/", request.url).toString()));
+    const baseHtml = await baseRes.text();
+    try {
+      const canonical = `${SITE_URL}${staticPage.canonical === "/" ? "/" : staticPage.canonical}`;
+      const injected = injectMeta(baseHtml, {
+        title: staticPage.title,
+        description: staticPage.description,
+        canonical,
+        ogType: "website",
+        ogImage: DEFAULT_OG,
+        jsonLd: [],
+      }).replace(/<body([^>]*)>/i, `<body$1>${botContentBlock(staticPage, SITE_URL)}`);
+      return new Response(injected, {
+        status: 200,
+        headers: {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "public, max-age=3600, s-maxage=3600, stale-while-revalidate=300",
+          "X-Robots-Tag": "index, follow, max-image-preview:large",
+          "X-Prerendered": "1",
+        },
+      });
+    } catch {
+      return baseRes;
+    }
   }
 
   // Keyword landing page — static meta injection (no API call needed)
