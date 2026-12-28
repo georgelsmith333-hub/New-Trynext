@@ -619,3 +619,16 @@ does not mean production was changed or verified.
 - [ ] N12: owner/Manus to paste the read-only `SELECT name FROM _migrations ORDER BY name` for each live database (008-011 may already be applied; the start-up runner applies every unrecorded file).
 - [ ] N11 remainder: a true admin product export with the active flag.
 - [ ] Task 003 (standby validation): blocked until a standby target, replication mechanism and sanitized evidence exist.
+
+
+## Latest Bangladesh SEO checkpoint — 2026-12-22
+
+- [x] Completed and saved the dated Bangladesh mug/drinkware search-intent audit: `claude/SEO_AUDIT_BANGLADESH_2026-12-22.md`.
+- [x] Recorded representative source URLs, recurring competitor/result surfaces, local trust signals, consumer-vs-corporate intent separation, repository route mappings, and public raw-response observations.
+- [x] Fixed the confirmed 404 HTML robots contradiction in both middleware copies and added a regression assertion. HTTP 404 plus `X-Robots-Tag: noindex, nofollow` is now intended to match the HTML robots directive.
+- [x] Preserved a strict boundary against unsupported ranking guarantees, thin doorway pages, invented prices/MOQs/delivery claims, provider/database changes, and customer/order/payment mutations.
+- [x] Verified storefront typecheck and `git diff --check`; scanned the changed diff for credential-like patterns.
+- [ ] Run the focused storefront Vitest suite in an environment where Rollup's optional native module `@rollup/rollup-linux-arm64-gnu` is available. The current sandbox fails before test collection with `MODULE_NOT_FOUND`.
+- [ ] Review and, if approved, commit the small 404 hardening change and audit note on a clean feature branch; no commit, push, merge, or deploy is claimed by this checkpoint.
+- [ ] Separately verify the deployed bot HTML for `/custom-mugs-bangladesh` and `/custom-drinkware-bangladesh`; the 2026-12-22 read-only snapshot returned generic homepage metadata for those routes while source wrappers contain richer prerender logic.
+- [ ] Verify current product/service facts before any route/content expansion for photo mug, Bengali/name mug, couple mug, birthday mug, magic mug, corporate mug printing, or custom drinkware.
