@@ -632,3 +632,9 @@ does not mean production was changed or verified.
 - [ ] Review and, if approved, commit the small 404 hardening change and audit note on a clean feature branch; no commit, push, merge, or deploy is claimed by this checkpoint.
 - [ ] Separately verify the deployed bot HTML for `/custom-mugs-bangladesh` and `/custom-drinkware-bangladesh`; the 2026-12-22 read-only snapshot returned generic homepage metadata for those routes while source wrappers contain richer prerender logic.
 - [ ] Verify current product/service facts before any route/content expansion for photo mug, Bengali/name mug, couple mug, birthday mug, magic mug, corporate mug printing, or custom drinkware.
+
+## 2026-12-29 audit follow-up
+
+- [x] Restored the full handoff history after detecting a local truncation and appended the current project-wide audit checkpoint.
+- [x] Published the audit report, handoff update, and checklist update on `manus/seo-audit-bangladesh-2026-12-29` at `1b1860f`.
+- [ ] Open and review the documentation-only pull request; no application-code or stale local middleware changes are included.
