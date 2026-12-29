@@ -6884,6 +6884,59 @@ Verification: storefront typecheck clean; 284/284 tests pass;
 - **Remaining work:** after deploy, GET `/faq`, `/about`, `/products?category=hoodies` with a Googlebot user agent and confirm titles and canonicals; measure LCP again; open Admin > Blog once to confirm the editor loads; owner decision on product slugs and descriptions and on the image domain (see `claude/reports.md`).
 - **Verification:** storefront suite and `tsc` pass; production build smoke-tested in Chromium. Nothing live changed by this entry.
 
+
+## 2026-12-29 — Project-wide Claude/Manus audit and SEO documentation follow-up
+
+```text
+Status: audited; main contains Claude's merged work; documentation follow-up pushed
+Last completed: Refreshed all Git remotes and reviewed the local worktree, remote
+  branches, main ancestry, Claude branch, latest handoff/report entries, and the
+  accessible Manus task history. Confirmed Claude's SEO/performance work landed on
+  `origin/main` at `5dd86c4` (PR #166), after PRs #163–#165. The merged work covers
+  404 noindex alignment, bot access to mug/drinkware renderers, product/blog bot
+  prerender fallback, return-policy structured data, `llms.txt`, fixed-page bot
+  metadata/heading/internal links, and removal of the admin editor from the
+  customer preload path. The current main handoff and `claude/reports.md` retain
+  the dated limitations and owner blockers.
+Stopped at: The local checkout remains on the older report branch
+  `manus/site-connection-map-2026-12-22` at `3ff6822`, with uncommitted local SEO
+  middleware/test changes and the audit file. It must not be treated as a fresh
+  checkout of current main. The full local `AGENT_HANDOFF.md` was restored from
+  `origin/main` after a local truncation was detected, then this checkpoint was
+  appended. No application code was changed by this audit.
+Files/areas changed: documentation only in the local handoff; published a clean
+  documentation-only branch `manus/seo-audit-bangladesh-2026-12-29` at
+  `1b1860f`, containing `claude/SEO_AUDIT_BANGLADESH_2026-12-22.md` and the
+  completed handoff/checklist updates from current
+  `origin/main`. The previously published report remains on
+  `manus/site-connection-map-2026-12-22` at `3ff6822` and is not on main.
+Remaining work: Create a pull request or otherwise merge the audit documentation
+  only after owner review if it should be included in main. Re-run focused tests
+  from a clean current-main checkout if a code change is proposed. Verify live
+  route HTML for mug/drinkware/fixed pages separately; the long Googlebot mug
+  request timed out after receiving partial bytes, so no exact route metadata is
+  claimed from that attempt. Review unsupported marketing claims (for example
+  “#1”, free-shipping thresholds, all-64-district delivery, no-MOQ and referral
+  terms) against owner-approved commercial facts before changing SEO copy.
+Blocker: The local focused Vitest environment previously lacked
+  `@rollup/rollup-linux-arm64-gnu`; external owner/provider/device items remain
+  unverified: standby database evidence, N12 migration lists, a true active-flag
+  product export, real-phone/upload checks, N4 water-bottle evidence, R2 rotation,
+  and SEO account setup. No credentials or provider settings were changed.
+Next safe action: Claude/owner should review the current `origin/main`, the
+  documentation branch, and the dated `claude/reports.md` entries. A docs-only
+  PR is ready to open from `manus/seo-audit-bangladesh-2026-12-29`; do not merge
+  the stale local worktree wholesale. For code work, start from current main,
+  verify the full diff and tests, then check deployed route HTML and performance.
+Verification: `git fetch --all --prune` completed; `origin/main` is
+  `5dd86c4c29e7d1683d059a5853a38982aa5f009c`; Claude's feature tip is
+  `6eae82695f828b39bb6cda5eb39ba50a0149f8b9`; the audit branch is
+  `1b1860f447e703e250218a8274d8ef4ac1b4a40c`; live `/robots.txt`, `/sitemap.xml`
+  and `/llms.txt` returned HTTP 200, with sitemap lastmod `2026-12-28`; the main
+  handoff/report files were read; and no push/merge/deploy/database/provider
+  mutation occurred during this audit except the docs-only audit branch push.
+```
+
 ## 2026-12-29 — Claude: hotfix, invented ratings in crawler HTML
 - **Status:** committed and pushed (see Claude PR); not merged or deployed until the PR says so.
 - **Last completed:** removed `aggregateRating` from the bot product prerender in both `_middleware.ts` copies; moved the fixed-page crawler block inside `#root`. PR #166 is merged and live.
