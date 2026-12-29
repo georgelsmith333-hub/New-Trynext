@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { EDITORIAL_GUIDES } from "../src/content/editorialGuides";
 import { injectMeta, isKnownAppPath, onRequest, setNoindexMeta } from "./_middleware";
 
 const baseHtml = `<!doctype html><html><head>
@@ -131,6 +132,7 @@ describe("public crawler and route hardening", () => {
     expect(html).toContain('"@type":"Product"');
     expect(html).toContain('"@type":"MerchantReturnPolicy"');
     expect(html).toContain('"merchantReturnDays":3');
+    expect(html).not.toContain("aggregateRating");
     expect(html).toContain('https://trynext.shop/return-policy');
     expect(response.headers.get("X-Prerendered")).toBe("1");
     vi.unstubAllGlobals();
@@ -152,6 +154,8 @@ describe("public crawler and route hardening", () => {
     expect(html).toContain("<title>FAQ — Frequently Asked Questions | Trynext Lifestyle</title>");
     expect(html).toContain('<link rel="canonical" href="https://trynext.shop/faq"');
     expect(html).toContain("<h1>Frequently Asked Questions</h1>");
+    // Inside #root, so the app replaces it instead of rendering beside it.
+    expect(html).toContain('<div id="root"><main data-prerendered="1">');
     expect(html).toContain('href="https://trynext.shop/custom-cap-bangladesh"');
     expect(html).not.toContain('<link rel="canonical" href="https://trynext.shop/"');
   });
@@ -169,5 +173,30 @@ describe("public crawler and route hardening", () => {
     const html = await response.text();
     expect(html).not.toContain("data-prerendered");
     expect(ctx.env.ASSETS.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("never publishes seeded rating columns as customer reviews", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      id: 1, name: "Classic White Tee", price: "550", stock: 5, rating: "4.80", reviewCount: 124,
+    }), { status: 200 })));
+    const html = await (await onRequest(context("/product/classic-white-tee", "Googlebot/2.1"))).text();
+    vi.unstubAllGlobals();
+    expect(html).toContain('"@type":"Product"');
+    expect(html).not.toContain("aggregateRating");
+    expect(html).not.toContain("ratingValue");
+  });
+
+  it("sends search bots to the guide renderer instead of a database 404", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response("not found", { status: 404 }));
+    vi.stubGlobal("fetch", fetchMock);
+    expect(EDITORIAL_GUIDES.length).toBeGreaterThan(0);
+    for (const guide of EDITORIAL_GUIDES) {
+      const ctx = context(`/blog/${guide.slug}`, "Googlebot/2.1");
+      const rendered = new Response("guide", { status: 200 });
+      ctx.next = vi.fn().mockResolvedValue(rendered);
+      expect(await onRequest(ctx), guide.slug).toBe(rendered);
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
   });
 });

@@ -23,6 +23,7 @@
 
 import { onRequest as apiGatewayOnRequest } from "./api/[[catchall]]";
 import { resolveOrigins } from "./gateway-config";
+import { getEditorialGuide } from "../artifacts/trynex-storefront/src/content/editorialGuides";
 import { botContentBlock, resolveStaticPage } from "../artifacts/trynex-storefront/src/content/staticPageMeta";
 
 // The verified custom domain is the canonical public origin. The Pages
@@ -235,12 +236,8 @@ function buildProductHtml(html: string, product: any, slug: string): string {
             merchantReturnDays: 3, merchantReturnLink: `${SITE_URL}/return-policy`,
           },
         },
-        aggregateRating: {
-          "@type": "AggregateRating",
-          ratingValue: String(product.rating || "4.9"),
-          reviewCount: String(product.reviewCount || "10"),
-          bestRating: "5", worstRating: "1",
-        },
+        // No aggregateRating here: product.rating/reviewCount are seeded columns,
+        // not customer reviews. The page itself adds a rating from approved reviews.
       },
       {
         "@context": "https://schema.org", "@type": "BreadcrumbList",
@@ -329,7 +326,10 @@ export const onRequest: PagesFunction<{ API_URL: string }> = async (context) => 
     });
   }
 
-  if (isBot(ua) && COMMERCE_CATEGORY_PATHS.has(path)) return next();
+  // Editorial guides are code, not database posts. Looking them up in the API
+  // answers 404, which told search engines these live pages were gone.
+  const isGuide = path.startsWith("/blog/") && Boolean(getEditorialGuide(path.slice("/blog/".length)));
+  if (isBot(ua) && (COMMERCE_CATEGORY_PATHS.has(path) || isGuide)) return next();
 
   const productMatch = path.match(/^\/product\/([^/]+)$/);
   const blogMatch = path.match(/^\/blog\/([^/]+)$/);
@@ -381,7 +381,7 @@ export const onRequest: PagesFunction<{ API_URL: string }> = async (context) => 
         ogType: "website",
         ogImage: DEFAULT_OG,
         jsonLd: [],
-      }).replace(/<body([^>]*)>/i, `<body$1>${botContentBlock(staticPage, SITE_URL)}`);
+      }).replace('<div id="root">', () => `<div id="root">${botContentBlock(staticPage, SITE_URL)}`);
       return new Response(injected, {
         status: 200,
         headers: {
