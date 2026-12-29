@@ -68,7 +68,7 @@ const PRESETS = [
   { icon: FileText, label: "Blog Post", color: "#3b82f6", bg: "#eff6ff", border: "#bfdbfe",
     prompt: "Write a compelling SEO-optimized blog post (700+ words) for Trynext Lifestyle about custom printed t-shirts for Eid in Bangladesh. Include: an engaging intro, tips for choosing the right design, fabric quality (320 GSM), why custom apparel makes great Eid gifts, and a clear call-to-action. Add a meta description suggestion at the end." },
   { icon: Package, label: "Product Desc", color: "#7c3aed", bg: "#f5f3ff", border: "#ddd6fe",
-    prompt: "Write 3 product description variants (short, medium, long) for our premium 320 GSM custom t-shirt. Highlight: DTG/screen print quality, AI design studio, upload-your-own artwork, 24-hour production, free delivery above ৳1,500, and delivery across all 64 districts." },
+    prompt: "Write 3 product description variants (short, medium, long) for our 100% cotton custom t-shirt. Highlight: DTF print quality, AI design studio, upload-your-own artwork, 24-hour production, free delivery above ৳1,500, and delivery across all 64 districts." },
   { icon: MessageSquare, label: "Ad Copy", color: "#E85D04", bg: "#fff7ed", border: "#fed7aa",
     prompt: "Write 3 Facebook/Instagram ad copy variations for Trynext Lifestyle custom t-shirts targeting Bangladeshis aged 18-35. Include: a short hook (15 words), 2-3 benefit bullets, a CTA, and mention free delivery on orders over ৳1,500." },
   { icon: Sparkles, label: "Design Ideas", color: "#059669", bg: "#ecfdf5", border: "#a7f3d0",

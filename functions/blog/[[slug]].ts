@@ -1,4 +1,4 @@
-import { EDITORIAL_GUIDES, getEditorialGuide } from "../../artifacts/trynex-storefront/src/content/editorialGuides";
+import { EDITORIAL_GUIDES, getEditorialGuide, isReplacedPost } from "../../artifacts/trynex-storefront/src/content/editorialGuides";
 import { renderSimpleMarkdownHtml } from "../../artifacts/trynex-storefront/src/content/simpleMarkdown";
 
 const SITE_URL = "https://trynext.shop";
@@ -137,7 +137,7 @@ function staticGuideMarkup(guide: NonNullable<ReturnType<typeof getEditorialGuid
     ? `<section><h2>Current customizable products</h2><ul>${currentProducts}</ul></section>`
     : "";
   const faqs = guide.faqs.map((faq) => `<div><h3>${escapeHtml(faq.question)}</h3><p>${escapeHtml(faq.answer)}</p></div>`).join("");
-  return `<main data-seo-prerender="static-editorial-guide" style="max-width:960px;margin:0 auto;padding:32px 20px 48px;font-family:Arial,sans-serif;color:#1f2937;line-height:1.7"><p style="color:#c2410c;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase">${escapeHtml(guide.category)} · Trynext Lifestyle</p><h1 style="font-size:clamp(30px,5vw,46px);line-height:1.1;color:#111827">${escapeHtml(guide.title)}</h1><p style="max-width:760px;font-size:18px;color:#4b5563">${escapeHtml(guide.excerpt)}</p><article>${renderSimpleMarkdownHtml(guide.contentMarkdown)}${productSection}<section><h2>Frequently asked questions</h2>${faqs}</section></article><section><h2>Related Trynext pages</h2><ul>${links}<li><a href="/shipping-policy">Shipping policy</a></li></ul></section><p><a href="/blog">Browse all Trynext guides</a></p></main>`;
+  return `<main data-seo-prerender="static-editorial-guide"${/[\u0980-\u09FF]/.test(guide.title) ? ' lang="bn"' : ""} style="max-width:960px;margin:0 auto;padding:32px 20px 48px;font-family:Arial,sans-serif;color:#1f2937;line-height:1.7"><p style="color:#c2410c;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase">${escapeHtml(guide.category)} · Trynext Lifestyle</p><h1 style="font-size:clamp(30px,5vw,46px);line-height:1.1;color:#111827">${escapeHtml(guide.title)}</h1><p style="max-width:760px;font-size:18px;color:#4b5563">${escapeHtml(guide.excerpt)}</p><article>${renderSimpleMarkdownHtml(guide.contentMarkdown)}${productSection}<section><h2>Frequently asked questions</h2>${faqs}</section></article><section><h2>Related Trynext pages</h2><ul>${links}<li><a href="/shipping-policy">Shipping policy</a></li></ul></section><p><a href="/blog">Browse all Trynext guides</a></p></main>`;
 }
 
 function staticGuideJsonLd(guide: NonNullable<ReturnType<typeof getEditorialGuide>>) {
@@ -151,6 +151,8 @@ function staticGuideJsonLd(guide: NonNullable<ReturnType<typeof getEditorialGuid
       author: { "@type": "Organization", name: "Trynext Lifestyle" },
       publisher: { "@type": "Organization", name: "Trynext Lifestyle", url: SITE_URL },
       articleSection: guide.category,
+      ...(guide.cover ? { image: `${SITE_URL}${guide.cover}` } : {}),
+      ...(guide.published ? { datePublished: guide.published, dateModified: guide.published } : {}),
       url: pageUrl,
       mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
     },
@@ -207,6 +209,10 @@ async function renderStaticGuide(request: Request, env: BlogApiEnv, guide: NonNu
   html = setMeta(html, "og:title", title, "property");
   html = setMeta(html, "og:description", guide.description, "property");
   html = setMeta(html, "og:url", canonical, "property");
+  if (guide.cover) {
+    html = setMeta(html, "og:image", `${SITE_URL}${guide.cover}`, "property");
+    html = setMeta(html, "twitter:image", `${SITE_URL}${guide.cover}`);
+  }
   html = setMeta(html, "og:site_name", "Trynext Lifestyle", "property");
   html = setMeta(html, "twitter:card", "summary_large_image");
   html = setMeta(html, "twitter:title", title);
@@ -249,7 +255,7 @@ export const onRequest = async ({ request, env }: { request: Request; env: BlogA
   if (!shell.ok) return shell;
   let html = await shell.text();
   const post = slug && data && !Array.isArray(data) && "title" in data ? data as BlogPost : null;
-  const posts = !slug && data && "posts" in data ? data.posts ?? [] : [];
+  const posts = !slug && data && "posts" in data ? (data.posts ?? []).filter((item) => !isReplacedPost(item.slug)) : [];
   const canonical = slug ? `${SITE_URL}/blog/${encodeURIComponent(slug)}` : `${SITE_URL}/blog`;
   const title = post?.title ? `${post.title} | Trynext Lifestyle` : "Custom Gift & Design Guides Bangladesh | Trynext Lifestyle";
   const description = post?.excerpt || "Helpful custom gift, mug design and drinkware guides from Trynext Lifestyle in Bangladesh.";

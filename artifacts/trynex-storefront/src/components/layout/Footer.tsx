@@ -89,8 +89,8 @@ export function Footer() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 py-12 border-b border-white/5">
           {[
             { icon: Truck, title: "Nationwide Delivery", desc: "Fast shipping to all 64 districts of Bangladesh", color: "#60a5fa" },
-            { icon: ShieldCheck, title: "Premium Quality", desc: "230-320GSM fabric & vibrant prints that last", color: "#4ade80" },
-            { icon: Clock, title: "24/7 Support", desc: "Always here via WhatsApp, Call or Email", color: "#FB8500" },
+            { icon: ShieldCheck, title: "Premium Quality", desc: "Cotton tees, 320 & 340 GSM hoodies, full-colour DTF prints", color: "#4ade80" },
+            { icon: Clock, title: "Online Day & Night", desc: "We try to be active 24 hours on WhatsApp", color: "#FB8500" },
           ].map((item) => {
             const Icon = item.icon;
             return (
@@ -158,6 +158,8 @@ export function Footer() {
               { label: "Custom T-Shirt Bangladesh", href: "/custom-tshirt-bangladesh" },
               { label: "Custom Hoodie Bangladesh",  href: "/custom-hoodie-bangladesh" },
               { label: "Custom Mugs Bangladesh",    href: "/custom-mugs-bangladesh" },
+              { label: "Bulk & Group Orders",       href: "/bulk-orders" },
+              { label: "Reunion T-Shirt Bangladesh", href: "/reunion-tshirt-bangladesh" },
               { label: "Corporate Gift Dhaka",      href: "/corporate-gift-dhaka" },
               { label: "Custom Gift Bangladesh",    href: "/custom-gift-bangladesh" },
               { label: "Birthday Gift Bangladesh",  href: "/birthday-gift-bangladesh" },

@@ -200,7 +200,7 @@ const defaults: SiteSettings = {
   trustBadge2Title: c("trustBadge2Title") || "Nationwide Delivery",
   trustBadge2Desc: c("trustBadge2Desc") || "All 64 districts of Bangladesh",
   trustBadge3Title: c("trustBadge3Title") || "Quality Guarantee",
-  trustBadge3Desc: c("trustBadge3Desc") || "230-320GSM premium fabric",
+  trustBadge3Desc: c("trustBadge3Desc") || "Cotton tees, 320 & 340 GSM hoodies",
   trustBadge4Title: c("trustBadge4Title") || "Design Studio Ready",
   trustBadge4Desc: c("trustBadge4Desc") || "Preview artwork before checkout",
   sectionFeaturedEnabled: c("sectionFeaturedEnabled") ?? true,

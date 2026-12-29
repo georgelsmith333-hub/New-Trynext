@@ -4,6 +4,7 @@ import { ChevronDown, MessageCircle } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { SEOHead } from "@/components/SEOHead";
+import { FACTS } from "@/content/businessFacts";
 import { useSiteSettings } from "@/context/SiteSettingsContext";
 
 interface FAQItem {
@@ -16,7 +17,7 @@ const faqs: FAQItem[] = [
   {
     category: "Shipping & Delivery",
     question: "How long does delivery take?",
-    answer: "Standard delivery takes 3–5 business days across Bangladesh. Dhaka orders usually arrive within 2–3 business days. We deliver to all 64 districts of Bangladesh.",
+    answer: `${FACTS.delivery} ${FACTS.hurry}`,
   },
   {
     category: "Shipping & Delivery",
@@ -36,7 +37,7 @@ const faqs: FAQItem[] = [
   {
     category: "Returns & Refunds",
     question: "What is your return policy?",
-    answer: "We accept returns within 7 days of delivery for manufacturing defects or wrong items sent. Custom-printed items cannot be returned unless there is a printing defect. Please contact us via WhatsApp before returning.",
+    answer: `We take back faulty, damaged or wrong items. ${FACTS.returnWindow} Custom-printed items can only be returned if there is a production fault. Please message us on WhatsApp before you send anything back.`,
   },
   {
     category: "Returns & Refunds",
@@ -46,7 +47,7 @@ const faqs: FAQItem[] = [
   {
     category: "Returns & Refunds",
     question: "What if my order arrives damaged?",
-    answer: "We're so sorry if this happens. Please photograph the damaged item and contact us on WhatsApp within 24 hours of receiving it. We'll send a replacement or issue a full refund.",
+    answer: "We're so sorry if this happens. Please photograph the item and message us on WhatsApp as soon as you open the parcel, and within 3–4 days at the latest. We'll send a replacement or issue a full refund.",
   },
   {
     category: "Sizing & Products",
@@ -56,12 +57,12 @@ const faqs: FAQItem[] = [
   {
     category: "Sizing & Products",
     question: "What fabric quality do you use?",
-    answer: "We use 230–320 GSM premium cotton-polyester blend fabric for T-shirts and hoodies. This ensures durability, print longevity, and a premium feel that lasts hundreds of washes.",
+    answer: `Our T-shirts are ${FACTS.tshirtFabric}. Hoodies are available in ${FACTS.hoodieFabric}. Tell us your preference when you order and we will confirm it for your size and colour.`,
   },
   {
     category: "Sizing & Products",
     question: "What printing method do you use?",
-    answer: "We use DTG (Direct-to-Garment) printing for photo-quality designs and screen printing for bulk orders. Both methods are colorfast and wash-resistant.",
+    answer: FACTS.printAnswer,
   },
   {
     category: "Custom Orders",
@@ -76,7 +77,7 @@ const faqs: FAQItem[] = [
   {
     category: "Custom Orders",
     question: "Do you handle bulk corporate orders?",
-    answer: "Yes! We specialize in bulk corporate orders (50+ pieces) with branded packaging, custom labels, and volume discounts. Contact us via WhatsApp for a bulk quote.",
+    answer: `Yes, for offices, factories, schools, reunions and events. ${FACTS.minimum} ${FACTS.corporateTime} Start with our bulk order planner at trynext.shop/bulk-orders.`,
   },
   {
     category: "Payments",

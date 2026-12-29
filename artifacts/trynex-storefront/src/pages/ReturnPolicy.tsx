@@ -1,3 +1,4 @@
+import { FACTS } from "@/content/businessFacts";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { SEOHead } from "@/components/SEOHead";
@@ -9,7 +10,7 @@ export default function ReturnPolicy() {
     <div className="min-h-screen flex flex-col bg-white">
       <SEOHead
         title="Return & Refund Policy"
-        description="Trynext Lifestyle return and refund policy. We stand behind every product. Easy returns within 3 days for defective or incorrect items."
+        description="Trynext Lifestyle return and refund policy. We stand behind every product. Tell us within 3–4 days, and return faulty or incorrect items within 7 days."
         canonical="/return-policy"
         keywords="trynext returns, refund policy, exchange policy bangladesh"
       />
@@ -38,7 +39,7 @@ export default function ReturnPolicy() {
               </h2>
               <div className="p-5 rounded-2xl bg-blue-50 border border-blue-100">
                 <p className="text-sm text-gray-700 leading-relaxed">
-                  You may request a return or exchange within <strong>3 days</strong> of receiving your order. Items must be unused, unwashed, and in their original packaging with all tags attached.
+                  <strong>{FACTS.returnWindow}</strong> Items must be unused, unwashed, and in their original packaging with all tags attached.
                 </p>
               </div>
             </section>
@@ -70,7 +71,7 @@ export default function ReturnPolicy() {
                 {[
                   "Products that have been worn, washed, or altered",
                   "Custom-designed items unless there is a production defect",
-                  "Items returned after the 3-day return window",
+                  "Items that reach us more than 7 days after delivery",
                   "Products damaged due to customer misuse",
                   "Sale or clearance items (final sale)",
                 ].map((item) => (
@@ -88,9 +89,9 @@ export default function ReturnPolicy() {
               </h2>
               <div className="space-y-4">
                 {[
-                  { step: "1", title: "Contact Us", desc: "Reach out via WhatsApp or email within 3 days of delivery with your order number and photos of the issue." },
+                  { step: "1", title: "Contact Us", desc: "Reach out via WhatsApp or email within 3–4 days of delivery with your order number and photos of the issue." },
                   { step: "2", title: "Approval", desc: "Our team will review your request within 24 hours and provide return instructions." },
-                  { step: "3", title: "Ship It Back", desc: "Pack the item securely and ship it to our address. Return shipping costs are covered for defective items." },
+                  { step: "3", title: "Ship It Back", desc: "Pack the item securely and send it so that it reaches us within 7 days of delivery. Return shipping costs are covered for defective items." },
                   { step: "4", title: "Refund or Exchange", desc: "Once received and inspected, we'll process your refund or send a replacement within 3-5 business days." },
                 ].map((s) => (
                   <div key={s.step} className="flex gap-4 items-start">

@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { SEOHead } from "@/components/SEOHead";
 import { ProductCard } from "@/components/ProductCard";
 import { RevealSection } from "@/components/RevealSection";
+import { FACTS } from "@/content/businessFacts";
 import { getLandingPage } from "@/data/landingPages";
 import { getApiUrl } from "@/lib/utils";
 import { ChevronDown, ChevronUp, ArrowRight, CheckCircle2, Truck, ShieldCheck, Headphones } from "lucide-react";
@@ -142,8 +143,8 @@ export default function KeywordLanding({ params }: { params: { slug: string } })
     openingHoursSpecification: {
       "@type": "OpeningHoursSpecification",
       dayOfWeek: ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
-      opens: "09:00",
-      closes: "21:00",
+      opens: "00:00",
+      closes: "23:59",
     },
     address: {
       "@type": "PostalAddress",
@@ -207,8 +208,8 @@ export default function KeywordLanding({ params }: { params: { slug: string } })
           {[
             { icon: <CheckCircle2 className="w-5 h-5 text-green-500" />, label: "Premium Quality" },
             { icon: <Truck className="w-5 h-5 text-blue-500" />, label: "All 64 Districts" },
-            { icon: <ShieldCheck className="w-5 h-5 text-orange-500" />, label: "100% Satisfaction" },
-            { icon: <Headphones className="w-5 h-5 text-purple-500" />, label: "24/7 WhatsApp" },
+            { icon: <ShieldCheck className="w-5 h-5 text-orange-500" />, label: "No Minimum Order" },
+            { icon: <Headphones className="w-5 h-5 text-purple-500" />, label: "Online Day & Night" },
           ].map((item, i) => (
             <div key={i} className="flex flex-col items-center gap-1.5">
               {item.icon}
@@ -226,7 +227,7 @@ export default function KeywordLanding({ params }: { params: { slug: string } })
               Featured {config.h1}
             </h2>
             <p className="text-neutral-500 text-center mb-8">
-              Handpicked bestsellers — order now, deliver fast.
+              Pick a ready design or make your own.
             </p>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
               {products.map((product) => (
@@ -267,7 +268,7 @@ export default function KeywordLanding({ params }: { params: { slug: string } })
               {
                 step: "03",
                 title: "Receive & Enjoy",
-                desc: "We print, quality-check, and dispatch your order. Track it live and receive it within 3–5 business days.",
+                desc: "We print, quality-check, and dispatch your order. Standard delivery takes 3–5 days, and you can track it.",
               },
             ].map((s) => (
               <div key={s.step} className="bg-orange-50 rounded-2xl p-6 text-center">
@@ -291,12 +292,12 @@ export default function KeywordLanding({ params }: { params: { slug: string } })
           </p>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-5 text-left">
             {[
-              { title: "Premium Materials", desc: "We only use top-grade fabric and printing materials — nothing cheap, nothing that fades." },
+              { title: "Premium Materials", desc: "100% cotton or cotton-polyester T-shirts, 320 or 340 GSM hoodies, and full-colour DTF printing." },
               { title: "No Minimum Order", desc: "Whether you need 1 piece or 1,000, we treat every order with the same care." },
-              { title: "Fast Nationwide Delivery", desc: "Ships to all 64 districts. Same-day delivery in Dhaka for urgent orders." },
+              { title: "Fast Nationwide Delivery", desc: "3–5 days to all 64 districts. Ask us about hurry-up orders for special dates." },
               { title: "bKash & Nagad Accepted", desc: "Pay in full or just 25% in advance via bKash or Nagad — the rest is collected on delivery." },
               { title: "Free Design Help", desc: "Not a designer? No problem. Our team will help you create the perfect design." },
-              { title: "Order Support", desc: "Our team is available to help with product, artwork, and order questions." },
+              { title: "Order Support", desc: FACTS.support },
             ].map((item, i) => (
               <div key={i} className="bg-neutral-800 rounded-xl p-4">
                 <div className="font-bold text-white mb-1 text-sm">{item.title}</div>

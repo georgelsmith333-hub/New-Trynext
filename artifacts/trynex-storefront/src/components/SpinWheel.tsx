@@ -5,6 +5,7 @@ import { Gift, Sparkles, X, Copy, Check } from "lucide-react";
 import { useSiteSettings } from "@/context/SiteSettingsContext";
 import { lockBodyScroll } from "@/lib/scrollLock";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { automaticPromoAllowed, markAutomaticPromo } from "@/lib/automaticPromo";
 
 type Prize = {
   id: string;
@@ -227,6 +228,8 @@ export default function SpinWheel({ autoOpen = true, forceOpen = false, onClose 
       }
     } catch { return; }
     const t = setTimeout(() => {
+      if (!automaticPromoAllowed()) return;
+      markAutomaticPromo();
       setOpen(true);
       try { localStorage.setItem(STORAGE_SHOWN, String(Date.now())); } catch {}
     }, delaySeconds * 1000);

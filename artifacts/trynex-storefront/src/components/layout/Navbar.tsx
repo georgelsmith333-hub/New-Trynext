@@ -20,6 +20,7 @@ const SHOP_CATEGORIES = [
   { label: "Caps", href: "/products?category=caps", emoji: "🧢" },
   { label: "Mugs", href: "/products?category=mugs", emoji: "☕" },
   { label: "Gift Hampers", href: "/hampers", emoji: "🎁" },
+  { label: "Bulk & Reunion", href: "/bulk-orders", emoji: "👥" },
   { label: "Design Studio", href: "/design-studio", emoji: "🎨" },
 ];
 
@@ -363,10 +364,10 @@ export function Navbar() {
       )}
       style={{ top: 'var(--announcement-height, 0px)' }}
     >
-      <div className="container-wide mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="container-wide mx-auto px-3 min-[360px]:px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-[4.25rem]">
 
-          <Link href="/" className="flex items-center gap-3 group select-none">
+          <Link href="/" className="flex shrink-0 items-center gap-2 min-[360px]:gap-3 group select-none">
             {/* Premium dark-gold luxury icon */}
             <div
               className="w-11 h-11 rounded-[14px] flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"
@@ -572,7 +573,7 @@ export function Navbar() {
             )}
           </nav>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-0.5 min-[360px]:gap-1.5">
             {/* Desktop inline expanded search (lg+) with autocomplete */}
             <div ref={desktopSearchRef} className="hidden lg:block relative">
               <form onSubmit={handleSearch}>
@@ -979,7 +980,7 @@ export function Navbar() {
                 "relative flex items-center gap-2 rounded-full font-bold text-[0.8125rem] transition-all active:scale-95",
                 itemCount > 0
                   ? "text-white px-5 py-2.5"
-                  : "text-gray-600 px-4 py-2.5 border border-gray-200 bg-white hover:border-orange-300 hover:text-orange-600"
+                  : "text-gray-600 px-2.5 min-[360px]:px-4 py-2.5 border border-gray-200 bg-white hover:border-orange-300 hover:text-orange-600"
               )}
               style={itemCount > 0 ? {
                 background: 'linear-gradient(135deg, #E85D04, #FB8500)',

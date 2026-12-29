@@ -75,7 +75,7 @@ export function ConnectWithUs() {
       Icon: Phone,
       gradient: "linear-gradient(135deg, #E85D04, #FB8500)",
       shadow: "0 8px 24px rgba(232,93,4,0.28)",
-      description: "10am – 10pm, 7 days a week",
+      description: "We try to be online 24 hours a day",
       cta: "Call now",
     }] : []),
     ...(email ? [{

@@ -4,6 +4,8 @@
    and FAQ items — all targeting high-volume Bangladesh search terms.
 ════════════════════════════════════════════════════════════════════ */
 
+import { FACTS } from "../content/businessFacts";
+
 export interface LandingFAQ {
   q: string;
   a: string;
@@ -37,20 +39,20 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
       "custom t-shirt bangladesh, কাস্টম টি-শার্ট বাংলাদেশ, custom tshirt dhaka, personalized tshirt bd, custom print tshirt bangladesh, design your own tshirt bangladesh, oversized tshirt bangladesh, bulk tshirt printing dhaka",
     heroTag: "Custom T-Shirts, Made for You",
     intro:
-      "Looking for a custom t-shirt in Bangladesh? Trynext Lifestyle lets you design exactly what you want — your name, your artwork, your team logo, or any photo — printed on premium 100% cotton tees. Whether you need 1 piece for a birthday gift or 500 pieces for a corporate event, we deliver to every corner of Bangladesh.",
+      "Looking for a custom t-shirt in Bangladesh? Trynext Lifestyle lets you design exactly what you want — your name, your artwork, your team logo, or any photo — printed on 100% cotton tees, with a cotton-polyester blend also available. Whether you need 1 piece for a birthday gift or 500 pieces for a corporate event, we deliver to every corner of Bangladesh.",
     tagFilter: "t-shirt",
     faqs: [
       {
         q: "What is the minimum order for custom t-shirts in Bangladesh?",
-        a: "Trynext has no minimum order — you can order as few as 1 custom t-shirt. For bulk orders of 50+ pieces, we offer special wholesale pricing.",
+        a: "Trynext has no minimum order — you can order as few as 1 custom t-shirt. Larger group orders get a bulk price. Use our bulk order planner or message us on WhatsApp.",
       },
       {
         q: "How long does custom t-shirt delivery take in Bangladesh?",
-        a: "Standard delivery takes 3–5 business days across Bangladesh. Express delivery to Dhaka is available in 24–48 hours. We ship to all 64 districts.",
+        a: `${FACTS.delivery} ${FACTS.hurry}`,
       },
       {
         q: "What printing method do you use for custom t-shirts?",
-        a: "We use DTG (Direct-to-Garment) printing for small orders and screen printing for bulk orders — both give vibrant, long-lasting results that don't crack or fade.",
+        a: FACTS.printAnswer,
       },
       {
         q: "Can I print my own design or photo on a t-shirt?",
@@ -80,17 +82,17 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
     h1: "Custom Hoodie Bangladesh",
     seoTitle: "Custom Hoodie Bangladesh — Premium Oversized Hoodies | Trynext",
     description:
-      "Premium custom hoodies in Bangladesh. Oversized fits, GSM 340+ fleece. Name, logo, or photo printing. Fast delivery Dhaka & all districts. Pay via bKash or Nagad — just 25% in advance.",
+      "Premium custom hoodies in Bangladesh. Oversized fits in 320 or 340 GSM fleece. Name, logo, or photo printing. Delivery to all 64 districts. Pay via bKash or Nagad — just 25% in advance.",
     keywords:
       "custom hoodie bangladesh, কাস্টম হুডি বাংলাদেশ, oversized hoodie bangladesh, custom printed hoodie dhaka, couple hoodie bangladesh, corporate hoodie bangladesh, bulk hoodie printing bd",
     heroTag: "Premium Custom Hoodies — Delivered Across Bangladesh",
     intro:
-      "Trynext Lifestyle makes custom hoodies in Bangladesh. Choose from our premium heavyweight 340GSM fleece — warm, soft, and built to last — then personalize it with your design, name, couple print, or brand logo. Perfect for team uniforms, corporate gifting, or as a statement fashion piece.",
+      "Trynext Lifestyle makes custom hoodies in Bangladesh. Choose 320 GSM or heavier 340 GSM fleece, then personalize it with your design, name, couple print, or brand logo. Perfect for team uniforms, corporate gifting, or as a statement fashion piece.",
     tagFilter: "hoodie",
     faqs: [
       {
         q: "What GSM is your custom hoodie in Bangladesh?",
-        a: "Our hoodies use 340GSM premium fleece — heavyweight and warm.",
+        a: "Both 320 GSM and 340 GSM fleece are available. 320 GSM is easier to layer, 340 GSM is heavier and warmer. Tell us which one you prefer when you order.",
       },
       {
         q: "Can I get matching couple hoodies in Bangladesh?",
@@ -98,7 +100,7 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
       },
       {
         q: "Do you offer bulk corporate hoodie printing in Bangladesh?",
-        a: "Yes. We offer bulk custom hoodies for companies, universities, and event teams. Discounts apply for orders of 20+ pieces. Contact us on WhatsApp for a quote.",
+        a: "Yes. We offer bulk custom hoodies for companies, universities, and event teams. There is no minimum order, and larger quantities get a bulk price. Plan it in our bulk order planner or message us on WhatsApp.",
       },
       {
         q: "How is a custom hoodie priced in Bangladesh?",
@@ -106,13 +108,14 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
       },
       {
         q: "What printing styles are available for hoodies?",
-        a: "We offer full-colour DTG printing, embroidery, puff print, and heat-transfer — depending on your design and quantity.",
+        a: FACTS.printAnswer,
       },
     ],
     ctaLabel: "Shop Custom Hoodies",
     ctaHref: "/products?category=hoodies",
     relatedPages: [
       { label: "Custom T-Shirt Bangladesh", href: "/custom-tshirt-bangladesh" },
+      { label: "Bulk Orders", href: "/bulk-orders" },
       { label: "Corporate Gift Dhaka", href: "/corporate-gift-dhaka" },
       { label: "Custom Gift Bangladesh", href: "/custom-gift-bangladesh" },
       { label: "Design Studio", href: "/design-studio" },
@@ -124,7 +127,7 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
     h1: "Custom Gift Bangladesh",
     seoTitle: "Custom Gift Bangladesh — Personalized Gifts Delivered | Trynext",
     description:
-      "Personalized gifts in Bangladesh. Custom t-shirts, mugs, hoodies, caps & hampers. Photo printing, name engraving. Fast delivery Dhaka & all 64 districts.",
+      "Personalized gifts in Bangladesh. Custom t-shirts, mugs, hoodies, caps & hampers. Photo and name printing. Delivery to Dhaka & all 64 districts.",
     keywords:
       "custom gift bangladesh, কাস্টম গিফট বাংলাদেশ, personalized gift dhaka, customized gift bd, custom photo gift bangladesh, unique gift idea bangladesh, gift shop dhaka, birthday gift bangladesh, anniversary gift bd",
     heroTag: "Personalized Gifts, Made to Order",
@@ -137,8 +140,8 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
         a: "We make custom t-shirts, hoodies, mugs, caps, water bottles, and curated gift hampers — all with your chosen photo, name, message, or artwork.",
       },
       {
-        q: "Can I order a last-minute gift with same-day delivery in Dhaka?",
-        a: "Yes! Express same-day delivery is available in Dhaka for in-stock items. Contact us on WhatsApp to confirm availability and place your rush order.",
+        q: "Can I order a last-minute gift?",
+        a: FACTS.hurry,
       },
       {
         q: "Is there a gift wrapping option?",
@@ -150,7 +153,7 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
       },
       {
         q: "Do you ship custom gifts outside Dhaka?",
-        a: "Yes — we ship to all 64 districts of Bangladesh via Pathao, Steadfast, and Sundarban Courier. Standard delivery takes 3–5 business days.",
+        a: "Yes — we ship to all 64 districts of Bangladesh by courier. Standard delivery takes 3–5 days.",
       },
     ],
     ctaLabel: "Shop Custom Gifts",
@@ -168,7 +171,7 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
     h1: "Corporate Gift Dhaka",
     seoTitle: "Corporate Gift Dhaka — Bulk Branded Gifts for Companies | Trynext",
     description:
-      "Premium corporate gifts in Dhaka & across Bangladesh. Branded t-shirts, mugs, hoodies, caps with company logo. Bulk discounts. Fast delivery. Invoice available.",
+      "Corporate gifts and staff wear in Dhaka & across Bangladesh. Branded t-shirts, mugs, hoodies and caps with your logo. From 1 piece to bulk, with a tax invoice.",
     keywords:
       "corporate gift dhaka, corporate gift bangladesh, branded gift dhaka, bulk custom gift dhaka, company gift bangladesh, employee gift dhaka, promotional gift bangladesh, bulk tshirt printing dhaka, corporate hamper bangladesh",
     heroTag: "Corporate Gifting Made Simple — Bulk Orders Across Bangladesh",
@@ -178,7 +181,7 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
     faqs: [
       {
         q: "What is the minimum order for corporate gifts in Bangladesh?",
-        a: "We accept corporate orders from as few as 10 pieces. For bulk orders of 100+, we provide dedicated account management and competitive pricing.",
+        a: "There is no minimum. You can order 1 piece as a sample, or hundreds for an office, factory or event. Larger quantities get a bulk price.",
       },
       {
         q: "Do you provide tax invoices for corporate gift orders?",
@@ -190,15 +193,15 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
       },
       {
         q: "How quickly can corporate gift orders be fulfilled?",
-        a: "Standard corporate orders take 5–7 business days. Rush orders are possible in 3 days for an extra charge. Delivery anywhere in Bangladesh.",
+        a: `${FACTS.corporateTime} We deliver anywhere in Bangladesh.`,
       },
       {
         q: "What are the payment options for corporate bulk orders?",
         a: "We accept bank transfer, bKash business, Nagad, and cash. A 30% advance is required for new corporate clients, with balance on delivery.",
       },
     ],
-    ctaLabel: "Get a Corporate Quote",
-    ctaHref: "/contact",
+    ctaLabel: "Plan a Corporate Order",
+    ctaHref: "/bulk-orders",
     relatedPages: [
       { label: "Custom Gift Bangladesh", href: "/custom-gift-bangladesh" },
       { label: "Custom Hoodie Bangladesh", href: "/custom-hoodie-bangladesh" },
@@ -212,12 +215,12 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
     h1: "Birthday Gift Bangladesh",
     seoTitle: "Birthday Gift Bangladesh — Unique Personalized Birthday Gifts | Trynext",
     description:
-      "Best birthday gift ideas in Bangladesh. Personalized t-shirts, mugs, hoodies, hampers with name & photo. Gift wrapping. Fast delivery Dhaka & all districts.",
+      "Birthday gift ideas in Bangladesh. Personalized t-shirts, mugs, hoodies, hampers with name & photo. Delivery to Dhaka & all 64 districts.",
     keywords:
       "birthday gift bangladesh, জন্মদিনের উপহার বাংলাদেশ, birthday gift dhaka, unique birthday gift bd, personalized birthday gift bangladesh, birthday hamper dhaka, birthday surprise dhaka, custom birthday tshirt bangladesh",
     heroTag: "Make Their Birthday Unforgettable",
     intro:
-      "Still searching for a birthday gift that's truly special? Trynext Lifestyle creates personalized birthday gifts in Bangladesh that feel like they were made just for them — because they were. From custom photo t-shirts and engraved mugs to curated premium hampers, every gift arrives beautifully packaged and ready to surprise.",
+      "Still searching for a birthday gift that's truly special? Trynext Lifestyle creates personalized birthday gifts in Bangladesh that feel like they were made just for them — because they were. From custom photo t-shirts and printed mugs to curated premium hampers, every gift arrives beautifully packaged and ready to surprise.",
     tagFilter: "birthday",
     faqs: [
       {
@@ -225,8 +228,8 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
         a: "The most memorable birthday gifts are personalized: a custom photo t-shirt, a mug with their name and a special message, a couple hoodie set, or a curated gift hamper with their favourite items.",
       },
       {
-        q: "Can I get a birthday gift delivered the same day in Dhaka?",
-        a: "Yes! For in-stock items, we offer same-day delivery in Dhaka. Order before 12pm for evening delivery. WhatsApp us to confirm availability.",
+        q: "Can I get a birthday gift quickly?",
+        a: FACTS.hurry,
       },
       {
         q: "Do you provide gift wrapping for birthday gifts?",
@@ -234,7 +237,7 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
       },
       {
         q: "Can I add a photo to a birthday gift?",
-        a: "Absolutely. Upload your photo to our Design Studio or WhatsApp it to us. We print photos on t-shirts, mugs, cushions, and more.",
+        a: "Absolutely. Upload your photo to our Design Studio or WhatsApp it to us. We print photos on t-shirts, hoodies, mugs and caps.",
       },
       {
         q: "What is the price range for birthday gifts at Trynext?",
@@ -275,7 +278,7 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
       },
       {
         q: "How long does custom cap delivery take in Bangladesh?",
-        a: "Standard delivery takes 3–5 business days across Bangladesh. Express delivery to Dhaka is available in 24–48 hours.",
+        a: `${FACTS.delivery} ${FACTS.hurry}`,
       },
       {
         q: "Which payment methods do you accept for caps?",
@@ -320,7 +323,7 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
       },
       {
         q: "How long does delivery take?",
-        a: "Standard delivery takes 3–5 business days across Bangladesh. Express delivery to Dhaka is available in 24–48 hours.",
+        a: `${FACTS.delivery} ${FACTS.hurry}`,
       },
       {
         q: "Which payment methods can I use?",
@@ -340,6 +343,36 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
       { label: "Design Studio", href: "/design-studio" },
     ],
   },
+};
+
+LANDING_PAGES["reunion-tshirt-bangladesh"] = {
+  slug: "reunion-tshirt-bangladesh",
+  h1: "Reunion T-Shirts and Long Sleeves in Bangladesh",
+  seoTitle: "Reunion T-Shirt Bangladesh — School, College & Batch T-Shirts | Trynext Lifestyle",
+  description:
+    "Custom reunion T-shirts, long sleeves and hoodies for school, college and university batches in Bangladesh. Names on every piece, no minimum order, delivery to all 64 districts.",
+  keywords:
+    "reunion t-shirt bangladesh, রিইউনিয়ন টি-শার্ট, school reunion tshirt, college reunion t shirt, batch t-shirt bangladesh, long sleeve reunion shirt, ssc batch tshirt, hsc batch tshirt",
+  heroTag: "School · College · University · Batch",
+  intro:
+    "Make one design for the whole batch. We print reunion T-shirts, long sleeves, hoodies and caps with your batch year, artwork and each person's name. Order 1 piece or several hundred, and we deliver to every district in Bangladesh.",
+  categoryFilter: "long-sleeve-shirts",
+  faqs: [
+    { q: "How many reunion T-shirts do we need to order?", a: `${FACTS.minimum} Larger batches get a bulk price.` },
+    { q: "Can each T-shirt have a different name?", a: "Yes. Send one list with each person's size and print name. We print exactly what is on the list, so please check the spelling." },
+    { q: "How long does a reunion order take?", a: FACTS.corporateTime },
+    { q: "Do you print long sleeves and hoodies for winter reunions?", a: "Yes. Long sleeves suit most winter programmes, and hoodies come in 320 GSM and 340 GSM fleece." },
+    { q: "Which printing method do you use?", a: FACTS.printAnswer },
+    { q: "Can you help us with the design?", a: "Yes. Send a sketch, a photo or just the idea on WhatsApp. We will help you prepare artwork that prints well." },
+  ],
+  ctaLabel: "Plan a Reunion Order",
+  ctaHref: "/bulk-orders?for=reunion",
+  relatedPages: [
+    { label: "Reunion Planning Guide", href: "/blog/reunion-tshirt-guide-school-college-bangladesh" },
+    { label: "Batch Design Ideas", href: "/blog/ssc-hsc-batch-tshirt-design-ideas" },
+    { label: "রিইউনিয়ন গাইড (বাংলা)", href: "/blog/reunion-tshirt-bangla-guide" },
+    { label: "Custom Long Sleeve", href: "/custom-long-sleeve-bangladesh" },
+  ],
 };
 
 export function getLandingPage(slug: string): LandingPageConfig | undefined {

@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { motion } from "framer-motion";
+import { motion, useScroll } from "framer-motion";
 import { Link } from "wouter";
 import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
@@ -19,6 +19,8 @@ type GuideProduct = {
   stock?: number | string | null;
   customizable?: boolean;
 };
+
+const readingMinutes = (markdown: string) => Math.max(1, Math.round(markdown.split(/\s+/).length / 200));
 
 function InlineText({ value }: { value: string }) {
   return <>{parseInlineMarkdown(value).map((segment, index) => {
@@ -48,6 +50,7 @@ function ArticleBody({ markdown }: { markdown: string }) {
 
 export default function EditorialGuide({ slug }: { slug: string }) {
   const guide = getEditorialGuide(slug);
+  const { scrollYProgress } = useScroll();
   const currentProductsQuery = useQuery<GuideProduct[]>({
     queryKey: ["editorial-guide-products", guide?.slug],
     enabled: Boolean(guide),
@@ -85,6 +88,8 @@ export default function EditorialGuide({ slug }: { slug: string }) {
     author: { "@type": "Organization", name: "Trynext Lifestyle" },
     publisher: { "@type": "Organization", name: "Trynext Lifestyle", url: "https://trynext.shop" },
     articleSection: guide.category,
+    ...(guide.cover ? { image: `https://trynext.shop${guide.cover}` } : {}),
+    ...(guide.published ? { datePublished: guide.published, dateModified: guide.published } : {}),
     mainEntityOfPage: { "@type": "WebPage", "@id": `https://trynext.shop${canonical}` },
     url: `https://trynext.shop${canonical}`,
   };
@@ -109,9 +114,10 @@ export default function EditorialGuide({ slug }: { slug: string }) {
   const currentProducts = currentProductsQuery.data ?? [];
 
   return <div className="min-h-screen bg-white">
-    <SEOHead title={guide.title} description={guide.description} canonical={canonical} ogType="article" jsonLd={[articleSchema, faqSchema, breadcrumbSchema]} />
+    <SEOHead title={guide.title} description={guide.description} canonical={canonical} ogType="article" ogImage={guide.cover ? `https://trynext.shop${guide.cover}` : undefined} jsonLd={[articleSchema, faqSchema, breadcrumbSchema]} />
+    <motion.div aria-hidden="true" className="fixed inset-x-0 top-0 z-[60] h-1 origin-left bg-orange-500" style={{ scaleX: scrollYProgress }} />
     <Navbar />
-    <main className="mx-auto w-full max-w-5xl px-4 pb-16 pt-28 sm:px-6 sm:pt-32">
+    <main lang={/[\u0980-\u09FF]/.test(guide.title) ? "bn" : undefined} className="mx-auto w-full max-w-5xl px-4 pb-16 pt-28 sm:px-6 sm:pt-32">
       <nav aria-label="Breadcrumb" className="mb-7 flex items-center gap-2 text-sm text-neutral-500">
         <Link href="/blog" className="inline-flex items-center gap-1.5 font-semibold hover:text-orange-700"><ArrowLeft className="h-4 w-4" /> Blog</Link>
         <span aria-hidden="true">/</span><span aria-current="page" className="line-clamp-1">{guide.title}</span>
@@ -120,12 +126,15 @@ export default function EditorialGuide({ slug }: { slug: string }) {
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        className="mb-10 max-w-3xl"
+        className={`mb-10 grid items-center gap-8 ${guide.cover ? "md:grid-cols-[minmax(0,1fr)_320px]" : "max-w-3xl"}`}
       >
-        <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-orange-50 px-3 py-1.5 text-xs font-black uppercase tracking-[0.15em] text-orange-700"><BookOpen className="h-3.5 w-3.5" />{guide.category}</p>
+        <div>
+        <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-orange-50 px-3 py-1.5 text-xs font-black text-orange-700"><BookOpen className="h-3.5 w-3.5" />{guide.category}</p>
         <h1 className="text-3xl font-black leading-tight tracking-tight text-neutral-950 sm:text-5xl">{guide.title}</h1>
         <p className="mt-5 text-lg leading-8 text-neutral-600">{guide.excerpt}</p>
-        <p className="mt-4 text-sm text-neutral-500">Trynext Lifestyle Editorial Team · Practical guide for shoppers in Bangladesh</p>
+        <p className="mt-4 text-sm text-neutral-500">Trynext Lifestyle Editorial Team · {readingMinutes(guide.contentMarkdown)} min read</p>
+        </div>
+        {guide.cover && <div className="order-first overflow-hidden rounded-[2rem] bg-orange-50 md:order-none"><img src={guide.cover} alt="" width={640} height={640} decoding="async" className="aspect-[16/10] w-full object-cover mix-blend-multiply md:aspect-square" /></div>}
       </motion.header>
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_280px]">

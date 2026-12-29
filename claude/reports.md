@@ -673,3 +673,19 @@ Alternative if the owner prefers a fresh start: close #151 only after a replacem
 **Claude's own mistakes found by the sweep and fixed:** long-sleeve category tags used an address the shop does not have (the hero and homepage links had the same wrong address, so they showed every product); products with accented names returned 404 to bots since PR #164; a slow API gave bots the homepage's canonical.
 **Tests:** storefront 321, API 302 passed; type checks and both builds pass; browser check at phone width.
 **Not claimed:** any ranking or indexing effect.
+
+## Claude report — owner answers applied, bulk orders, 26 articles, homepage — 2026-12-30
+**Trigger:** owner message 2026-12-29/30 answering N16 and asking for 20+ articles, group offers and a more premium site. The owner named two Manus files ("trynext frontend polish and motion" and "trynext premium full-stack ..."). **Neither exists on any of the 61 branches, open PRs, issues, or the skill list.** Used instead: `.claude/commands/trynext-premium-motion-recovery.md`, `docs/TRYNEXT_STOREFRONT_VISUAL_BRIEF_2026-12-15.md`, `claude/AUDIT_AND_POLISH_PLAN_2026-12-05.md`. Manus: please push the two files if they hold other instructions.
+**Done (source):**
+1. *One source of facts:* `src/content/businessFacts.ts`. Delivery, returns, fabric, print, minimum order and hours now agree on every page, in structured data, `llms.txt` and the admin AI prompt. A test fails if DTG, puff print, "24 hours nationwide", "same-day" or a 3-day return comes back.
+2. *False countdown removed:* the cart said "order in the next X for 24-hour express dispatch" to everybody.
+3. *Group orders:* new `/bulk-orders` planner (occasion, product, quantity, date, names) with live single-piece prices and a ready WhatsApp message. It never invents a discount and creates no order. New `/reunion-tshirt-bangladesh` page.
+4. *Articles:* 26 new source-managed guides (24 English, 2 Bangla), 29 in total. Four replace older database posts at the same address because those named print methods Trynext does not use.
+5. *Homepage and motion:* occasion grid with real product artwork and mouse depth (fine mouse only; static for touch and reduced motion), article cards, reading progress bar, redesigned blog index.
+6. *Pop-ups:* the spin wheel and exit offer could open on top of each other. A visit now gets one automatic promotion at most.
+7. *320 px phones:* the menu button was cut off at the right edge.
+8. *Seeded ratings:* migration `012_clear_seeded_product_ratings.sql`, approved by the owner for exactly products 1-8. Dry run: live review totals for all eight were 0; the SQL was run on a throwaway PostgreSQL 16 and left a product with an approved review, a renamed product and product 9 untouched. Old values are in the file for rollback.
+9. *Duplicate post:* redirected (301), no data change.
+**Tests:** storefront 333, API 302 passed (8 skipped); type checks and builds pass; 150 addresses swept as Googlebot in the local Pages runtime, only the planned redirect flagged; Chromium at 320, 390 and 1366 px on the new pages, no page errors or sideways scroll.
+**Not verified:** a real phone, and product photos in the browser (`r2.dev` is blocked here).
+**Open (data):** older database posts still contain claims to correct in Admin > Blog: see the list in `AGENT_HANDOFF.md`. Post 1 "Title started 1st blog" is a test post and is public.

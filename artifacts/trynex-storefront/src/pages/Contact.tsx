@@ -284,7 +284,7 @@ export default function Contact() {
                     { q: "How long does delivery take?", a: "3–7 business days across Bangladesh." },
                     { q: "Can I order just 1 item?", a: "Yes! No minimum order quantity." },
                     { q: "Do you do bulk/corporate orders?", a: "Yes — discounts available for 10+ pieces." },
-                    { q: "What's your return policy?", a: "Free exchange within 7 days for defects." },
+                    { q: "What's your return policy?", a: "Tell us within 3–4 days. Faulty or wrong items must reach us within 7 days." },
                   ].map((faq) => (
                     <div key={faq.q} className="border-b border-gray-50 last:border-0 pb-3 last:pb-0">
                       <div className="font-bold text-gray-800">{faq.q}</div>

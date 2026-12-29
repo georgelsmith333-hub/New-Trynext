@@ -43,6 +43,11 @@ const PAGES: Record<string, { title: string; description: string; h1: string }> 
     description: "Get in touch with Trynext Lifestyle, custom apparel and gifts in Bangladesh. We're here to help with orders, custom designs, and any queries.",
     h1: "Contact Trynext Lifestyle",
   },
+  "/bulk-orders": {
+    title: `Bulk T-Shirt Orders: Reunion, Corporate & Events | ${SITE}`,
+    description: "Plan a bulk order of custom T-shirts, long sleeves, hoodies, caps or mugs for a reunion, school, office, factory or event in Bangladesh. No minimum order, delivery to all 64 districts.",
+    h1: "Bulk Orders for Reunions, Schools, Offices and Events",
+  },
   "/size-guide": {
     title: `Size Guide | ${SITE} — Find Your Perfect Fit`,
     description: "Find your perfect fit with the Trynext Lifestyle size guide. Detailed measurement charts for T-shirts, Hoodies, and more. All measurements in inches.",
@@ -60,7 +65,7 @@ const PAGES: Record<string, { title: string; description: string; h1: string }> 
   },
   "/return-policy": {
     title: `Return & Refund Policy | ${SITE}`,
-    description: "Trynext Lifestyle return and refund policy. We stand behind every product. Easy returns within 3 days for defective or incorrect items.",
+    description: "Trynext Lifestyle return and refund policy. We stand behind every product. Tell us within 3–4 days, and return faulty or incorrect items within 7 days.",
     h1: "Return and Refund Policy",
   },
   "/privacy-policy": {
@@ -134,6 +139,8 @@ const LINKS: [string, string][] = [
   ["Custom caps", "/custom-cap-bangladesh"],
   ["Custom mugs", "/custom-mugs-bangladesh"],
   ["Custom drinkware", "/custom-drinkware-bangladesh"],
+  ["Bulk and group orders", "/bulk-orders"],
+  ["Reunion T-shirts", "/reunion-tshirt-bangladesh"],
   ["Corporate gifts in Dhaka", "/corporate-gift-dhaka"],
   ["Birthday gifts", "/birthday-gift-bangladesh"],
   ["Gift hampers", "/hampers"],
