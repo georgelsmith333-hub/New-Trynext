@@ -157,7 +157,7 @@ export function Footer() {
             {[
               { label: "Custom T-Shirt Bangladesh", href: "/custom-tshirt-bangladesh" },
               { label: "Custom Hoodie Bangladesh",  href: "/custom-hoodie-bangladesh" },
-              { label: "Custom Mug Bangladesh",     href: "/custom-mug-bangladesh" },
+              { label: "Custom Mugs Bangladesh",    href: "/custom-mugs-bangladesh" },
               { label: "Corporate Gift Dhaka",      href: "/corporate-gift-dhaka" },
               { label: "Custom Gift Bangladesh",    href: "/custom-gift-bangladesh" },
               { label: "Birthday Gift Bangladesh",  href: "/birthday-gift-bangladesh" },

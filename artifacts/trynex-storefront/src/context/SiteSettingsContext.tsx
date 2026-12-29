@@ -227,7 +227,7 @@ const defaults: SiteSettings = {
   exitIntentPromoCode: c("exitIntentPromoCode") || "",
   exitIntentPromoDiscount: c("exitIntentPromoDiscount") || "10%",
   salePageTitle: c("salePageTitle") || "Mega Sale — Up to 50% Off!",
-  salePageSubtitle: c("salePageSubtitle") || "Bangladesh's best custom apparel at unbeatable prices.",
+  salePageSubtitle: c("salePageSubtitle") || "Custom apparel at sale prices.",
   salePageBadge: c("salePageBadge") || "LIMITED TIME",
   spinWheelEnabled: c("spinWheelEnabled") ?? true,
   spinWheelDelay: Number(c("spinWheelDelay")) || 4,

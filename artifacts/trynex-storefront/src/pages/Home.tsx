@@ -74,12 +74,12 @@ const BASE_STATS = [
 ];
 
 const CATEGORIES = [
-  { name: "T-Shirts",      icon: "tshirt",      desc: "230GSM premium cotton",       count: "Starting ৳450",   color: "#fff4ee", accent: "var(--color-primary)", href: "/products?category=t-shirts" },
-  { name: "Long Sleeve",  icon: "longsleeve",  desc: "Comfort fit long sleeves",     count: "Starting ৳599",   color: "#f0f7ff", accent: "#2563eb",             href: "/products?category=long-sleeves" },
+  { name: "T-Shirts",      icon: "tshirt",      desc: "230GSM premium cotton",       count: "Starting ৳499",   color: "#fff4ee", accent: "var(--color-primary)", href: "/products?category=t-shirts" },
+  { name: "Long Sleeve",  icon: "longsleeve",  desc: "Comfort fit long sleeves",     count: "Starting ৳825",   color: "#f0f7ff", accent: "#2563eb",             href: "/products?category=long-sleeve-shirts" },
   { name: "Hoodies",       icon: "hoodie",       desc: "320GSM premium fleece",       count: "Starting ৳1,299", color: "#ecfeff", accent: "#0891b2",             href: "/products?category=hoodies" },
-  { name: "Mugs",          icon: "mug",          desc: "Ceramic & sublimation",       count: "Starting ৳449",   color: "#fdf4ff", accent: "#9333ea",             href: "/products?category=mugs" },
+  { name: "Mugs",          icon: "mug",          desc: "Ceramic & sublimation",       count: "Starting ৳399",   color: "#fdf4ff", accent: "#9333ea",             href: "/products?category=mugs" },
   { name: "Caps",          icon: "cap",          desc: "Embroidered & printed",       count: "Starting ৳499",   color: "#f0fdf4", accent: "#16a34a",             href: "/products?category=caps" },
-  { name: "Water Bottles", icon: "waterbottle",  desc: "600ml aluminium custom",      count: "Starting ৳699",   color: "#eff6ff", accent: "#2563eb",             href: "/products?category=water-bottles" },
+  { name: "Water Bottles", icon: "waterbottle",  desc: "600ml aluminium custom",      count: "Starting ৳725",   color: "#eff6ff", accent: "#2563eb",             href: "/products?category=water-bottles" },
 ];
 
 
@@ -734,7 +734,7 @@ export default function Home() {
             "url": "https://trynext.shop",
             "logo": "https://trynext.shop/apple-touch-icon.png",
             "image": "https://trynext.shop/opengraph.jpg",
-            "description": "Bangladesh's #1 premium custom apparel brand. Custom T-shirts, Hoodies, Mugs & Caps with fast nationwide delivery.",
+            "description": "Custom apparel and gifts in Bangladesh. Custom T-shirts, Hoodies, Mugs & Caps with fast nationwide delivery.",
             ...(settings.phone ? { "telephone": settings.phone } : {}),
             ...(settings.email ? { "email": settings.email } : {}),
             "address": {
@@ -1372,9 +1372,9 @@ export default function Home() {
           </div>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-5">
             {([
-              { href: "/custom-tshirt-bangladesh",  emoji: "👕", title: "Custom T-Shirt",     desc: "From ৳399 · DTG & Screen Print",  color: "#E85D04" },
+              { href: "/custom-tshirt-bangladesh",  emoji: "👕", title: "Custom T-Shirt",     desc: "From ৳499 · DTG & Screen Print",  color: "#E85D04" },
               { href: "/custom-hoodie-bangladesh",   emoji: "🧥", title: "Custom Hoodie",      desc: "340GSM premium fleece",            color: "#7c3aed" },
-              { href: "/custom-mug-bangladesh",      emoji: "☕", title: "Custom Mug",         desc: "Photo & name print mugs",         color: "#2563eb" },
+              { href: "/custom-mugs-bangladesh",      emoji: "☕", title: "Custom Mug",         desc: "Photo & name print mugs",         color: "#2563eb" },
               { href: "/corporate-gift-dhaka",       emoji: "🏢", title: "Corporate Gift",     desc: "Bulk orders with brand logo",     color: "#16a34a" },
               { href: "/custom-gift-bangladesh",     emoji: "🎁", title: "Custom Gift",        desc: "Personalised gift hampers",       color: "#db2777" },
               { href: "/birthday-gift-bangladesh",   emoji: "🎂", title: "Birthday Gift",      desc: "Same-day Dhaka delivery",        color: "#d97706" },

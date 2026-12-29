@@ -6943,3 +6943,10 @@ Verification: `git fetch --all --prune` completed; `origin/main` is
 - **Remaining work:** the other items of Manus's SEO audit (PR #167).
 - **Verification:** storefront suite 309 passed, `tsc` clean. Details in `claude/reports.md`.
 - **Also in this hotfix:** the three editorial blog guides returned 404 to search bots since PR #164; bots now reach `functions/blog/[[slug]].ts` through `next()`.
+
+## 2026-12-29 — Claude: Manus SEO audit follow-up
+- **Status:** see the Claude PR for merge state; not live until that PR is merged and deployed.
+- **Last completed:** items 1-7 of `claude/SEO_AUDIT_BANGLADESH_2026-12-22.md`; per-item result in `claude/reports.md`.
+- **Files/areas changed:** both `_middleware.ts` copies, `src/content/staticPageMeta.ts`, `src/data/landingPages.ts`, customer copy, `ShippingPolicy.tsx`, `llms.txt`, API sitemap and product feed links.
+- **Remaining work / blocker:** owner answers in `claude/CLAUDE_NEEDS.md` N16; earlier owner items unchanged.
+- **Next safe action:** repeat the sitemap sweep after every change to crawler routing. Unit tests alone missed three regressions.

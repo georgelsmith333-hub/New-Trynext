@@ -208,7 +208,7 @@ async function buildSettings(map: Record<string, string | null>) {
     exitIntentPromoCode: map["exitIntentPromoCode"] ?? "",
     exitIntentPromoDiscount: map["exitIntentPromoDiscount"] ?? "10%",
     salePageTitle: map["salePageTitle"] ?? "Mega Sale — Up to 50% Off!",
-    salePageSubtitle: map["salePageSubtitle"] ?? "Bangladesh's best custom apparel at unbeatable prices.",
+    salePageSubtitle: map["salePageSubtitle"] ?? "Custom apparel at sale prices.",
     salePageBadge: map["salePageBadge"] ?? "LIMITED TIME",
     // Spin-the-Wheel
     spinWheelEnabled: (map["spinWheelEnabled"] ?? "true") !== "false",

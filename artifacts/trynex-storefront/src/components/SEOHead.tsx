@@ -36,7 +36,7 @@ export function SEOHead({
 
   const siteName = settings.siteName;
   const seoDefaultTitle = settings.seoDefaultTitle || `${siteName} | Premium Custom Apparel Bangladesh`;
-  const seoDefaultDescription = settings.seoDefaultDescription || "Bangladesh's #1 premium custom apparel brand. Custom T-shirts, Hoodies, Mugs & Caps. Fast delivery across all 64 districts.";
+  const seoDefaultDescription = settings.seoDefaultDescription || "Custom apparel and gifts in Bangladesh. Custom T-shirts, Hoodies, Mugs & Caps. Fast delivery across all 64 districts.";
   const seoDefaultKeywords = settings.seoDefaultKeywords;
   const seoOgImage = settings.seoOgImage || DEFAULT_IMAGE;
   const seoTwitterHandle = settings.seoTwitterHandle;

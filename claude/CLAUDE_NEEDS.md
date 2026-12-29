@@ -254,3 +254,14 @@ The current highest-priority task is reproducing and fixing or classifying the l
   - **Do not** point production at a backup database. A backup may be stale, schema-drifted or not safe for writes. Switching routing needs the exact verified target and the owner's explicit approval; Claude will not change the failover chain or Render variables.
 
 - 2026-10-20 (N15, security): **Four Neon API keys were pasted into chat, so treat them as exposed.** Revoke and rotate all four in the Neon console (Account settings, API keys). Do not paste replacements anywhere. Give access only through the authorized connector or the dashboard. Nothing was copied into this repository.
+
+- 2026-12-29 (N16): **Commercial facts the site contradicts itself on.** Manus's SEO audit asked for these to be checked before more SEO copy is written. Claude fixed what the live catalogue, settings and checkout code can prove (see `claude/reports.md`); these need one owner answer each:
+  1. **Delivery time.** Shipping page and product page: 24 hours nationwide. FAQ: 3-5 business days, Dhaka 2-3. Landing pages: 3-5 days, Dhaka 24-48 hours, and same-day in Dhaka. ANSWER:
+  2. **Return window.** Return Policy: 3 days. FAQ: 7 days. (Google's product data currently says 3.) ANSWER:
+  3. **Hoodie fabric.** 340 GSM, 320 GSM or 230-320 GSM, depending on the page. ANSWER:
+  4. **T-shirt fabric.** 100% cotton (landing page) or cotton-polyester blend (FAQ). ANSWER:
+  5. **Print method.** DTG (FAQ, landing pages) or DTF / screen / sublimation (product page); hoodies also claim embroidery and puff print. ANSWER:
+  6. **Corporate orders.** Are these real: minimum 10 pieces, VAT invoice on every order, 30% advance, 5-7 days, rush in 3 days? ANSWER:
+  7. **Opening hours.** Google data says 09:00-22:00 on the homepage and 09:00-21:00 on landing pages; landing pages also say "24/7 WhatsApp". ANSWER:
+  8. **Seeded rating numbers.** Products 1-8 hold rating and review counts with no reviews behind them (for example 203 on product 5). OK to clear those two columns? (Data change, needs a yes.) ANSWER:
+  9. **Duplicate blog posts.** `behind-the-scenes-trynex-lifestyle` and `behind-the-scenes-trynext-lifestyle` share one title. OK to unpublish the first? (Data change, needs a yes.) ANSWER:

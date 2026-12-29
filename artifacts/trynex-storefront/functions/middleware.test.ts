@@ -100,7 +100,7 @@ describe("public crawler and route hardening", () => {
   });
 
   it("hands search bots to the mug and drinkware crawler renderers instead of the plain shell", async () => {
-    for (const path of ["/custom-mugs-bangladesh", "/custom-drinkware-bangladesh"]) {
+    for (const path of ["/custom-mugs-bangladesh", "/custom-drinkware-bangladesh", "/blog"]) {
       const ctx = context(path, "Googlebot/2.1");
       const rendered = new Response("rendered category", { status: 200 });
       ctx.next = vi.fn().mockResolvedValue(rendered);
@@ -197,6 +197,52 @@ describe("public crawler and route hardening", () => {
       expect(await onRequest(ctx), guide.slug).toBe(rendered);
     }
     expect(fetchMock).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+
+  it("permanently moves the old mug address for people and bots, keeping the query", async () => {
+    for (const agent of ["Googlebot/2.1", "Mozilla/5.0 (iPhone)"]) {
+      const response = await onRequest(context("/custom-mug-bangladesh?utm_source=x", agent));
+      expect(response.status).toBe(301);
+      expect(response.headers.get("Location")).toBe("https://trynext.shop/custom-mugs-bangladesh?utm_source=x");
+    }
+  });
+
+  it("gives landing pages their own heading and text inside the app root", async () => {
+    const html = await (await onRequest(context("/custom-cap-bangladesh", "Googlebot/2.1"))).text();
+    expect(html).toContain('<div id="root"><main data-prerendered="1"><h1>Custom Cap Bangladesh</h1>');
+    expect(html).toContain("<title>Custom Cap Bangladesh — Personalized Caps with Name &amp; Logo | Trynext Lifestyle</title>");
+  });
+
+  it("shows bots the product's price and description, not just tags", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      id: 7, name: "Skyline Tee", description: "Costs $& more.", price: "550", stock: 5,
+    }), { status: 200 })));
+    const html = await (await onRequest(context("/product/skyline-tee", "Googlebot/2.1"))).text();
+    vi.unstubAllGlobals();
+    expect(html).toContain('<div id="root"><main data-prerendered="1"><h1>Skyline Tee</h1>');
+    expect(html).toContain("Price: ৳550. In stock.");
+    expect(html).toContain("<p>Costs $&amp; more.</p>");
+  });
+
+  it("finds products whose address has accents or Bangla letters", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ id: 9, name: "Home Café Mug", price: "625", stock: 1 }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const html = await (await onRequest(context("/product/home-café", "Googlebot/2.1", "https://api.example.test"))).text();
+    vi.unstubAllGlobals();
+    expect(String(fetchMock.mock.calls[0][0])).toBe("https://api.example.test/api/products/home-caf%C3%A9");
+    expect(html).toContain('<link rel="canonical" href="https://trynext.shop/product/home-caf%C3%A9"');
+  });
+
+  it("never claims to be the homepage when the API is slow or down", async () => {
+    for (const reply of [() => Promise.reject(new Error("timeout")), () => Promise.resolve(new Response("x", { status: 500 }))]) {
+      vi.stubGlobal("fetch", vi.fn().mockImplementation(reply));
+      const response = await onRequest(context("/product/skyline-tee", "Googlebot/2.1"));
+      const html = await response.text();
+      expect(response.status).toBe(200);
+      expect(html).toContain('<link rel="canonical" href="https://trynext.shop/product/skyline-tee" />');
+      expect(response.headers.get("Cache-Control")).toBe("no-store");
+    }
     vi.unstubAllGlobals();
   });
 });

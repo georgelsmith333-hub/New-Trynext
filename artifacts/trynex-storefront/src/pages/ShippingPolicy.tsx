@@ -3,15 +3,20 @@ import { Footer } from "@/components/layout/Footer";
 import { SEOHead } from "@/components/SEOHead";
 import { Truck, Clock, MapPin, Package, ShieldCheck, AlertCircle } from "lucide-react";
 import { motion } from "framer-motion";
+import { useSiteSettings } from "@/context/SiteSettingsContext";
 
 const SHIPPING_ZONES = [
-  { zone: "Dhaka City", time: "24 hours", cost: "৳60" },
-  { zone: "Dhaka Division", time: "24 hours", cost: "৳80" },
-  { zone: "Chittagong Division", time: "24 hours", cost: "৳100" },
-  { zone: "Other Divisions", time: "24 hours", cost: "৳100" },
+  { zone: "Dhaka City", time: "24 hours" },
+  { zone: "Dhaka Division", time: "24 hours" },
+  { zone: "Chittagong Division", time: "24 hours" },
+  { zone: "Other Divisions", time: "24 hours" },
 ];
 
 export default function ShippingPolicy() {
+  // Checkout charges one flat fee from Site Settings, so show that same fee.
+  const { shippingCost, freeShippingThreshold } = useSiteSettings();
+  const fee = `৳${(shippingCost || 100).toLocaleString("en-BD")}`;
+  const freeAbove = `৳${(freeShippingThreshold || 1500).toLocaleString("en-BD")}`;
   return (
     <div className="min-h-screen flex flex-col bg-white">
       <SEOHead
@@ -34,7 +39,7 @@ export default function ShippingPolicy() {
             </span>
             <h1 className="section-heading mt-4">Shipping Policy</h1>
             <p className="text-gray-500 mt-4 max-w-2xl">
-              We deliver to all 64 districts of Bangladesh. Orders above ৳1,500 qualify for free shipping.
+              We deliver to all 64 districts of Bangladesh. Orders above {freeAbove} qualify for free shipping.
             </p>
           </motion.div>
 
@@ -57,14 +62,14 @@ export default function ShippingPolicy() {
                       <tr key={z.zone} className={i % 2 === 0 ? "bg-white" : "bg-gray-50/50"}>
                         <td className="px-5 py-3.5 font-semibold text-gray-800">{z.zone}</td>
                         <td className="px-5 py-3.5 text-gray-600">{z.time}</td>
-                        <td className="px-5 py-3.5 font-bold text-orange-600">{z.cost}</td>
+                        <td className="px-5 py-3.5 font-bold text-orange-600">{fee}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
               <p className="mt-3 text-sm text-green-600 font-bold flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4" /> Free shipping on all orders above ৳1,500
+                <ShieldCheck className="w-4 h-4" /> Free shipping on all orders above {freeAbove}
               </p>
             </section>
 
