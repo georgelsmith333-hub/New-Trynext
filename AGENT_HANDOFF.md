@@ -6889,3 +6889,4 @@ Verification: storefront typecheck clean; 284/284 tests pass;
 - **Last completed:** removed `aggregateRating` from the bot product prerender in both `_middleware.ts` copies; moved the fixed-page crawler block inside `#root`. PR #166 is merged and live.
 - **Remaining work:** the other items of Manus's SEO audit (PR #167).
 - **Verification:** storefront suite 309 passed, `tsc` clean. Details in `claude/reports.md`.
+- **Also in this hotfix:** the three editorial blog guides returned 404 to search bots since PR #164; bots now reach `functions/blog/[[slug]].ts` through `next()`.

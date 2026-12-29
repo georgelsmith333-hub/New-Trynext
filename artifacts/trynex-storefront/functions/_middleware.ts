@@ -24,6 +24,7 @@
 // The verified custom domain is the canonical public origin. The Pages
 // hostname remains available as a compatibility URL, but must not win SEO.
 import { resolveOrigins } from "./gateway-config";
+import { getEditorialGuide } from "../src/content/editorialGuides";
 import { botContentBlock, resolveStaticPage } from "../src/content/staticPageMeta";
 
 const SITE_URL = "https://trynext.shop";
@@ -314,7 +315,10 @@ export const onRequest: PagesFunction<{ API_URL: string }> = async ({ request, e
     });
   }
 
-  if (isBot(ua) && COMMERCE_CATEGORY_PATHS.has(path)) return next();
+  // Editorial guides are code, not database posts. Looking them up in the API
+  // answers 404, which told search engines these live pages were gone.
+  const isGuide = path.startsWith("/blog/") && Boolean(getEditorialGuide(path.slice("/blog/".length)));
+  if (isBot(ua) && (COMMERCE_CATEGORY_PATHS.has(path) || isGuide)) return next();
 
   const productMatch = path.match(/^\/product\/([^/]+)$/);
   const blogMatch = path.match(/^\/blog\/([^/]+)$/);

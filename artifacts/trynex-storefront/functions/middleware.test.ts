@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { EDITORIAL_GUIDES } from "../src/content/editorialGuides";
 import { injectMeta, isKnownAppPath, onRequest, setNoindexMeta } from "./_middleware";
 
 const baseHtml = `<!doctype html><html><head>
@@ -183,5 +184,19 @@ describe("public crawler and route hardening", () => {
     expect(html).toContain('"@type":"Product"');
     expect(html).not.toContain("aggregateRating");
     expect(html).not.toContain("ratingValue");
+  });
+
+  it("sends search bots to the guide renderer instead of a database 404", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response("not found", { status: 404 }));
+    vi.stubGlobal("fetch", fetchMock);
+    expect(EDITORIAL_GUIDES.length).toBeGreaterThan(0);
+    for (const guide of EDITORIAL_GUIDES) {
+      const ctx = context(`/blog/${guide.slug}`, "Googlebot/2.1");
+      const rendered = new Response("guide", { status: 200 });
+      ctx.next = vi.fn().mockResolvedValue(rendered);
+      expect(await onRequest(ctx), guide.slug).toBe(rendered);
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
   });
 });
