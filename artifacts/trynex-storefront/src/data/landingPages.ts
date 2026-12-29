@@ -35,9 +35,9 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
       "Design your own custom t-shirt in Bangladesh. Premium cotton, unlimited color & print options. Fast delivery to Dhaka & all 64 districts. Pay via bKash or Nagad — just 25% in advance.",
     keywords:
       "custom t-shirt bangladesh, কাস্টম টি-শার্ট বাংলাদেশ, custom tshirt dhaka, personalized tshirt bd, custom print tshirt bangladesh, design your own tshirt bangladesh, oversized tshirt bangladesh, bulk tshirt printing dhaka",
-    heroTag: "Bangladesh's #1 Custom T-Shirt Brand",
+    heroTag: "Custom T-Shirts, Made for You",
     intro:
-      "Looking for the best custom t-shirt in Bangladesh? Trynext Lifestyle lets you design exactly what you want — your name, your artwork, your team logo, or any photo — printed on premium 100% cotton tees. Whether you need 1 piece for a birthday gift or 500 pieces for a corporate event, we deliver to every corner of Bangladesh.",
+      "Looking for a custom t-shirt in Bangladesh? Trynext Lifestyle lets you design exactly what you want — your name, your artwork, your team logo, or any photo — printed on premium 100% cotton tees. Whether you need 1 piece for a birthday gift or 500 pieces for a corporate event, we deliver to every corner of Bangladesh.",
     tagFilter: "t-shirt",
     faqs: [
       {
@@ -62,14 +62,14 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
       },
       {
         q: "How much does a custom t-shirt cost in Bangladesh?",
-        a: "Custom t-shirts at Trynext start from ৳399. Price depends on design complexity, quantity, and fabric type. Visit our shop to see current pricing.",
+        a: "Custom t-shirts at Trynext start from ৳499. Price depends on design complexity, quantity, and fabric type. Visit our shop to see current pricing.",
       },
     ],
     ctaLabel: "Shop Custom T-Shirts",
     ctaHref: "/products?category=t-shirts",
     relatedPages: [
       { label: "Custom Hoodie Bangladesh", href: "/custom-hoodie-bangladesh" },
-      { label: "Custom Mug Bangladesh", href: "/custom-mug-bangladesh" },
+      { label: "Custom Mugs Bangladesh", href: "/custom-mugs-bangladesh" },
       { label: "Custom Gift Bangladesh", href: "/custom-gift-bangladesh" },
       { label: "Design Studio", href: "/design-studio" },
     ],
@@ -85,12 +85,12 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
       "custom hoodie bangladesh, কাস্টম হুডি বাংলাদেশ, oversized hoodie bangladesh, custom printed hoodie dhaka, couple hoodie bangladesh, corporate hoodie bangladesh, bulk hoodie printing bd",
     heroTag: "Premium Custom Hoodies — Delivered Across Bangladesh",
     intro:
-      "Trynext Lifestyle makes Bangladesh's finest custom hoodies. Choose from our premium heavyweight 340GSM fleece — warm, soft, and built to last — then personalize it with your design, name, couple print, or brand logo. Perfect for team uniforms, corporate gifting, or as a statement fashion piece.",
+      "Trynext Lifestyle makes custom hoodies in Bangladesh. Choose from our premium heavyweight 340GSM fleece — warm, soft, and built to last — then personalize it with your design, name, couple print, or brand logo. Perfect for team uniforms, corporate gifting, or as a statement fashion piece.",
     tagFilter: "hoodie",
     faqs: [
       {
         q: "What GSM is your custom hoodie in Bangladesh?",
-        a: "Our hoodies use 340GSM premium fleece — heavyweight and warm, significantly better than the 280GSM hoodies sold elsewhere in Bangladesh.",
+        a: "Our hoodies use 340GSM premium fleece — heavyweight and warm.",
       },
       {
         q: "Can I get matching couple hoodies in Bangladesh?",
@@ -102,7 +102,7 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
       },
       {
         q: "How is a custom hoodie priced in Bangladesh?",
-        a: "Custom hoodies at Trynext start from ৳899. Pricing includes the hoodie and custom printing. No hidden charges.",
+        a: "Custom hoodies at Trynext start from ৳1,299. Pricing includes the hoodie and custom printing. No hidden charges.",
       },
       {
         q: "What printing styles are available for hoodies?",
@@ -124,10 +124,10 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
     h1: "Custom Gift Bangladesh",
     seoTitle: "Custom Gift Bangladesh — Personalized Gifts Delivered | Trynext",
     description:
-      "Bangladesh's #1 personalized gift shop. Custom t-shirts, mugs, hoodies, caps & hampers. Photo printing, name engraving. Fast delivery Dhaka & all 64 districts.",
+      "Personalized gifts in Bangladesh. Custom t-shirts, mugs, hoodies, caps & hampers. Photo printing, name engraving. Fast delivery Dhaka & all 64 districts.",
     keywords:
       "custom gift bangladesh, কাস্টম গিফট বাংলাদেশ, personalized gift dhaka, customized gift bd, custom photo gift bangladesh, unique gift idea bangladesh, gift shop dhaka, birthday gift bangladesh, anniversary gift bd",
-    heroTag: "Bangladesh's #1 Personalized Gift Shop",
+    heroTag: "Personalized Gifts, Made to Order",
     intro:
       "Give a gift that can't be found in any store. Trynext Lifestyle creates personalized gifts in Bangladesh — from photo mugs and custom t-shirts to premium gift hampers — each made uniquely for the person you care about. Whether it's a birthday, anniversary, graduation, or Eid gift, we make it special.",
     tagFilter: "gift",
@@ -146,7 +146,7 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
       },
       {
         q: "What is the minimum budget for a custom gift from Trynext?",
-        a: "Custom gifts start from ৳399 for a printed mug or t-shirt. Hamper packages start from ৳1,499.",
+        a: "Custom gifts start from ৳399 for a printed mug. Hamper packages start from ৳1,499.",
       },
       {
         q: "Do you ship custom gifts outside Dhaka?",
@@ -207,50 +207,6 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
     ],
   },
 
-  "custom-mug-bangladesh": {
-    slug: "custom-mug-bangladesh",
-    h1: "Custom Mug Bangladesh",
-    seoTitle: "Custom Mug Bangladesh — Photo & Name Printed Mugs | Trynext",
-    description:
-      "Personalized custom mugs in Bangladesh. Photo, name & design printing. 11oz & 15oz ceramic mugs. Gift-ready packaging. Fast delivery Dhaka & all districts.",
-    keywords:
-      "custom mug bangladesh, কাস্টম মগ বাংলাদেশ, photo mug bangladesh, personalized mug dhaka, custom printed mug bd, gift mug bangladesh, couple mug bangladesh, magic mug bangladesh",
-    heroTag: "Custom Photo Mugs — Perfectly Personalized",
-    intro:
-      "A custom mug from Trynext Lifestyle is the gift people remember. Print any photo, name, special message, or artwork on a premium ceramic mug — available in 11oz everyday size or 15oz large size. Perfect for birthdays, Valentine's Day, anniversaries, or as a desk companion with your favourite motto.",
-    tagFilter: "mug",
-    faqs: [
-      {
-        q: "What types of custom mugs does Trynext offer in Bangladesh?",
-        a: "We offer 11oz standard mugs, 15oz large mugs, magic colour-changing mugs, frosted glass mugs, and travel mugs — all fully customizable.",
-      },
-      {
-        q: "Can I print a photo on a mug in Bangladesh?",
-        a: "Yes. Send us any high-resolution photo and we'll print it beautifully on your mug. Photos print best at 300DPI or higher resolution.",
-      },
-      {
-        q: "Are the custom mugs dishwasher-safe?",
-        a: "Our standard mugs are hand-wash recommended for best longevity of print. For dishwasher use, we suggest our sublimation-coated premium mugs.",
-      },
-      {
-        q: "How much does a custom photo mug cost in Bangladesh?",
-        a: "Custom mugs start from ৳399 including full-color printing. Gift box packaging is available for an additional charge.",
-      },
-      {
-        q: "How fast is mug delivery in Bangladesh?",
-        a: "Custom mugs are ready in 24–48 hours and delivered within 3–5 business days anywhere in Bangladesh. Same-day Dhaka delivery available.",
-      },
-    ],
-    ctaLabel: "Shop Custom Mugs",
-    ctaHref: "/products?category=mugs",
-    relatedPages: [
-      { label: "Custom Gift Bangladesh", href: "/custom-gift-bangladesh" },
-      { label: "Birthday Gift Bangladesh", href: "/birthday-gift-bangladesh" },
-      { label: "Custom T-Shirt Bangladesh", href: "/custom-tshirt-bangladesh" },
-      { label: "Design Studio", href: "/design-studio" },
-    ],
-  },
-
   "birthday-gift-bangladesh": {
     slug: "birthday-gift-bangladesh",
     h1: "Birthday Gift Bangladesh",
@@ -282,14 +238,14 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
       },
       {
         q: "What is the price range for birthday gifts at Trynext?",
-        a: "Birthday gifts range from ৳399 (custom mug or t-shirt) to ৳3,999+ for premium hamper packages. Something for every budget.",
+        a: "Birthday gifts start from ৳399 for a custom mug, and gift hampers start from ৳1,499. Something for every budget.",
       },
     ],
     ctaLabel: "Shop Birthday Gifts",
     ctaHref: "/products",
     relatedPages: [
       { label: "Custom Gift Bangladesh", href: "/custom-gift-bangladesh" },
-      { label: "Custom Mug Bangladesh", href: "/custom-mug-bangladesh" },
+      { label: "Custom Mugs Bangladesh", href: "/custom-mugs-bangladesh" },
       { label: "Gift Hampers", href: "/hampers" },
       { label: "Corporate Gift Dhaka", href: "/corporate-gift-dhaka" },
     ],
@@ -300,7 +256,7 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
     h1: "Custom Cap Bangladesh",
     seoTitle: "Custom Cap Bangladesh — Personalized Caps with Name & Logo | Trynext Lifestyle",
     description:
-      "Custom caps in Bangladesh with your name, logo or design. Gifts, team and brand caps. Fast delivery to Dhaka & all 64 districts. bKash, Nagad & COD accepted.",
+      "Custom caps in Bangladesh with your name, logo or design. Gifts, team and brand caps. Fast delivery to Dhaka & all 64 districts. Pay via bKash or Nagad, or 25% in advance with the rest on delivery.",
     keywords:
       "custom cap bangladesh, কাস্টম ক্যাপ বাংলাদেশ, personalized cap dhaka, custom logo cap bd, branded cap bangladesh, team cap bangladesh",
     heroTag: "Caps Made With Your Design",
@@ -323,7 +279,7 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
       },
       {
         q: "Which payment methods do you accept for caps?",
-        a: "You can pay with bKash, Nagad or cash on delivery. Cash on delivery orders need a small advance payment to confirm the order.",
+        a: "You can pay with bKash, Nagad or cash on delivery. Cash on delivery orders need a 25% advance to confirm the order.",
       },
       {
         q: "Are custom caps good for corporate gifts?",
@@ -345,7 +301,7 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
     h1: "Custom Long Sleeve T-Shirt Bangladesh",
     seoTitle: "Custom Long Sleeve T-Shirt Bangladesh — Design Your Own | Trynext Lifestyle",
     description:
-      "Custom long sleeve t-shirts in Bangladesh with your name, photo or design. No minimum order. Fast delivery to Dhaka & all 64 districts. bKash, Nagad & COD accepted.",
+      "Custom long sleeve t-shirts in Bangladesh with your name, photo or design. No minimum order. Fast delivery to Dhaka & all 64 districts. Pay via bKash or Nagad, or 25% in advance with the rest on delivery.",
     keywords:
       "custom long sleeve bangladesh, কাস্টম ফুল স্লিভ টি-শার্ট, long sleeve t-shirt bd, personalized full sleeve tshirt dhaka, custom full sleeve bangladesh",
     heroTag: "Long Sleeve Tees, Your Design",
@@ -368,7 +324,7 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
       },
       {
         q: "Which payment methods can I use?",
-        a: "You can pay with bKash, Nagad or cash on delivery. Cash on delivery orders need a small advance payment to confirm the order.",
+        a: "You can pay with bKash, Nagad or cash on delivery. Cash on delivery orders need a 25% advance to confirm the order.",
       },
       {
         q: "How do I choose the right size?",

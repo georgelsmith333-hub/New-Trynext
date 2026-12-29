@@ -659,3 +659,17 @@ Alternative if the owner prefers a fresh start: close #151 only after a replacem
 **Fixed:** the bot prerender no longer emits any rating. The product page still adds one from approved reviews only. The fixed-page crawler block (PR #166) now sits inside `#root`, so the app replaces it instead of rendering beside it.
 **Owner follow-up:** the `rating` and `review_count` columns of products 1-8 hold seeded numbers (for example 203 reviews on product 5) with no reviews behind them. They are not shown to customers by the code checked here; clearing them is a data change and needs approval.
 **Also fixed (same hotfix):** the three editorial guides (`/blog/how-to-design-a-custom-photo-mug`, `/blog/custom-mug-gift-ideas-for-couples`, `/blog/custom-drinkware-gifts-in-bangladesh`) returned 404 with noindex to search bots, live-observed on 2026-12-29. PR #164 caused it: the middleware looked them up in the blog API, but they are code, not posts. Bots now reach their renderer. They are in the sitemap, so ask Google to re-index these three in Search Console.
+
+## Claude report — SEO audit follow-up (PR #167) — 2026-12-29
+**Method:** a sweep of all 128 sitemap addresses as Googlebot, against the live site and then against this change running in the real Cloudflare Pages runtime locally. Live before: 108 with a problem. After: 0 unexplained.
+**By audit item:**
+1. *Competing mug pages:* `/custom-mug-bangladesh` now moves permanently (301) to `/custom-mugs-bangladesh`; links, sitemap and route list updated. Reversible by removing one line in `MOVED_PATHS`.
+2. *Crawler HTML for mugs/drinkware:* verified live, correct since PR #163.
+3. *Verified facts only:* removed "#1", "best", "finest" and a comparison with competitors; starting prices now match the live catalogue; `llms.txt` no longer promises international shipping (the FAQ and checkout are Bangladesh only); the shipping page listed fees of 60/80/100 taka by zone while checkout charges a flat 100, so it now shows the real setting. Facts that need the owner are N16.
+4. *Corporate route:* `/corporate-gift-dhaka` exists; its terms are unverified (N16.6). No new page.
+5. *Photo/name/couple/birthday/magic mug pages:* not created. The catalogue has too few distinct products for them; they would be the thin pages the audit warns against.
+6. *Internal links:* crawlers now get heading, text and links on landing, product, blog and fixed pages, not only tags.
+7. *Schema:* invented ratings removed (hotfix PR #168).
+**Claude's own mistakes found by the sweep and fixed:** long-sleeve category tags used an address the shop does not have (the hero and homepage links had the same wrong address, so they showed every product); products with accented names returned 404 to bots since PR #164; a slow API gave bots the homepage's canonical.
+**Tests:** storefront 321, API 302 passed; type checks and both builds pass; browser check at phone width.
+**Not claimed:** any ranking or indexing effect.

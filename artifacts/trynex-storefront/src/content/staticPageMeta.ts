@@ -23,10 +23,10 @@ const PAGES: Record<string, { title: string; description: string; h1: string }> 
     description: "Browse custom T-shirts, hoodies, long sleeves, caps and mugs from Trynext Lifestyle. Design your own with delivery across Bangladesh.",
     h1: "Shop Custom Apparel and Gifts",
   },
-  "/blog": {
-    title: "Trynext Blog | Custom Gift & Design Guides in Bangladesh",
-    description: "Read practical guides to custom mug design, personalized gifts and drinkware from Trynext Lifestyle in Bangladesh.",
-    h1: "Trynext Blog",
+  "/sale": {
+    title: `Sale | Custom Apparel & Gifts | ${SITE}`,
+    description: "Current sale prices on custom apparel and gifts from Trynext Lifestyle, delivered across Bangladesh.",
+    h1: "Sale",
   },
   "/faq": {
     title: `FAQ — Frequently Asked Questions | ${SITE}`,
@@ -40,7 +40,7 @@ const PAGES: Record<string, { title: string; description: string; h1: string }> 
   },
   "/contact": {
     title: `Contact Us | ${SITE}`,
-    description: "Get in touch with Trynext Lifestyle — Bangladesh's #1 custom apparel brand. We're here to help with orders, custom designs, and any queries.",
+    description: "Get in touch with Trynext Lifestyle, custom apparel and gifts in Bangladesh. We're here to help with orders, custom designs, and any queries.",
     h1: "Contact Trynext Lifestyle",
   },
   "/size-guide": {
@@ -50,7 +50,7 @@ const PAGES: Record<string, { title: string; description: string; h1: string }> 
   },
   "/hampers": {
     title: "Gift Hampers | Premium Curated Gifts Bangladesh | উপহার হ্যাম্পার",
-    description: "Premium curated gift hampers from Bangladesh's #1 lifestyle brand. Birthday, anniversary, corporate gifts, and build-your-own bundles. কাস্টম গিফট বাংলাদেশ, gift hamper Dhaka.",
+    description: "Premium curated gift hampers from Trynext Lifestyle in Bangladesh. Birthday, anniversary, corporate gifts, and build-your-own bundles. কাস্টম গিফট বাংলাদেশ, gift hamper Dhaka.",
     h1: "Gift Hampers",
   },
   "/shipping-policy": {
@@ -85,13 +85,15 @@ const PAGES: Record<string, { title: string; description: string; h1: string }> 
   },
 };
 
-// Category links the shop and sitemap use. Water bottles are deliberately not
-// listed: they keep the generic shop metadata (customer hold).
+// Category addresses exactly as the live shop and sitemap use them. Bottles are
+// described as catalogue items only: custom bottle orders are on hold.
 const CATEGORIES: Record<string, { name: string; description: string }> = {
   "t-shirts": { name: "Custom T-Shirts", description: "Design your own custom T-shirt with Trynext Lifestyle. Premium cotton tees with name, photo or artwork printing and delivery across Bangladesh." },
-  "long-sleeves": { name: "Custom Long Sleeve T-Shirts", description: "Custom long sleeve T-shirts with your name, photo or design from Trynext Lifestyle, delivered across Bangladesh." },
+  "long-sleeve-shirts": { name: "Custom Long Sleeve T-Shirts", description: "Custom long sleeve T-shirts with your name, photo or design from Trynext Lifestyle, delivered across Bangladesh." },
   hoodies: { name: "Custom Hoodies", description: "Custom hoodies with your name, logo or artwork from Trynext Lifestyle, delivered across Bangladesh." },
   caps: { name: "Custom Caps", description: "Custom caps with your name, logo or design from Trynext Lifestyle, delivered across Bangladesh." },
+  "water-bottles": { name: "Water Bottles", description: "Water bottles from the Trynext Lifestyle catalogue, delivered across Bangladesh." },
+  "custom-orders": { name: "Custom Orders", description: "Custom sets and special orders from Trynext Lifestyle, delivered across Bangladesh." },
   mugs: { name: "Custom Mugs", description: "Personalized mugs with your photo, name or design from Trynext Lifestyle, delivered across Bangladesh." },
 };
 
@@ -147,8 +149,50 @@ const LINKS: [string, string][] = [
 const escapeHtml = (value: string) =>
   value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+const mainLinks = (siteUrl: string) =>
+  `<nav aria-label="Main pages"><ul>${LINKS.map(([label, href]) => `<li><a href="${siteUrl}${href}">${escapeHtml(label)}</a></li>`).join("")}</ul></nav>`;
+
 /** Plain, crawlable page heading, summary and the same main links the site header and footer carry. */
-export function botContentBlock(page: StaticPageMeta, siteUrl: string): string {
-  const items = LINKS.map(([label, href]) => `<li><a href="${siteUrl}${href}">${escapeHtml(label)}</a></li>`).join("");
-  return `<main data-prerendered="1"><h1>${escapeHtml(page.h1)}</h1><p>${escapeHtml(page.description)}</p><nav aria-label="Main pages"><ul>${items}</ul></nav></main>`;
+export function botContentBlock(page: Pick<StaticPageMeta, "h1" | "description">, siteUrl: string): string {
+  return `<main data-prerendered="1"><h1>${escapeHtml(page.h1)}</h1><p>${escapeHtml(page.description)}</p>${mainLinks(siteUrl)}</main>`;
+}
+
+/** Heading, intro and links of a keyword landing page, as the page itself shows them. */
+export function landingContentBlock(
+  page: { h1: string; intro: string; ctaLabel: string; ctaHref: string; relatedPages: { label: string; href: string }[] },
+  siteUrl: string,
+): string {
+  const absolute = (href: string) => escapeHtml(href.startsWith("/") ? `${siteUrl}${href}` : href);
+  const related = page.relatedPages.map((l) => `<li><a href="${absolute(l.href)}">${escapeHtml(l.label)}</a></li>`).join("");
+  return `<main data-prerendered="1"><h1>${escapeHtml(page.h1)}</h1><p>${escapeHtml(page.intro)}</p><p><a href="${absolute(page.ctaHref)}">${escapeHtml(page.ctaLabel)}</a></p><ul>${related}</ul>${mainLinks(siteUrl)}</main>`;
+}
+
+const plainText = (value: unknown) =>
+  String(value ?? "").replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+
+const taka = (value: unknown) => {
+  const amount = Number(value);
+  return value != null && value !== "" && Number.isFinite(amount) && amount > 0 ? `৳${amount.toLocaleString("en-US")}` : "";
+};
+
+/** Name, picture, price, stock and description of a product, from live catalogue data only. */
+export function productContentBlock(
+  product: { name?: string; description?: string | null; price?: unknown; discountPrice?: unknown; stock?: number | null; imageUrl?: string | null },
+  siteUrl: string,
+): string {
+  const name = product.name || "Custom product";
+  const image = product.imageUrl && /^(https?:\/\/|\/)/.test(product.imageUrl)
+    ? `<img src="${escapeHtml(product.imageUrl.startsWith("/") ? siteUrl + product.imageUrl : product.imageUrl)}" alt="${escapeHtml(name)}">`
+    : "";
+  const price = taka(product.discountPrice) || taka(product.price);
+  return `<main data-prerendered="1"><h1>${escapeHtml(name)}</h1>${image}<p>${price ? `Price: ${price}. ` : ""}${Number(product.stock) > 0 ? "In stock." : "Out of stock."}</p><p>${escapeHtml(plainText(product.description))}</p>${mainLinks(siteUrl)}</main>`;
+}
+
+/** Title and readable text of a published blog post. */
+export function blogContentBlock(post: { title?: string; excerpt?: string | null; content?: string | null }, siteUrl: string): string {
+  const paragraphs = String(post.content ?? "")
+    .split(/<\/(?:p|h[1-6]|li|blockquote|tr)>|\n{2,}/i)
+    .map(plainText).filter(Boolean)
+    .map((text) => `<p>${escapeHtml(text)}</p>`).join("");
+  return `<main data-prerendered="1"><h1>${escapeHtml(post.title || "Trynext blog")}</h1><p>${escapeHtml(plainText(post.excerpt))}</p>${paragraphs}${mainLinks(siteUrl)}</main>`;
 }

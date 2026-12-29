@@ -150,7 +150,7 @@ export default function SalePage() {
     <div className="min-h-screen flex flex-col bg-gray-50">
       <SEOHead
         title={salePageTitle || "Mega Sale — Up to 50% Off"}
-        description={salePageSubtitle || "Bangladesh's best custom apparel at unbeatable prices. Limited time sale."}
+        description={salePageSubtitle || "Custom apparel at sale prices. Limited time sale."}
         canonical="/sale"
       />
       <Navbar />
@@ -189,7 +189,7 @@ export default function SalePage() {
             transition={{ delay: 0.2 }}
             className="text-white/85 text-lg max-w-xl mx-auto"
           >
-            {salePageSubtitle || "Bangladesh's best custom apparel at unbeatable prices."}
+            {salePageSubtitle || "Custom apparel at sale prices."}
           </motion.p>
 
           {hasCountdown && (

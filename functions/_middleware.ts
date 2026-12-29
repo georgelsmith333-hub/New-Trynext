@@ -24,7 +24,8 @@
 import { onRequest as apiGatewayOnRequest } from "./api/[[catchall]]";
 import { resolveOrigins } from "./gateway-config";
 import { getEditorialGuide } from "../artifacts/trynex-storefront/src/content/editorialGuides";
-import { botContentBlock, resolveStaticPage } from "../artifacts/trynex-storefront/src/content/staticPageMeta";
+import { blogContentBlock, botContentBlock, landingContentBlock, productContentBlock, resolveStaticPage } from "../artifacts/trynex-storefront/src/content/staticPageMeta";
+import { LANDING_PAGES } from "../artifacts/trynex-storefront/src/data/landingPages";
 
 // The verified custom domain is the canonical public origin. The Pages
 // hostname remains available as a compatibility URL, but must not win SEO.
@@ -58,49 +59,14 @@ const DESIGN_STUDIO_META = {
   description: "Create a custom apparel design with your own photo, text, and options in Trynext Lifestyle's Design Studio.",
 };
 
-/* ── Keyword landing page static meta ───────────────────────────────────── */
-const KEYWORD_PAGES: Record<string, { title: string; description: string; keywords: string }> = {
-  "custom-tshirt-bangladesh": {
-    title: "Custom T-Shirt Bangladesh — Design Your Own Tee | Trynext Lifestyle",
-    description: "Design your own custom t-shirt in Bangladesh. Premium cotton, unlimited color & print options. Fast delivery to Dhaka & all 64 districts. bKash, Nagad, COD accepted.",
-    keywords: "custom t-shirt bangladesh, কাস্টম টি-শার্ট বাংলাদেশ, custom tshirt dhaka, personalized tshirt bd, bulk tshirt printing dhaka",
-  },
-  "custom-hoodie-bangladesh": {
-    title: "Custom Hoodie Bangladesh — Premium Oversized Hoodies | Trynext Lifestyle",
-    description: "Premium custom hoodies in Bangladesh. Oversized 340GSM fleece. Name, logo, or photo printing. Fast delivery Dhaka & all districts. bKash, COD accepted.",
-    keywords: "custom hoodie bangladesh, কাস্টম হুডি বাংলাদেশ, oversized hoodie bangladesh, couple hoodie bangladesh, corporate hoodie bd",
-  },
-  "custom-gift-bangladesh": {
-    title: "Custom Gift Bangladesh — Personalized Gifts Delivered | Trynext Lifestyle",
-    description: "Bangladesh's #1 personalized gift shop. Custom t-shirts, mugs, hoodies, caps & hampers. Fast delivery to Dhaka & all 64 districts. Gift wrapping available.",
-    keywords: "custom gift bangladesh, কাস্টম গিফট বাংলাদেশ, personalized gift dhaka, customized gift bd, unique gift idea bangladesh",
-  },
-  "corporate-gift-dhaka": {
-    title: "Corporate Gift Dhaka — Bulk Branded Gifts for Companies | Trynext Lifestyle",
-    description: "Premium corporate gifts in Dhaka & across Bangladesh. Branded t-shirts, mugs, hoodies, caps with company logo. Bulk discounts. Tax invoice provided.",
-    keywords: "corporate gift dhaka, corporate gift bangladesh, branded gift dhaka, bulk custom gift dhaka, promotional gift bangladesh",
-  },
-  "custom-mug-bangladesh": {
-    title: "Custom Mug Bangladesh — Photo & Name Printed Mugs | Trynext Lifestyle",
-    description: "Personalized custom mugs in Bangladesh. Photo, name & design printing. 11oz & 15oz ceramic mugs. Gift-ready packaging. Fast delivery Dhaka & all districts.",
-    keywords: "custom mug bangladesh, কাস্টম মগ বাংলাদেশ, photo mug bangladesh, personalized mug dhaka, couple mug bangladesh",
-  },
-  "custom-cap-bangladesh": {
-    title: "Custom Cap Bangladesh — Personalized Caps with Name & Logo | Trynext Lifestyle",
-    description: "Custom caps in Bangladesh with your name, logo or design. Gifts, team and brand caps. Fast delivery to Dhaka & all 64 districts. bKash, Nagad & COD accepted.",
-    keywords: "custom cap bangladesh, কাস্টম ক্যাপ বাংলাদেশ, personalized cap dhaka, custom logo cap bd, branded cap bangladesh, team cap bangladesh",
-  },
-  "custom-long-sleeve-bangladesh": {
-    title: "Custom Long Sleeve T-Shirt Bangladesh — Design Your Own | Trynext Lifestyle",
-    description: "Custom long sleeve t-shirts in Bangladesh with your name, photo or design. No minimum order. Fast delivery to Dhaka & all 64 districts. bKash, Nagad & COD accepted.",
-    keywords: "custom long sleeve bangladesh, কাস্টম ফুল স্লিভ টি-শার্ট, long sleeve t-shirt bd, personalized full sleeve tshirt dhaka, custom full sleeve bangladesh",
-  },
-  "birthday-gift-bangladesh": {
-    title: "Birthday Gift Bangladesh — Unique Personalized Birthday Gifts | Trynext Lifestyle",
-    description: "Best birthday gift ideas in Bangladesh. Personalized t-shirts, mugs, hoodies, hampers with name & photo. Gift wrapping. Fast delivery Dhaka & all districts.",
-    keywords: "birthday gift bangladesh, জন্মদিনের উপহার বাংলাদেশ, birthday gift dhaka, unique birthday gift bd, custom birthday tshirt bangladesh",
-  },
-};
+// Old address of the mug landing page. It competed with the fuller
+// /custom-mugs-bangladesh page for the same searches, so it moved there for good.
+const MOVED_PATHS: Record<string, string> = { "/custom-mug-bangladesh": "/custom-mugs-bangladesh" };
+
+// Put crawler text inside #root so the app replaces it when it starts.
+function withRootContent(html: string, content: string): string {
+  return html.replace('<div id="root">', () => `<div id="root">${content}`);
+}
 
 const BOT_PATTERNS = [
   "googlebot", "bingbot", "slurp", "duckduckbot", "baiduspider",
@@ -210,7 +176,7 @@ function buildProductHtml(html: string, product: any, slug: string): string {
     `Buy ${name} from Trynext Lifestyle. Premium quality, fast delivery across Bangladesh.`;
   const price = String(product.discountPrice || product.price || "");
   const image = product.imageUrl || DEFAULT_OG;
-  const pageUrl = `${SITE_URL}/product/${slug}`;
+  const pageUrl = `${SITE_URL}/product/${encodeURIComponent(slug)}`;
 
   return injectMeta(html, {
     title: `${name} | Trynext Lifestyle`,
@@ -255,7 +221,7 @@ function buildBlogHtml(html: string, post: any, slug: string): string {
   const title = post.title || "Blog Post";
   const desc = post.excerpt || `Read "${title}" on Trynext Lifestyle blog.`;
   const image = post.imageUrl || DEFAULT_OG;
-  const pageUrl = `${SITE_URL}/blog/${slug}`;
+  const pageUrl = `${SITE_URL}/blog/${encodeURIComponent(slug)}`;
   const author = post.author || "Trynext Lifestyle";
   const tags: string[] = Array.isArray(post.tags) ? post.tags : [];
 
@@ -311,6 +277,12 @@ export const onRequest: PagesFunction<{ API_URL: string }> = async (context) => 
 
   const ua = request.headers.get("user-agent") || "";
 
+  if (Object.hasOwn(MOVED_PATHS, path)) {
+    const target = new URL(request.url);
+    target.pathname = MOVED_PATHS[path];
+    return Response.redirect(target.toString(), 301);
+  }
+
   // Do not let the Pages catch-all rewrite manufacture a 200 homepage for a
   // typo. API requests and file-like paths have their own handlers.
   if (!path.startsWith("/api/") && !path.includes(".") && !isKnownAppPath(path)) {
@@ -329,12 +301,12 @@ export const onRequest: PagesFunction<{ API_URL: string }> = async (context) => 
   // Editorial guides are code, not database posts. Looking them up in the API
   // answers 404, which told search engines these live pages were gone.
   const isGuide = path.startsWith("/blog/") && Boolean(getEditorialGuide(path.slice("/blog/".length)));
-  if (isBot(ua) && (COMMERCE_CATEGORY_PATHS.has(path) || isGuide)) return next();
+  if (isBot(ua) && (COMMERCE_CATEGORY_PATHS.has(path) || path === "/blog" || isGuide)) return next();
 
   const productMatch = path.match(/^\/product\/([^/]+)$/);
   const blogMatch = path.match(/^\/blog\/([^/]+)$/);
   const keywordSlug = path.replace(/^\//, "");
-  const keywordPage = KEYWORD_PAGES[keywordSlug];
+  const keywordPage = Object.hasOwn(LANDING_PAGES, keywordSlug) ? LANDING_PAGES[keywordSlug] : undefined;
   // Fixed pages (/faq, /about, /products ...): search bots get their own tags,
   // heading and links instead of the homepage shell.
   const staticPage = isBot(ua) && !productMatch && !blogMatch && !keywordPage
@@ -374,14 +346,14 @@ export const onRequest: PagesFunction<{ API_URL: string }> = async (context) => 
     const baseHtml = await baseRes.text();
     try {
       const canonical = `${SITE_URL}${staticPage.canonical === "/" ? "/" : staticPage.canonical}`;
-      const injected = injectMeta(baseHtml, {
+      const injected = withRootContent(injectMeta(baseHtml, {
         title: staticPage.title,
         description: staticPage.description,
         canonical,
         ogType: "website",
         ogImage: DEFAULT_OG,
         jsonLd: [],
-      }).replace('<div id="root">', () => `<div id="root">${botContentBlock(staticPage, SITE_URL)}`);
+      }), botContentBlock(staticPage, SITE_URL));
       return new Response(injected, {
         status: 200,
         headers: {
@@ -402,8 +374,9 @@ export const onRequest: PagesFunction<{ API_URL: string }> = async (context) => 
     const baseHtml = await baseRes.text();
     try {
       const canonical = `${SITE_URL}/${keywordSlug}`;
-      const injected = injectMeta(baseHtml, {
-        title: keywordPage.title,
+      const title = `${keywordPage.seoTitle.replace(/ \| Trynext( Lifestyle)?$/, "")} | Trynext Lifestyle`;
+      const injected = withRootContent(injectMeta(baseHtml, {
+        title,
         description: keywordPage.description,
         canonical,
         ogType: "website",
@@ -412,12 +385,12 @@ export const onRequest: PagesFunction<{ API_URL: string }> = async (context) => 
         jsonLd: [{
           "@context": "https://schema.org",
           "@type": "CollectionPage",
-          name: keywordPage.title.split("—")[0].trim(),
+          name: keywordPage.h1,
           description: keywordPage.description,
           url: canonical,
           publisher: { "@type": "Organization", name: "Trynext Lifestyle", url: SITE_URL },
         }],
-      });
+      }), landingContentBlock(keywordPage, SITE_URL));
       return new Response(injected, {
         status: 200,
         headers: {
@@ -432,7 +405,11 @@ export const onRequest: PagesFunction<{ API_URL: string }> = async (context) => 
     }
   }
 
-  const slug = (productMatch ?? blogMatch)![1];
+  // The URL is percent-encoded (caf%C3%A9). Decode first, or encoding it again
+  // for the API asks for a product that does not exist and answers 404.
+  const rawSlug = (productMatch ?? blogMatch)![1];
+  let slug = rawSlug;
+  try { slug = decodeURIComponent(rawSlug); } catch { /* malformed escape: use it as sent */ }
   const type = productMatch ? "product" : "blog";
   // API_URL (a Pages setting) wins. When it is unset, use the committed read
   // origin from gateway-config, the same one the /api proxy already uses, so
@@ -450,6 +427,16 @@ export const onRequest: PagesFunction<{ API_URL: string }> = async (context) => 
     fetchTimeout(apiUrl),
   ]);
 
+  // API slow or down: the plain shell, but never with the homepage's canonical,
+  // which would tell search engines this page is only a copy of the homepage.
+  const shellForThisPage = async () => new Response(
+    (await baseRes.text()).replace(
+      /<link rel="canonical"[^>]*>/i,
+      () => `<link rel="canonical" href="${SITE_URL}/${type}/${encodeURIComponent(slug)}" />`,
+    ),
+    { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } },
+  );
+
   // A confirmed missing detail item is a real 404, not an indexable SPA shell.
   // Other API failures retain the resilient homepage fallback for visitors.
   if (!apiRes || !apiRes.ok) {
@@ -464,19 +451,19 @@ export const onRequest: PagesFunction<{ API_URL: string }> = async (context) => 
         },
       });
     }
-    return baseRes;
+    return shellForThisPage();
   }
 
   let data: any;
-  try { data = await apiRes.json(); } catch { return baseRes; }
-  if (!data) return baseRes;
+  try { data = await apiRes.json(); } catch { return shellForThisPage(); }
+  if (!data) return shellForThisPage();
 
   const baseHtml = await baseRes.text();
 
   try {
     const injected = type === "product"
-      ? buildProductHtml(baseHtml, data, slug)
-      : buildBlogHtml(baseHtml, data, slug);
+      ? withRootContent(buildProductHtml(baseHtml, data, slug), productContentBlock(data, SITE_URL))
+      : withRootContent(buildBlogHtml(baseHtml, data, slug), blogContentBlock(data, SITE_URL));
 
     return new Response(injected, {
       status: 200,

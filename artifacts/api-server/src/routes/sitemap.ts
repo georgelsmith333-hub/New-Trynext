@@ -65,7 +65,7 @@ router.get("/sitemap.xml", async (_req, res) => {
       { loc: "/blog/custom-mug-gift-ideas-for-couples", priority: "0.7", changefreq: "monthly" },
       { loc: "/blog/custom-drinkware-gifts-in-bangladesh", priority: "0.7", changefreq: "monthly" },
       { loc: "/sale", priority: "0.8", changefreq: "daily" },
-      { loc: "/design-studio", priority: "0.7", changefreq: "monthly" },
+      // /design-studio is served noindex, so it does not belong in the sitemap.
       { loc: "/about", priority: "0.6", changefreq: "monthly" },
       { loc: "/contact", priority: "0.6", changefreq: "monthly" },
       { loc: "/faq", priority: "0.6", changefreq: "monthly" },
@@ -81,7 +81,6 @@ router.get("/sitemap.xml", async (_req, res) => {
       { loc: "/custom-hoodie-bangladesh",  priority: "0.9", changefreq: "weekly" },
       { loc: "/custom-gift-bangladesh",    priority: "0.9", changefreq: "weekly" },
       { loc: "/corporate-gift-dhaka",      priority: "0.8", changefreq: "weekly" },
-      { loc: "/custom-mug-bangladesh",     priority: "0.8", changefreq: "weekly" },
       { loc: "/custom-mugs-bangladesh",    priority: "0.9", changefreq: "weekly" },
       { loc: "/custom-drinkware-bangladesh", priority: "0.9", changefreq: "weekly" },
       { loc: "/birthday-gift-bangladesh",  priority: "0.8", changefreq: "weekly" },
@@ -123,7 +122,7 @@ router.get("/sitemap.xml", async (_req, res) => {
     for (const product of products) {
       const lastmod = formatDate(product.updatedAt) ?? latestProductLastmod;
       xml += `  <url>\n`;
-      xml += `    <loc>${SITE_URL}/product/${product.slug}</loc>\n`;
+      xml += `    <loc>${SITE_URL}/product/${encodeURIComponent(product.slug)}</loc>\n`;
       xml += `    <lastmod>${lastmod}</lastmod>\n`;
       xml += `    <changefreq>weekly</changefreq>\n`;
       xml += `    <priority>0.8</priority>\n`;
@@ -140,7 +139,7 @@ router.get("/sitemap.xml", async (_req, res) => {
       if (staticPages.some((page) => page.loc === `/blog/${post.slug}`)) continue;
       const lastmod = formatDate(post.updatedAt) ?? latestBlogLastmod;
       xml += `  <url>\n`;
-      xml += `    <loc>${SITE_URL}/blog/${post.slug}</loc>\n`;
+      xml += `    <loc>${SITE_URL}/blog/${encodeURIComponent(post.slug)}</loc>\n`;
       xml += `    <lastmod>${lastmod}</lastmod>\n`;
       xml += `    <changefreq>monthly</changefreq>\n`;
       xml += `    <priority>0.6</priority>\n`;

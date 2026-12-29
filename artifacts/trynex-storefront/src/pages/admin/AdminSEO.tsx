@@ -424,7 +424,7 @@ export default function AdminSEO() {
               { slug: "custom-hoodie-bangladesh",   keyword: "custom hoodie Bangladesh",    priority: "0.9", badge: "TOP" },
               { slug: "custom-gift-bangladesh",     keyword: "custom gift Bangladesh",      priority: "0.8", badge: null },
               { slug: "corporate-gift-dhaka",       keyword: "corporate gift Dhaka",        priority: "0.8", badge: null },
-              { slug: "custom-mug-bangladesh",      keyword: "custom mug Bangladesh",       priority: "0.8", badge: null },
+              { slug: "custom-mugs-bangladesh",     keyword: "custom mug Bangladesh",       priority: "0.8", badge: null },
               { slug: "birthday-gift-bangladesh",   keyword: "birthday gift Bangladesh",    priority: "0.8", badge: null },
             ].map(({ slug, keyword, priority, badge }) => {
               const liveUrl = `https://trynext.shop/${slug}`;

@@ -63,7 +63,7 @@ export function buildFeedItem(p: FeedProduct, categoryName: string | null): stri
   xml += `      <g:id>${escapeFeedXml(String(p.id))}</g:id>\n`;
   xml += `      <g:title>${escapeFeedXml(plainText(p.name, 150))}</g:title>\n`;
   xml += `      <g:description>${escapeFeedXml(description)}</g:description>\n`;
-  xml += `      <g:link>${escapeFeedXml(`${SITE_URL}/product/${p.slug}`)}</g:link>\n`;
+  xml += `      <g:link>${escapeFeedXml(`${SITE_URL}/product/${encodeURIComponent(p.slug)}`)}</g:link>\n`;
   xml += `      <g:image_link>${escapeFeedXml(toAbsolute(images[0]))}</g:image_link>\n`;
   for (const extra of images.slice(1, 6)) {
     xml += `      <g:additional_image_link>${escapeFeedXml(toAbsolute(extra))}</g:additional_image_link>\n`;

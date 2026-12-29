@@ -132,7 +132,7 @@ export default function KeywordLanding({ params }: { params: { slug: string } })
     "@type": "LocalBusiness",
     "@id": `${SITE_URL}/#organization`,
     name: "Trynext Lifestyle",
-    description: "Bangladesh's leading custom apparel, mug, and gifting brand. Design your own t-shirt, hoodie, or mug with fast nationwide delivery.",
+    description: "Custom apparel, mugs and gifts in Bangladesh. Design your own t-shirt, hoodie, or mug with fast nationwide delivery.",
     url: SITE_URL,
     ...(settings.phone ? { telephone: settings.phone } : {}),
     ...(settings.email ? { email: settings.email } : {}),

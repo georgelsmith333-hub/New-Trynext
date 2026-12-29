@@ -1,6 +1,6 @@
 # Trynext Lifestyle
 
-> Bangladesh's #1 premium custom print-on-demand e-commerce platform. Customers design and order custom-printed apparel, mugs, caps, and lifestyle products online, with nationwide delivery across all 64 districts of Bangladesh.
+> Custom print-on-demand apparel and gifts in Bangladesh. Customers design and order custom-printed apparel, mugs, caps, and lifestyle products online, with nationwide delivery across all 64 districts of Bangladesh.
 
 ## About
 
@@ -10,7 +10,7 @@ Trynext Lifestyle (trynext.shop) is a full-stack custom print-on-demand e-commer
 - **WhatsApp**: +8801903426915
 - **Email**: support@trynextshop.com
 - **Location**: Dhaka, Bangladesh
-- **Delivery**: All 64 districts of Bangladesh + International
+- **Delivery**: All 64 districts of Bangladesh
 
 ## Products
 
@@ -40,26 +40,26 @@ URL: https://trynext.shop/design-studio
 
 ## Payment Methods
 
-- Cash on Delivery (COD) — most popular, available across Bangladesh
+- Cash on Delivery (COD), with 25% paid in advance
 - bKash mobile banking
 - Nagad mobile banking
 - Rocket (DBBL) mobile banking
 
 ## Shipping & Delivery
 
-- Express delivery: 1–3 business days (Dhaka)
-- Standard delivery: 3–7 business days (nationwide, all 64 districts)
+- Delivery to all 64 districts of Bangladesh; see https://trynext.shop/shipping-policy for current times
+- Flat ৳100 delivery fee
 - Free shipping on orders above ৳1500
-- International shipping available
+- Delivery within Bangladesh only
 
 ## Pricing
 
-- Custom T-Shirts: Starting from ৳399
-- Custom Hoodies: Starting from ৳799
-- Custom Long Sleeves: Starting from ৳549
-- Custom Mugs: Starting from ৳299
-- Custom Caps: Starting from ৳449
-- Custom Waterbottles: Starting from ৳599
+- Custom T-Shirts: Starting from ৳499
+- Custom Hoodies: Starting from ৳1,299
+- Custom Long Sleeves: Starting from ৳825
+- Custom Mugs: Starting from ৳399
+- Custom Caps: Starting from ৳499
+- Custom Waterbottles: Starting from ৳725
 
 ## Gift Hampers
 

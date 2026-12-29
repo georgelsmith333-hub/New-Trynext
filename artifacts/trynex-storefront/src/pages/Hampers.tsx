@@ -49,7 +49,7 @@ export default function Hampers() {
     <div className="min-h-screen flex flex-col bg-white">
       <SEOHead
         title="Gift Hampers | Premium Curated Gifts Bangladesh | উপহার হ্যাম্পার"
-        description="Premium curated gift hampers from Bangladesh's #1 lifestyle brand. Birthday, anniversary, corporate gifts, and build-your-own bundles. কাস্টম গিফট বাংলাদেশ, gift hamper Dhaka."
+        description="Premium curated gift hampers from Trynext Lifestyle in Bangladesh. Birthday, anniversary, corporate gifts, and build-your-own bundles. কাস্টম গিফট বাংলাদেশ, gift hamper Dhaka."
         canonical="/hampers"
         keywords="gift hampers bangladesh, gift box, corporate gift, birthday gift, anniversary gift, উপহার হ্যাম্পার, customized gift Bangladesh, gift hamper Dhaka"
         jsonLd={[
