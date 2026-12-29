@@ -26,3 +26,6 @@ generated-product-images/*
 # brand-new local dev database from scratch, but its output is local scratch,
 # not a tracked part of the migration system.
 lib/db/drizzle/
+
+# Local Cloudflare Pages runtime cache
+.wrangler/

@@ -294,7 +294,7 @@ export default function Referral() {
                     {
                       lang: "English",
                       flag: "🇬🇧",
-                      text: `🎁 Get custom T-shirts, hoodies, mugs & caps from Trynext Lifestyle!\n\n✅ Premium quality\n✅ 24hr production\n✅ Delivery across Bangladesh\n\n🔗 Use my link and get 10% OFF your first order:\n${referralCode ? `${window.location.origin}?ref=${referralCode}` : ''}`,
+                      text: `🎁 Get custom T-shirts, hoodies, mugs & caps from Trynext Lifestyle!\n\n✅ Premium quality\n✅ No minimum order\n✅ Delivery across Bangladesh\n\n🔗 Use my link and get 10% OFF your first order:\n${referralCode ? `${window.location.origin}?ref=${referralCode}` : ''}`,
                     },
                     {
                       lang: "ফেসবুক পোস্ট",

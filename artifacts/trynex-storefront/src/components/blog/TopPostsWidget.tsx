@@ -1,3 +1,4 @@
+import { isReplacedPost } from "@/content/editorialGuides";
 import { Link } from "wouter";
 import { Eye, TrendingUp, ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
@@ -25,7 +26,7 @@ function useTopPosts() {
   return useQuery<{ posts: BlogPost[] }>({
     queryKey: ["/api/blog/top-posts"],
     queryFn: async () => {
-      const url = getApiUrl("/api/blog?sort=views&limit=5&published=true");
+      const url = getApiUrl("/api/blog?sort=views&limit=12&published=true");
       const res = await fetch(url);
       if (!res.ok) throw new Error("Failed to load top posts");
       return res.json();
@@ -36,7 +37,7 @@ function useTopPosts() {
 
 export function TopPostsWidget() {
   const { data, isLoading, isError } = useTopPosts();
-  const posts = data?.posts ?? [];
+  const posts = (data?.posts ?? []).filter((post) => !isReplacedPost(post.slug)).slice(0, 5);
 
   return (
     <motion.aside

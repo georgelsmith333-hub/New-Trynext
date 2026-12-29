@@ -178,7 +178,7 @@ async function buildSettings(map: Record<string, string | null>) {
     trustBadge2Title: map["trustBadge2Title"] ?? "Nationwide Delivery",
     trustBadge2Desc: map["trustBadge2Desc"] ?? "All 64 districts of Bangladesh",
     trustBadge3Title: map["trustBadge3Title"] ?? "Quality Guarantee",
-    trustBadge3Desc: map["trustBadge3Desc"] ?? "230-320GSM premium fabric",
+    trustBadge3Desc: map["trustBadge3Desc"] ?? "Cotton tees, 320 & 340 GSM hoodies",
     trustBadge4Title: map["trustBadge4Title"] ?? "5,000+ Happy Customers",
     trustBadge4Desc: map["trustBadge4Desc"] ?? "98% satisfaction rate",
     sectionFeaturedEnabled: (map["sectionFeaturedEnabled"] ?? "true") !== "false",

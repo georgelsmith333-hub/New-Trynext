@@ -7,6 +7,7 @@ import { useLocation } from "wouter";
 import { getApiUrl } from "@/lib/utils";
 import { trackLead } from "@/lib/tracking";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { automaticPromoAllowed, markAutomaticPromo } from "@/lib/automaticPromo";
 
 const STORAGE_KEY = "trynext_exit_intent_ts";
 const THROTTLE_MS  = 24 * 60 * 60 * 1000; // 24 hours per browser
@@ -68,8 +69,9 @@ export function ExitIntentPopup() {
     };
 
     const onMouseLeave = (e: MouseEvent) => {
-      if (e.clientY <= 5 && !shownRef.current) {
+      if (e.clientY <= 5 && !shownRef.current && automaticPromoAllowed()) {
         shownRef.current = true;
+        markAutomaticPromo();
         markShown();
         setShow(true);
       }
@@ -85,8 +87,9 @@ export function ExitIntentPopup() {
       lastScrollY = scrollY;
       lastScrollTime = now;
 
-      if (velocity > 2 && scrollY < 50 && !shownRef.current) {
+      if (velocity > 2 && scrollY < 50 && !shownRef.current && automaticPromoAllowed()) {
         shownRef.current = true;
+        markAutomaticPromo();
         markShown();
         setShow(true);
       }

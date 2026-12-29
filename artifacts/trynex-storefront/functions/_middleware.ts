@@ -24,6 +24,7 @@
 // The verified custom domain is the canonical public origin. The Pages
 // hostname remains available as a compatibility URL, but must not win SEO.
 import { resolveOrigins } from "./gateway-config";
+import { RETURN_DAYS } from "../src/content/businessFacts";
 import { getEditorialGuide } from "../src/content/editorialGuides";
 import { blogContentBlock, botContentBlock, landingContentBlock, productContentBlock, resolveStaticPage } from "../src/content/staticPageMeta";
 import { LANDING_PAGES } from "../src/data/landingPages";
@@ -42,7 +43,7 @@ const KNOWN_APP_PATHS = new Set([
   "/custom-tshirt-bangladesh", "/custom-hoodie-bangladesh", "/custom-gift-bangladesh",
   "/corporate-gift-dhaka", "/custom-mug-bangladesh", "/custom-mugs-bangladesh",
   "/custom-drinkware-bangladesh", "/birthday-gift-bangladesh", "/custom-cap-bangladesh",
-  "/custom-long-sleeve-bangladesh", "/login", "/signup", "/account",
+  "/custom-long-sleeve-bangladesh", "/reunion-tshirt-bangladesh", "/bulk-orders", "/login", "/signup", "/account",
   "/privacy", "/terms", "/shipping", "/returns", "/refund", "/customize", "/design",
   "/gift-hampers", "/gift-hamper", "/admin", "/admin/login", "/admin/products", "/admin/categories",
   "/admin/orders", "/admin/blog", "/admin/customers", "/admin/backup", "/admin/automation",
@@ -58,9 +59,12 @@ const DESIGN_STUDIO_META = {
   description: "Create a custom apparel design with your own photo, text, and options in Trynext Lifestyle's Design Studio.",
 };
 
-// Old address of the mug landing page. It competed with the fuller
-// /custom-mugs-bangladesh page for the same searches, so it moved there for good.
-const MOVED_PATHS: Record<string, string> = { "/custom-mug-bangladesh": "/custom-mugs-bangladesh" };
+// Addresses that moved for good: the second mug page, which competed with the
+// fuller one, and a duplicate article published under the misspelled brand name.
+const MOVED_PATHS: Record<string, string> = {
+  "/custom-mug-bangladesh": "/custom-mugs-bangladesh",
+  "/blog/behind-the-scenes-trynex-lifestyle": "/blog/behind-the-scenes-trynext-lifestyle",
+};
 
 // Put crawler text inside #root so the app replaces it when it starts.
 function withRootContent(html: string, content: string): string {
@@ -194,11 +198,11 @@ function buildProductHtml(html: string, product: any, slug: string): string {
           availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
           url: pageUrl, itemCondition: "https://schema.org/NewCondition",
           seller: { "@type": "Organization", name: "Trynext Lifestyle" },
-          // Matches the public Return Policy page: 3 days, defective or incorrect items.
+          // Matches the public Return Policy page: back with us within 7 days, faulty or incorrect items.
           hasMerchantReturnPolicy: {
             "@type": "MerchantReturnPolicy", applicableCountry: "BD",
             returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
-            merchantReturnDays: 3, merchantReturnLink: `${SITE_URL}/return-policy`,
+            merchantReturnDays: RETURN_DAYS, merchantReturnLink: `${SITE_URL}/return-policy`,
           },
         },
         // No aggregateRating here: product.rating/reviewCount are seeded columns,

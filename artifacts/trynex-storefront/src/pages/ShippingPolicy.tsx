@@ -1,15 +1,16 @@
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { SEOHead } from "@/components/SEOHead";
-import { Truck, Clock, MapPin, Package, ShieldCheck, AlertCircle } from "lucide-react";
+import { Truck, Clock, MapPin, Package, ShieldCheck, AlertCircle, Zap } from "lucide-react";
 import { motion } from "framer-motion";
+import { FACTS } from "@/content/businessFacts";
 import { useSiteSettings } from "@/context/SiteSettingsContext";
 
 const SHIPPING_ZONES = [
-  { zone: "Dhaka City", time: "24 hours" },
-  { zone: "Dhaka Division", time: "24 hours" },
-  { zone: "Chittagong Division", time: "24 hours" },
-  { zone: "Other Divisions", time: "24 hours" },
+  { zone: "Dhaka City", time: "3–5 days" },
+  { zone: "Dhaka Division", time: "3–5 days" },
+  { zone: "Chittagong Division", time: "3–5 days" },
+  { zone: "Other Divisions", time: "3–5 days" },
 ];
 
 export default function ShippingPolicy() {
@@ -79,8 +80,17 @@ export default function ShippingPolicy() {
               </h2>
               <div className="p-5 rounded-2xl bg-green-50 border border-green-100">
                 <p className="text-sm text-gray-700 leading-relaxed">
-                  All orders are processed and shipped within <strong className="text-green-600">24 hours</strong> of payment confirmation. Ready-made products typically ship within <strong className="text-green-600">12 hours</strong>. Processing does not include weekends or public holidays.
+                  <strong className="text-green-700">{FACTS.delivery}</strong> The time counts from when we confirm your advance payment and final artwork. {FACTS.corporateTime}
                 </p>
+              </div>
+            </section>
+
+            <section>
+              <h2 className="text-xl font-black text-gray-900 mb-4 flex items-center gap-2">
+                <Zap className="w-5 h-5 text-orange-500" /> Hurry-up Orders
+              </h2>
+              <div className="p-5 rounded-2xl bg-orange-50 border border-orange-100">
+                <p className="text-sm text-gray-700 leading-relaxed">{FACTS.hurry}</p>
               </div>
             </section>
 

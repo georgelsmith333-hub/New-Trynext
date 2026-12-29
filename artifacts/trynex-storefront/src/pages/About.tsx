@@ -21,7 +21,7 @@ const values = [
   {
     icon: Award,
     title: "Premium Materials",
-    desc: "We source only 230–320 GSM premium cotton-polyester fabric. Your custom apparel should feel as good as it looks, wash after wash.",
+    desc: "We offer 100% cotton and cotton-polyester T-shirts, and hoodies in 320 and 340 GSM fleece. Your custom apparel should feel as good as it looks, wash after wash.",
   },
   {
     icon: Shirt,

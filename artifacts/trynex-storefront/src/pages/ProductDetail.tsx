@@ -7,6 +7,7 @@ import { Loader } from "@/components/ui/Loader";
 import { ProductDetailSkeleton } from "@/components/ui/skeleton";
 import { useGetProduct, useListProducts, getListProductsQueryKey } from "@workspace/api-client-react";
 import { ProductCard } from "@/components/ProductCard";
+import { FACTS, RETURN_DAYS } from "@/content/businessFacts";
 import { formatPrice, cn, getApiUrl, resolveImageUrl } from "@/lib/utils";
 import {
   getCustomerProductColors,
@@ -706,12 +707,12 @@ export default function ProductDetail() {
               "url": `https://trynext.shop/product/${product.slug || product.id}`,
               "itemCondition": "https://schema.org/NewCondition",
               "seller": { "@type": "Organization", "name": "Trynext Lifestyle" },
-              // Matches the public Return Policy page: 3 days, defective or incorrect items.
+              // Matches the public Return Policy page: back with us within 7 days, faulty or incorrect items.
               "hasMerchantReturnPolicy": {
                 "@type": "MerchantReturnPolicy",
                 "applicableCountry": "BD",
                 "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
-                "merchantReturnDays": 3,
+                "merchantReturnDays": RETURN_DAYS,
                 "merchantReturnLink": "https://trynext.shop/return-policy"
               }
             },
@@ -1560,14 +1561,16 @@ export default function ProductDetail() {
                     <h3 className="font-black text-gray-900 mb-4">Specifications</h3>
                     <div className="space-y-3">
                       {[
-                        { label: "Material", value: "230-320 GSM Premium Cotton" },
-                        { label: "Print Method", value: "DTF / Screen Print / Sublimation" },
+                        ...(/hoodie/i.test(`${product.categoryName || ""} ${product.name}`)
+                          ? [{ label: "Material", value: "Fleece, 320 GSM or 340 GSM" }]
+                          : hasApparelSizing ? [{ label: "Material", value: "100% cotton (cotton-polyester blend also available)" }] : []),
+                        ...(hasApparelSizing ? [{ label: "Print Method", value: FACTS.print }] : []),
                         ...(hasApparelSizing
                           ? [{ label: "Available Sizes", value: Array.isArray(product.sizes) && product.sizes.length > 0 ? product.sizes.join(", ") : SIZE_GUIDE.map(s => s.size).join(", ") }]
                           : [{ label: "Size", value: "One size" }]),
                         { label: "Available Colors", value: productColors.join(", ") || "Multiple" },
-                        { label: "Production Time", value: "24 hours", highlight: true },
-                        { label: "Delivery", value: "24 hours nationwide", highlight: true },
+                        { label: "Delivery", value: "3–5 days, all 64 districts", highlight: true },
+                        { label: "Need it sooner?", value: FACTS.hurryShort },
                       ].map(({ label, value, highlight }) => (
                         <div key={label} className="flex items-start gap-3 py-2 border-b border-gray-100">
                           <span className="font-bold text-sm text-gray-500 w-36 shrink-0">{label}</span>

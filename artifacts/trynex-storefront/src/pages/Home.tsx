@@ -21,6 +21,8 @@ import {
 } from "lucide-react";
 import { motion, useInView } from "framer-motion";
 import React, { useRef, useEffect, useState, useCallback, useMemo } from "react";
+import { HomeGuides } from "@/components/home/HomeGuides";
+import { OccasionBento } from "@/components/home/OccasionBento";
 import { TypewriterHero } from "@/components/home/TypewriterHero";
 import {
   defaultHomeLayout, parseHomeLayout, HOME_SECTION_PADDING_CLASS,
@@ -30,7 +32,7 @@ import {
 const MARQUEE_ITEMS = [
   "PREMIUM QUALITY", "CUSTOM DESIGNS", "FAST DELIVERY", "MADE IN BANGLADESH",
   "YOU IMAGINE WE CRAFT", "LIMITED EDITION", "EXCLUSIVE DROPS", "100% AUTHENTIC",
-  "PREMIUM 320GSM FABRIC", "BEST PRICE IN BD"
+  "FULL-COLOUR DTF PRINT", "NO MINIMUM ORDER"
 ];
 
 const FEATURES = [
@@ -44,26 +46,26 @@ const FEATURES = [
   },
   {
     icon: Zap,
-    title: "24-Hour Express",
-    desc: "Lightning-fast production with nationwide delivery across all 64 districts. Speed meets premium quality.",
+    title: "Hurry-Up Orders",
+    desc: "Standard delivery takes 3–5 days. For a special date, ask us. Sometimes we can finish in as little as 24 hours.",
     color: "#d97706",
     bg: "#fffbeb",
-    badge: "Super Fast"
+    badge: "When it matters"
   },
   {
     icon: Layers,
     title: "Premium Materials",
-    desc: "We source only the finest 230-320GSM fabrics. Vibrant colors, sharp prints, lasting comfort — every time.",
+    desc: "100% cotton tees, cotton-polyester blends, and hoodies in 320 or 340 GSM fleece, finished with full-colour DTF prints.",
     color: "#16a34a",
     bg: "#f0fdf4",
-    badge: "Top Grade"
+    badge: "Your choice of fabric"
   },
 ];
 
 const PROCESS = [
   { step: "01", title: "Choose & Design", desc: "Pick your product and share your design — or let our team help create something incredible.", icon: Palette },
   { step: "02", title: "We Craft It", desc: "Our artisans use premium fabrics and state-of-the-art printing to bring your vision to life.", icon: Layers },
-  { step: "03", title: "Fast Delivery", desc: "Packed with care, delivered express anywhere in Bangladesh within 3-7 business days.", icon: Truck },
+  { step: "03", title: "Fast Delivery", desc: "Packed with care, delivered express anywhere in Bangladesh in 3–5 days.", icon: Truck },
 ];
 
 const BASE_STATS = [
@@ -74,11 +76,11 @@ const BASE_STATS = [
 ];
 
 const CATEGORIES = [
-  { name: "T-Shirts",      icon: "tshirt",      desc: "230GSM premium cotton",       count: "Starting ৳499",   color: "#fff4ee", accent: "var(--color-primary)", href: "/products?category=t-shirts" },
+  { name: "T-Shirts",      icon: "tshirt",      desc: "100% cotton or blend",       count: "Starting ৳499",   color: "#fff4ee", accent: "var(--color-primary)", href: "/products?category=t-shirts" },
   { name: "Long Sleeve",  icon: "longsleeve",  desc: "Comfort fit long sleeves",     count: "Starting ৳825",   color: "#f0f7ff", accent: "#2563eb",             href: "/products?category=long-sleeve-shirts" },
-  { name: "Hoodies",       icon: "hoodie",       desc: "320GSM premium fleece",       count: "Starting ৳1,299", color: "#ecfeff", accent: "#0891b2",             href: "/products?category=hoodies" },
+  { name: "Hoodies",       icon: "hoodie",       desc: "320 or 340 GSM fleece",       count: "Starting ৳1,299", color: "#ecfeff", accent: "#0891b2",             href: "/products?category=hoodies" },
   { name: "Mugs",          icon: "mug",          desc: "Ceramic & sublimation",       count: "Starting ৳399",   color: "#fdf4ff", accent: "#9333ea",             href: "/products?category=mugs" },
-  { name: "Caps",          icon: "cap",          desc: "Embroidered & printed",       count: "Starting ৳499",   color: "#f0fdf4", accent: "#16a34a",             href: "/products?category=caps" },
+  { name: "Caps",          icon: "cap",          desc: "Your name or logo",       count: "Starting ৳499",   color: "#f0fdf4", accent: "#16a34a",             href: "/products?category=caps" },
   { name: "Water Bottles", icon: "waterbottle",  desc: "600ml aluminium custom",      count: "Starting ৳725",   color: "#eff6ff", accent: "#2563eb",             href: "/products?category=water-bottles" },
 ];
 
@@ -509,116 +511,6 @@ function LiveSocialProof({ stats, primaryColor = 'var(--color-primary)' }: { sta
   );
 }
 
-interface BlogPost {
-  id: number;
-  title: string;
-  slug: string;
-  viewCount: number;
-  trending: boolean;
-}
-
-function useTopPosts() {
-  return useQuery<{ posts: BlogPost[] }>({
-    queryKey: ["/api/blog/top-posts"],
-    queryFn: async () => {
-      const url = getApiUrl("/api/blog?sort=views&limit=5&published=true");
-      const res = await fetch(url);
-      if (!res.ok) throw new Error("Failed to load top posts");
-      return res.json();
-    },
-    staleTime: 5 * 60_000,
-  });
-}
-
-function HomeTopPostsWidget({ title }: { title?: string }) {
-  const { data, isLoading, isError } = useTopPosts();
-  const posts = data?.posts ?? [];
-
-  if (!isLoading && !isError && posts.length === 0) return null;
-
-  return (
-    <motion.section
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      className="py-14 px-4 bg-white"
-    >
-      <div className="container-wide">
-        <div className="text-center mb-10">
-          <motion.span
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-black tracking-widest uppercase mb-4"
-            style={{ background: "rgba(232,93,4,0.08)", color: "var(--color-primary, #E85D04)", border: "1px solid rgba(232,93,4,0.15)" }}
-          >
-            <TrendingUp className="w-3.5 h-3.5" /> Top Posts
-          </motion.span>
-          <h2 className="text-2xl sm:text-3xl font-black font-display tracking-tight text-gray-900 mt-2">
-            {title || "Most Popular on the Blog"}
-          </h2>
-          <p className="text-gray-400 text-sm mt-2">The articles our readers love most — dive in.</p>
-        </div>
-
-        <div className="rounded-2xl overflow-hidden max-w-2xl mx-auto"
-          style={{ border: "1px solid #f0f0f0", boxShadow: "0 2px 20px rgba(0,0,0,0.06)" }}>
-          <div className="flex items-center gap-2 px-5 py-4"
-            style={{ background: "linear-gradient(135deg,#E85D04 0%,#FB8500 100%)" }}>
-            <TrendingUp className="w-4 h-4 text-white" />
-            <span className="text-sm font-black uppercase tracking-wider text-white">Top Posts This Week</span>
-          </div>
-
-          <div className="bg-white divide-y divide-gray-50">
-            {isLoading ? (
-              Array.from({ length: 5 }).map((_, i) => (
-                <div key={i} className="flex items-center gap-3 px-5 py-3.5 animate-pulse">
-                  <span className="w-5 h-5 rounded bg-gray-100 flex-shrink-0" />
-                  <div className="flex-1 space-y-1.5">
-                    <div className="h-3 bg-gray-100 rounded w-4/5" />
-                    <div className="h-2.5 bg-gray-100 rounded w-1/3" />
-                  </div>
-                </div>
-              ))
-            ) : isError ? (
-              <p className="px-5 py-6 text-sm text-red-400 text-center">Could not load top posts.</p>
-            ) : (
-              posts.map((post, idx) => (
-                <Link key={post.id} href={`/blog/${post.slug}`}
-                  className="flex items-center gap-3 px-5 py-3.5 group hover:bg-orange-50/60 transition-colors">
-                  <span className="w-6 h-6 flex-shrink-0 flex items-center justify-center rounded-full text-[11px] font-black"
-                    style={idx === 0
-                      ? { background: "rgba(232,93,4,0.12)", color: "#E85D04" }
-                      : { background: "#f5f5f5", color: "#9ca3af" }}>
-                    {idx + 1}
-                  </span>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-gray-800 group-hover:text-orange-600 transition-colors leading-snug line-clamp-2">
-                      {post.title}
-                    </p>
-                    <div className="flex items-center gap-1 mt-0.5 text-[11px] text-gray-400 font-medium">
-                      <Eye className="w-3 h-3" />
-                      {post.viewCount.toLocaleString()} views
-                    </div>
-                  </div>
-                  <ArrowRight className="w-3.5 h-3.5 text-gray-300 group-hover:text-orange-400 flex-shrink-0 transition-colors" />
-                </Link>
-              ))
-            )}
-          </div>
-
-          <div className="px-5 py-3.5 bg-gray-50 border-t border-gray-100 text-center">
-            <Link href="/blog"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-orange-500 hover:text-orange-600 transition-colors">
-              View all articles <ArrowRight className="w-3 h-3" />
-            </Link>
-          </div>
-        </div>
-      </div>
-    </motion.section>
-  );
-}
-
 export default function Home() {
   // The home page only displays 20 curated cards. Keep the initial payload
   // bounded so a mobile visitor does not download the full catalogue merely
@@ -749,7 +641,7 @@ export default function Home() {
             "paymentAccepted": "bKash, Nagad, uPay (25% advance or full payment; balance on delivery)",
             "priceRange": "৳399 - ৳3,999",
             "openingHoursSpecification": [
-              { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"], "opens": "09:00", "closes": "22:00" }
+              { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"], "opens": "00:00", "closes": "23:59" }
             ],
             ...(settings.phone ? {
               "contactPoint": {
@@ -768,8 +660,8 @@ export default function Home() {
               "@type": "OfferCatalog",
               "name": "Custom Apparel & Gifts",
               "itemListElement": [
-                { "@type": "Offer", "itemOffered": { "@type": "Product", "name": "Custom T-Shirt", "description": "230GSM premium cotton custom T-shirt" } },
-                { "@type": "Offer", "itemOffered": { "@type": "Product", "name": "Custom Hoodie", "description": "320GSM fleece custom hoodie" } },
+                { "@type": "Offer", "itemOffered": { "@type": "Product", "name": "Custom T-Shirt", "description": "Custom T-shirt in 100% cotton or cotton-polyester blend" } },
+                { "@type": "Offer", "itemOffered": { "@type": "Product", "name": "Custom Hoodie", "description": "Custom hoodie in 320 GSM or 340 GSM fleece" } },
                 { "@type": "Offer", "itemOffered": { "@type": "Product", "name": "Custom Mug", "description": "11oz ceramic custom mug" } },
                 { "@type": "Offer", "itemOffered": { "@type": "Product", "name": "Gift Hamper", "description": "Curated premium gift hampers Bangladesh" } }
               ]
@@ -1149,7 +1041,7 @@ export default function Home() {
               transition={{ delay: 0.25 }}
               className="text-gray-500 mt-4 max-w-xl mx-auto"
             >
-              We combine premium quality, lightning-fast production, and Bangladesh-first service — all in one brand.
+              Order one piece or five hundred. Real people check your artwork before we print.
             </motion.p>
           </div>
 
@@ -1340,72 +1232,7 @@ export default function Home() {
       </section>
         ),
         /* KEYWORD LANDING PAGE CARDS - Most Popular Custom Products */
-        "popular-products": (c) => (<section className="py-14 bg-white">
-        <div className="container-wide mx-auto px-4 md:px-8 lg:px-16">
-          <div className="text-center mb-10">
-            <motion.span
-              initial={{ opacity: 0, scale: 0.9 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              className="section-eyebrow mb-4"
-            >
-              Custom Products
-            </motion.span>
-            <motion.h2
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.1 }}
-              className="font-display font-black text-2xl md:text-3xl text-gray-900 mt-4"
-            >
-              {c.title || "Most Popular Custom Products in Bangladesh"}
-            </motion.h2>
-            <motion.p
-              initial={{ opacity: 0, y: 8 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.2 }}
-              className="text-gray-500 mt-3 text-sm"
-            >
-              Fast nationwide delivery · Premium quality · No minimum order
-            </motion.p>
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-5">
-            {([
-              { href: "/custom-tshirt-bangladesh",  emoji: "👕", title: "Custom T-Shirt",     desc: "From ৳499 · DTG & Screen Print",  color: "#E85D04" },
-              { href: "/custom-hoodie-bangladesh",   emoji: "🧥", title: "Custom Hoodie",      desc: "340GSM premium fleece",            color: "#7c3aed" },
-              { href: "/custom-mugs-bangladesh",      emoji: "☕", title: "Custom Mug",         desc: "Photo & name print mugs",         color: "#2563eb" },
-              { href: "/corporate-gift-dhaka",       emoji: "🏢", title: "Corporate Gift",     desc: "Bulk orders with brand logo",     color: "#16a34a" },
-              { href: "/custom-gift-bangladesh",     emoji: "🎁", title: "Custom Gift",        desc: "Personalised gift hampers",       color: "#db2777" },
-              { href: "/birthday-gift-bangladesh",   emoji: "🎂", title: "Birthday Gift",      desc: "Same-day Dhaka delivery",        color: "#d97706" },
-            ] as Array<{ href: string; emoji: string; title: string; desc: string; color: string }>).map((item, i) => (
-              <motion.a
-                key={item.href}
-                href={item.href}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.06 }}
-                whileHover={{ y: -3, boxShadow: "0 8px 24px rgba(0,0,0,0.08)" }}
-                className="flex items-center gap-4 p-4 md:p-5 rounded-2xl border border-gray-100 bg-white hover:border-orange-200 transition-all group cursor-pointer"
-                style={{ boxShadow: "0 1px 4px rgba(0,0,0,0.05)" }}
-              >
-                <div
-                  className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 text-2xl"
-                  style={{ background: `${item.color}14` }}
-                >
-                  {item.emoji}
-                </div>
-                <div className="min-w-0">
-                  <div className="font-black text-gray-900 text-sm group-hover:text-orange-600 transition-colors truncate">{item.title}</div>
-                  <div className="text-xs text-gray-400 mt-0.5 truncate">{item.desc}</div>
-                </div>
-              </motion.a>
-            ))}
-          </div>
-        </div>
-      </section>
-        ),
+        "popular-products": (c) => <OccasionBento title={c.title} />,
         /* STATS BAR */
         "stats": () => settings.sectionStatsEnabled !== false && (<section className="py-12 bg-gray-50/50">
         <div className="container-wide mx-auto px-4 md:px-8 lg:px-16">
@@ -1526,7 +1353,7 @@ export default function Home() {
             {[
               { iconKey: settings.trustBadge1Icon || "shield", title: settings.trustBadge1Title || "100% Secure Payments", desc: settings.trustBadge1Desc || "bKash, Nagad & uPay — 25% advance", color: "#16a34a", bg: "#f0fdf4" },
               { iconKey: settings.trustBadge2Icon || "truck", title: settings.trustBadge2Title || "Nationwide Delivery", desc: settings.trustBadge2Desc || "All 64 districts of Bangladesh", color: "#2563eb", bg: "#eff6ff" },
-              { iconKey: settings.trustBadge3Icon || "award", title: settings.trustBadge3Title || "Quality Guarantee", desc: settings.trustBadge3Desc || "230-320GSM premium fabric", color: 'var(--color-primary)', bg: "#fff4ee" },
+              { iconKey: settings.trustBadge3Icon || "award", title: settings.trustBadge3Title || "Quality Guarantee", desc: settings.trustBadge3Desc || "Cotton tees, 320 & 340 GSM hoodies", color: 'var(--color-primary)', bg: "#fff4ee" },
               { iconKey: settings.trustBadge4Icon || "layers", title: settings.trustBadge4Title || "Design Studio Ready", desc: settings.trustBadge4Desc || "Preview artwork before checkout", color: "#9333ea", bg: "#fdf4ff" },
             ].map(({ iconKey, title, desc, color, bg }, i) => {
               const iconMap: Record<string, React.ElementType> = {
@@ -1560,7 +1387,7 @@ export default function Home() {
         </div>
       </section>
         ),
-        blog: (c) => <HomeTopPostsWidget title={c.title} />,
+        blog: (c) => <HomeGuides title={c.title} />,
         /* Recently Viewed + Instagram */
         "recently-viewed": () => (
           <>

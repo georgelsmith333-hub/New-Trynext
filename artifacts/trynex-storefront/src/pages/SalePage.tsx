@@ -247,7 +247,7 @@ export default function SalePage() {
         <div className="max-w-4xl mx-auto flex flex-wrap justify-center gap-6 text-sm text-gray-500">
           <span className="flex items-center gap-2"><Shield className="w-4 h-4 text-green-500" /> 100% secure checkout</span>
           <span className="flex items-center gap-2"><Truck className="w-4 h-4 text-blue-500" /> All 64 districts of Bangladesh</span>
-          <span className="flex items-center gap-2"><Star className="w-4 h-4 text-yellow-500" /> Premium 230-320GSM fabric</span>
+          <span className="flex items-center gap-2"><Star className="w-4 h-4 text-yellow-500" /> Cotton tees and 320/340 GSM hoodies</span>
         </div>
       </div>
       </main>

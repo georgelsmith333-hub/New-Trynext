@@ -6950,3 +6950,23 @@ Verification: `git fetch --all --prune` completed; `origin/main` is
 - **Files/areas changed:** both `_middleware.ts` copies, `src/content/staticPageMeta.ts`, `src/data/landingPages.ts`, customer copy, `ShippingPolicy.tsx`, `llms.txt`, API sitemap and product feed links.
 - **Remaining work / blocker:** owner answers in `claude/CLAUDE_NEEDS.md` N16; earlier owner items unchanged.
 - **Next safe action:** repeat the sitemap sweep after every change to crawler routing. Unit tests alone missed three regressions.
+
+## 2026-12-30 — Claude: owner answers, bulk orders, articles, homepage
+
+- **Status:** implemented and tested; see the PR for merge and deploy state.
+- **Last completed:** N16 answers applied through `src/content/businessFacts.ts`; `/bulk-orders` and `/reunion-tshirt-bangladesh`; 26 source-managed articles (`src/content/groupOrderGuides.ts`); homepage occasion grid; one automatic pop-up per visit; migration 012. Details in `claude/reports.md`.
+- **Files/areas changed:** storefront content, home, blog, policy pages, both Pages middleware copies, `functions/blog`, API sitemap and AI prompt, `lib/db/migrations/012`.
+- **Keep in step:** a new article must also be added to `artifacts/api-server/src/lib/editorialGuideSlugs.ts` and `public/manus-routes.json`; tests check both.
+- **Remaining work:** the two Manus files the owner named were not found in the repository. Older database posts with claims to correct in Admin > Blog:
+  - post 10 brand-identity-custom-corporate-uniforms {'embroider'}
+  - post 6 choose-right-custom-tshirt-for-brand {'DTG', 'Direct-to-Garment'}
+  - post 4 eid-gift-ideas-personalised-apparel {'embroider'}
+  - post 19 sustainable-fashion-custom-apparel-bangladesh {'DTG'}
+  - post 15 colour-theory-custom-apparel-design {'screen print', 'DTG'}
+  - post 13 employee-appreciation-gifts-custom-apparel {'embroider'}
+  - post 12 startup-branded-merchandise-from-day-one {'discount of 10%'}
+  - post 11 custom-logo-printing-small-businesses-dhaka {'minimum order', 'Same-day'}
+  - post 5 custom-tshirts-wedding-favours-bangladesh {'discounts starting at 15%', 'Minimum order: 10 pieces'}
+- **Blocker:** none for this change. Admin login is needed for the database posts.
+- **Next safe action:** after deploy, run the sitemap sweep and confirm `/api/products/1` shows `reviewCount` 0.
+- **Verification:** storefront 333 and API 302 tests, type checks, builds, 150-address crawler sweep, Chromium at 320/390/1366 px.

@@ -16,14 +16,14 @@ Trynext Lifestyle (trynext.shop) is a full-stack custom print-on-demand e-commer
 
 Trynext offers 6 customisable product categories:
 
-- **Unisex T-Shirt** — 230GSM premium cotton, sizes XS–XXXL, 8 colour options, front & back print
-- **Unisex Hoodie** — 320GSM fleece, sizes XS–XXXL, 10 colour options, front & back print
+- **Unisex T-Shirt** — 100% cotton (cotton-polyester blend also available), sizes XS–XXXL, 8 colour options, front & back print
+- **Unisex Hoodie** — 320 GSM or 340 GSM fleece, sizes XS–XXXL, 10 colour options, front & back print
 - **Unisex Long Sleeve** — 240GSM cotton, sizes XS–XXXL, 10 colour options, front & back print
 - **Coffee Mug** — 11oz ceramic, dishwasher safe, 360° wrap print, 10 colour options
 - **Structured Cap** — 6-panel cotton, adjustable strap, front panel print, 6 colour options
 - **Waterbottle** — 600ml white sublimation aluminium bottle with black carabiner cap; one white colorway
 
-All products are customisable. Customers can upload their own designs, add text, or use the AI-powered design generator.
+Clothing is printed with DTF (Direct to Film). All products are customisable. Customers can upload their own designs, add text, or use the AI-powered design generator.
 
 ## Design Studio
 
@@ -48,9 +48,17 @@ URL: https://trynext.shop/design-studio
 ## Shipping & Delivery
 
 - Delivery to all 64 districts of Bangladesh; see https://trynext.shop/shipping-policy for current times
+- Standard delivery: 3–5 days. Hurry-up orders are possible in special cases and confirmed on WhatsApp
 - Flat ৳100 delivery fee
 - Free shipping on orders above ৳1500
 - Delivery within Bangladesh only
+- Returns: report a problem within 3–4 days; faulty or wrong items must be back within 7 days of delivery
+
+## Bulk and group orders
+
+No minimum order. Group orders for school and college reunions, university clubs, offices, factories, teams and events. Usually 5–7 days, rush about 3 days for an extra charge. Tax invoice available.
+
+URL: https://trynext.shop/bulk-orders
 
 ## Pricing
 
@@ -89,6 +97,8 @@ URL: https://trynext.shop/blog
 - Custom caps: https://trynext.shop/custom-cap-bangladesh
 - Custom mugs: https://trynext.shop/custom-mugs-bangladesh
 - Custom drinkware: https://trynext.shop/custom-drinkware-bangladesh
+- Bulk and group orders: https://trynext.shop/bulk-orders
+- Reunion T-shirts: https://trynext.shop/reunion-tshirt-bangladesh
 - Corporate gifts (Dhaka): https://trynext.shop/corporate-gift-dhaka
 - Birthday gifts: https://trynext.shop/birthday-gift-bangladesh
 - Shipping policy: https://trynext.shop/shipping-policy

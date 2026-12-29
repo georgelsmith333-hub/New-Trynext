@@ -10,7 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 import { BlogCardSkeleton } from "@/components/ui/skeleton";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { TopPostsWidget } from "@/components/blog/TopPostsWidget";
-import { EDITORIAL_GUIDES } from "@/content/editorialGuides";
+import { EDITORIAL_GUIDES, isReplacedPost } from "@/content/editorialGuides";
 
 interface BlogPost {
   id: number;
@@ -237,7 +237,17 @@ export default function Blog() {
     }
   }, [hasCount, activeCategory, categoryCounts]);
 
-  const posts = data?.posts ?? [];
+  const posts = (data?.posts ?? []).filter(p => !isReplacedPost(p.slug));
+
+  const guideTopics = ["All", ...new Set(EDITORIAL_GUIDES.map(guide => guide.category))];
+  const [guideTopic, setGuideTopic] = useState("All");
+  const [showAllGuides, setShowAllGuides] = useState(false);
+  const matchingGuides = EDITORIAL_GUIDES.filter(guide => {
+    if (guideTopic !== "All" && guide.category !== guideTopic) return false;
+    const q = search.trim().toLowerCase();
+    return !q || `${guide.title} ${guide.excerpt}`.toLowerCase().includes(q);
+  });
+  const visibleGuides = showAllGuides || search || guideTopic !== "All" ? matchingGuides : matchingGuides.slice(0, 7);
 
   const filtered = posts.filter(p => {
     if (!search) return true;
@@ -254,7 +264,7 @@ export default function Blog() {
     <div className="min-h-screen flex flex-col bg-white">
       <SEOHead
         title="Trynext Blog | Custom Gift & Design Guides in Bangladesh"
-        description="Read practical guides to custom mug design, personalized gifts and drinkware from Trynext Lifestyle in Bangladesh."
+        description="Practical guides to reunion T-shirts, bulk orders, hoodie fabric, DTF printing, photo design and custom gifts in Bangladesh, in English and Bangla."
         canonical="/blog"
         keywords="trynext blog, custom mug design Bangladesh, personalized gift ideas, custom drinkware Bangladesh, photo mug guide"
         jsonLd={[
@@ -292,42 +302,60 @@ export default function Blog() {
             <p className="text-xs font-black uppercase tracking-widest text-orange-500 mb-2 sm:mb-3">Stories & Updates</p>
             <h1 className="text-3xl sm:text-6xl font-black font-display tracking-tighter mb-2 sm:mb-4 text-gray-900">Trynext Magazine</h1>
             <p className="text-gray-400 text-sm sm:text-lg max-w-md mx-auto">
-              Style tips, brand stories, and custom apparel inspiration from Bangladesh.
+              Reunion planning, fabric, design and gift guides for Bangladesh, in English and বাংলা.
             </p>
           </motion.div>
 
-          <section className="mb-10 rounded-3xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white p-5 sm:p-8" aria-labelledby="editorial-guides-heading">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <p className="text-xs font-black uppercase tracking-[0.16em] text-orange-700">Trynext buying guides</p>
-                <h2 id="editorial-guides-heading" className="mt-2 text-2xl font-black tracking-tight text-gray-900">Design and gift guides</h2>
-              </div>
-              <span className="text-sm font-medium text-gray-500">Source-managed · No account required</span>
-            </div>
-            <div className="mt-5 grid gap-4 md:grid-cols-3">
-              {EDITORIAL_GUIDES.map(guide => (
-                <Link key={guide.slug} href={`/blog/${guide.slug}`} className="group rounded-2xl border border-gray-200 bg-white p-5 transition hover:-translate-y-0.5 hover:border-orange-200 hover:shadow-md">
-                  <p className="text-[11px] font-black uppercase tracking-widest text-orange-700">{guide.category}</p>
-                  <h3 className="mt-2 text-lg font-black leading-snug text-gray-900 group-hover:text-orange-700">{guide.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-gray-600">{guide.excerpt}</p>
-                  <span className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-orange-700">Read guide <ArrowRight className="h-4 w-4" /></span>
-                </Link>
-              ))}
-            </div>
-          </section>
-
-          {/* Filters */}
-          <div className="flex flex-col sm:flex-row gap-4 mb-10 items-start sm:items-center">
-            <div className="relative flex-1 max-w-sm">
+          <section className="mb-14" aria-labelledby="editorial-guides-heading">
+            <h2 id="editorial-guides-heading" className="text-2xl font-black tracking-tight text-gray-900 sm:text-3xl">Guides for planning and ordering</h2>
+            <div className="relative mt-5 max-w-md">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
               <input
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                placeholder="Search articles..."
+                placeholder="Search guides and articles"
+                aria-label="Search guides and articles"
                 className="w-full pl-11 pr-4 py-3 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-100 focus:border-orange-400 bg-white text-gray-900 placeholder:text-gray-400"
                 style={{ border: "1px solid #e5e7eb" }}
               />
             </div>
+            <div className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:px-0" style={{ scrollbarWidth: "none" }} role="group" aria-label="Guide topics">
+              {guideTopics.map(topic => (
+                <button key={topic} type="button" aria-pressed={guideTopic === topic} onClick={() => setGuideTopic(topic)}
+                  className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-bold transition-colors ${guideTopic === topic ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-700 hover:bg-orange-50 hover:text-orange-700"}`}>
+                  {topic}
+                </button>
+              ))}
+            </div>
+            <div className="mt-6 grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+              {visibleGuides.map((guide, idx) => {
+                const lead = idx === 0 && guideTopic === "All" && !search;
+                return (
+                  <Link key={guide.slug} href={`/blog/${guide.slug}`} className={`storefront-motion-target bento-card group block ${lead ? "sm:col-span-2 lg:col-span-3 lg:grid lg:grid-cols-2 lg:items-center lg:gap-8" : ""}`}>
+                    {guide.cover && (
+                      <div className="overflow-hidden rounded-3xl bg-orange-50">
+                        <img src={guide.cover} alt="" width={640} height={400} loading={idx < 2 ? "eager" : "lazy"} decoding="async" className="bento-photo aspect-[16/10] w-full object-cover mix-blend-multiply" />
+                      </div>
+                    )}
+                    <div className="mt-4">
+                      <p className="text-xs font-bold text-orange-700">{guide.category}</p>
+                      <h3 className={`mt-1 font-black leading-snug text-gray-900 group-hover:text-orange-700 ${lead ? "text-2xl sm:text-4xl" : "text-lg"}`}>{guide.title}</h3>
+                      <p className="mt-2 text-sm leading-6 text-gray-600">{guide.excerpt}</p>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+            {visibleGuides.length === 0 && <p className="mt-6 text-sm text-gray-600">No guide matches that search. Try a shorter word.</p>}
+            {visibleGuides.length < matchingGuides.length && (
+              <button type="button" onClick={() => setShowAllGuides(true)} className="mt-9 inline-flex min-h-12 items-center gap-2 rounded-2xl bg-gray-900 px-6 text-sm font-bold text-white hover:bg-gray-800">
+                Show all {matchingGuides.length} guides <ArrowRight className="h-4 w-4" />
+              </button>
+            )}
+          </section>
+
+          {/* Filters */}
+          <div className="flex flex-col sm:flex-row gap-4 mb-10 items-start sm:items-center">
             <div className="flex gap-2 flex-wrap items-center">
               {CATEGORIES.map(cat => {
                 const count = categoryCounts[cat] ?? 0;

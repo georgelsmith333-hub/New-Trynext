@@ -2,6 +2,7 @@ import { Router, type IRouter } from "express";
 import { db, productsTable, categoriesTable, blogPostsTable } from "@workspace/db";
 import { desc, eq } from "drizzle-orm";
 import { logger } from "../lib/logger";
+import { EDITORIAL_GUIDE_SLUGS, RETIRED_POST_SLUGS } from "../lib/editorialGuideSlugs";
 import { getStorefrontUrl } from "../lib/storefrontUrl";
 
 const router: IRouter = Router();
@@ -61,9 +62,6 @@ router.get("/sitemap.xml", async (_req, res) => {
       { loc: "/", priority: "1.0", changefreq: "daily" },
       { loc: "/products", priority: "0.9", changefreq: "daily" },
       { loc: "/blog", priority: "0.7", changefreq: "weekly" },
-      { loc: "/blog/how-to-design-a-custom-photo-mug", priority: "0.7", changefreq: "monthly" },
-      { loc: "/blog/custom-mug-gift-ideas-for-couples", priority: "0.7", changefreq: "monthly" },
-      { loc: "/blog/custom-drinkware-gifts-in-bangladesh", priority: "0.7", changefreq: "monthly" },
       { loc: "/sale", priority: "0.8", changefreq: "daily" },
       // /design-studio is served noindex, so it does not belong in the sitemap.
       { loc: "/about", priority: "0.6", changefreq: "monthly" },
@@ -86,6 +84,9 @@ router.get("/sitemap.xml", async (_req, res) => {
       { loc: "/birthday-gift-bangladesh",  priority: "0.8", changefreq: "weekly" },
       { loc: "/custom-cap-bangladesh",       priority: "0.8", changefreq: "weekly" },
       { loc: "/custom-long-sleeve-bangladesh", priority: "0.8", changefreq: "weekly" },
+      { loc: "/reunion-tshirt-bangladesh", priority: "0.9", changefreq: "weekly" },
+      { loc: "/bulk-orders",               priority: "0.9", changefreq: "weekly" },
+      ...EDITORIAL_GUIDE_SLUGS.map((slug) => ({ loc: `/blog/${slug}`, priority: "0.7", changefreq: "monthly" })),
     ];
 
     let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
@@ -136,6 +137,7 @@ router.get("/sitemap.xml", async (_req, res) => {
     }
 
     for (const post of blogPosts) {
+      if (RETIRED_POST_SLUGS.includes(post.slug)) continue;
       if (staticPages.some((page) => page.loc === `/blog/${post.slug}`)) continue;
       const lastmod = formatDate(post.updatedAt) ?? latestBlogLastmod;
       xml += `  <url>\n`;

@@ -415,7 +415,7 @@ export default function AdminSEO() {
             <BarChart2 className="w-5 h-5 text-orange-500 shrink-0" />
             <div>
               <h2 className="font-bold text-gray-900">Keyword Landing Pages</h2>
-              <p className="text-xs text-gray-500 mt-0.5">6 SEO pages targeting high-value Bangladesh search terms. Click any row to inspect it in Google Search Console.</p>
+              <p className="text-xs text-gray-500 mt-0.5">8 SEO pages targeting high-value Bangladesh search terms. Click any row to inspect it in Google Search Console.</p>
             </div>
           </div>
           <div className="divide-y divide-gray-50">
@@ -423,6 +423,8 @@ export default function AdminSEO() {
               { slug: "custom-tshirt-bangladesh",   keyword: "custom t-shirt Bangladesh",   priority: "0.9", badge: "TOP" },
               { slug: "custom-hoodie-bangladesh",   keyword: "custom hoodie Bangladesh",    priority: "0.9", badge: "TOP" },
               { slug: "custom-gift-bangladesh",     keyword: "custom gift Bangladesh",      priority: "0.8", badge: null },
+              { slug: "reunion-tshirt-bangladesh",  keyword: "reunion t-shirt Bangladesh",  priority: "0.9", badge: "NEW" },
+              { slug: "bulk-orders",                keyword: "bulk t-shirt order Bangladesh", priority: "0.9", badge: "NEW" },
               { slug: "corporate-gift-dhaka",       keyword: "corporate gift Dhaka",        priority: "0.8", badge: null },
               { slug: "custom-mugs-bangladesh",     keyword: "custom mug Bangladesh",       priority: "0.8", badge: null },
               { slug: "birthday-gift-bangladesh",   keyword: "birthday gift Bangladesh",    priority: "0.8", badge: null },

@@ -3,7 +3,7 @@ import { Shield, RotateCcw, Truck, BadgeCheck } from "lucide-react";
 export function TrustBadges() {
   const badges = [
     { icon: Shield, label: "SSL Secure", sub: "256-bit encrypted" },
-    { icon: RotateCcw, label: "Easy Returns", sub: "Within 7 days" },
+    { icon: RotateCcw, label: "7-Day Returns", sub: "Faulty or wrong items" },
     { icon: Truck, label: "25% Advance Only", sub: "Rest paid on delivery" },
     { icon: BadgeCheck, label: "Custom-Made Orders", sub: "Artwork reviewed before production" },
   ];

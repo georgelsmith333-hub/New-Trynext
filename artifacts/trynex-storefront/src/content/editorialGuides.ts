@@ -1,3 +1,5 @@
+import { GROUP_ORDER_GUIDES } from "./groupOrderGuides";
+
 export type EditorialFaq = { question: string; answer: string };
 
 export type EditorialGuide = {
@@ -6,6 +8,10 @@ export type EditorialGuide = {
   description: string;
   excerpt: string;
   category: string;
+  /** Site-hosted picture for cards, sharing and structured data. */
+  cover?: string;
+  /** ISO date of first publication, when known. */
+  published?: string;
   productCategoryIds: number[];
   contentMarkdown: string;
   faqs: EditorialFaq[];
@@ -13,12 +19,14 @@ export type EditorialGuide = {
 };
 
 export const EDITORIAL_GUIDES: EditorialGuide[] = [
+  ...GROUP_ORDER_GUIDES,
   {
     slug: "how-to-design-a-custom-photo-mug",
+    cover: "/assets/products/optimized/mug_abstract.webp",
     title: "How to Design a Custom Photo Mug",
     description: "Learn how to prepare a clear phone photo, choose a simple layout and review a personalized mug design before checkout in Bangladesh.",
     excerpt: "A good custom photo mug pairs a clear, well-lit image with a simple layout and a personal message that is easy to read.",
-    category: "Mug Design",
+    category: "Design Tips",
     productCategoryIds: [3],
     contentMarkdown: `Whether you are making a birthday gift in Dhaka, a keepsake for family in Chattogram, or a surprise for someone far away, start with [Trynext’s custom mugs in Bangladesh](/custom-mugs-bangladesh), or browse [mugs in the product catalogue](/products?category=mugs).
 
@@ -57,10 +65,11 @@ If you add a message, keep it short: a name, a date, “Best Dad,” or a brief 
   },
   {
     slug: "custom-mug-gift-ideas-for-couples",
+    cover: "/assets/products/optimized/mug_love.webp",
     title: "Custom Mug Gift Ideas for Couples in Bangladesh",
     description: "Find personal mug ideas for couples, from favourite travel photos and shared dates to inside jokes, with practical image and ordering tips.",
     excerpt: "A custom couple’s mug can make a shared photo, small joke or meaningful date part of an everyday routine.",
-    category: "Personalized Gift Ideas",
+    category: "Gift Ideas",
     productCategoryIds: [3],
     contentMarkdown: `A good couple’s gift does not need to be grand to feel personal. A custom mug can turn a shared photo, a small joke or a meaningful date into something the two recipients can use in everyday routines. It is thoughtful because it shows you chose a detail that belongs to them—not because a mug can guarantee a particular reaction or relationship outcome.
 
@@ -106,10 +115,11 @@ A personalised mug works best when it reflects something the couple genuinely sh
   },
   {
     slug: "custom-drinkware-gifts-in-bangladesh",
+    cover: "/assets/products/optimized/mug_plant.webp",
     title: "Custom Drinkware Gifts in Bangladesh: Mugs vs Water Bottles",
     description: "Compare customizable mugs and water bottles for everyday gifting in Bangladesh, with practical artwork and order checks for Trynext.",
     excerpt: "Choose a mug or water bottle by the recipient’s routine, then check the exact product’s design options and live checkout terms.",
-    category: "Drinkware Gift Ideas",
+    category: "Gift Ideas",
     productCategoryIds: [3, 7],
     contentMarkdown: `A useful gift does not have to be complicated. A mug for a familiar tea break or a water bottle to carry through the day can feel more personal when it reflects someone’s name, a favourite phrase, a shared memory or a simple design they would choose themselves. In Bangladesh, where tea and coffee breaks are part of many home and work routines, customizable mugs and water bottles offer two straightforward ways to make everyday drinkware feel considered.
 
@@ -147,6 +157,17 @@ If you are creating a gift for a particular date, leave room for the order and d
     ],
   },
 ];
+
+/**
+ * Old database posts that must not be listed: a duplicate article published
+ * under the misspelled brand name. Its address redirects to the correct one.
+ */
+export const RETIRED_POST_SLUGS = ["behind-the-scenes-trynex-lifestyle"];
+
+/** True when a database post is replaced by a guide here, or is retired. */
+export function isReplacedPost(slug: string | null | undefined): boolean {
+  return Boolean(slug) && (RETIRED_POST_SLUGS.includes(slug!) || Boolean(getEditorialGuide(slug!)));
+}
 
 export function getEditorialGuide(slug: string | undefined): EditorialGuide | undefined {
   return EDITORIAL_GUIDES.find((guide) => guide.slug === slug);

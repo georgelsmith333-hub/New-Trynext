@@ -388,7 +388,7 @@ export function TypewriterHero() {
             className="text-sm sm:text-lg text-gray-600 w-full max-w-xl mb-6 leading-relaxed"
           >
             {settings.heroSubtitle ||
-              "Premium 320GSM cotton, vibrant prints, and 24-hour express delivery to all 64 districts of Bangladesh."}
+              "Custom T-shirts, long sleeves, hoodies, mugs and caps. Order 1 piece or 500, delivered to all 64 districts."}
           </motion.p>
 
           {/* CTAs */}
@@ -490,9 +490,9 @@ export function TypewriterHero() {
             className="w-full flex flex-wrap gap-1 sm:gap-2.5 justify-center md:justify-start mb-1 sm:mb-7"
           >
             {[
-              { icon: Zap, label: "24hr Production" },
+              { icon: Zap, label: "Hurry-up Orders" },
               { icon: Truck, label: "64 Districts" },
-              { icon: Layers, label: "320GSM Fabric" },
+              { icon: Layers, label: "No Minimum" },
               { icon: ShieldCheck, label: "25% Advance Only" },
             ].map(({ icon: Icon, label }) => (
               <span
