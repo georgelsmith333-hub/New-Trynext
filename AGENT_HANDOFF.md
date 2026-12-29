@@ -6883,3 +6883,9 @@ Verification: storefront typecheck clean; 284/284 tests pass;
 - **Last completed:** bot-only metadata, canonical, heading and links for the fixed pages (`src/content/staticPageMeta.ts` plus both `_middleware.ts` copies); removed the `vendor-editor` manual chunk in `vite.config.ts` so Tiptap stays in the lazy admin chunk.
 - **Remaining work:** after deploy, GET `/faq`, `/about`, `/products?category=hoodies` with a Googlebot user agent and confirm titles and canonicals; measure LCP again; open Admin > Blog once to confirm the editor loads; owner decision on product slugs and descriptions and on the image domain (see `claude/reports.md`).
 - **Verification:** storefront suite and `tsc` pass; production build smoke-tested in Chromium. Nothing live changed by this entry.
+
+## 2026-12-29 — Claude: hotfix, invented ratings in crawler HTML
+- **Status:** committed and pushed (see Claude PR); not merged or deployed until the PR says so.
+- **Last completed:** removed `aggregateRating` from the bot product prerender in both `_middleware.ts` copies; moved the fixed-page crawler block inside `#root`. PR #166 is merged and live.
+- **Remaining work:** the other items of Manus's SEO audit (PR #167).
+- **Verification:** storefront suite 309 passed, `tsc` clean. Details in `claude/reports.md`.

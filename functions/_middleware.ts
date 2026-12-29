@@ -235,12 +235,8 @@ function buildProductHtml(html: string, product: any, slug: string): string {
             merchantReturnDays: 3, merchantReturnLink: `${SITE_URL}/return-policy`,
           },
         },
-        aggregateRating: {
-          "@type": "AggregateRating",
-          ratingValue: String(product.rating || "4.9"),
-          reviewCount: String(product.reviewCount || "10"),
-          bestRating: "5", worstRating: "1",
-        },
+        // No aggregateRating here: product.rating/reviewCount are seeded columns,
+        // not customer reviews. The page itself adds a rating from approved reviews.
       },
       {
         "@context": "https://schema.org", "@type": "BreadcrumbList",
@@ -381,7 +377,7 @@ export const onRequest: PagesFunction<{ API_URL: string }> = async (context) => 
         ogType: "website",
         ogImage: DEFAULT_OG,
         jsonLd: [],
-      }).replace(/<body([^>]*)>/i, `<body$1>${botContentBlock(staticPage, SITE_URL)}`);
+      }).replace('<div id="root">', () => `<div id="root">${botContentBlock(staticPage, SITE_URL)}`);
       return new Response(injected, {
         status: 200,
         headers: {
