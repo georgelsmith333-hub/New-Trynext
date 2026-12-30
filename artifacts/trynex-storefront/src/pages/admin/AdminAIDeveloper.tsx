@@ -290,7 +290,7 @@ export default function AdminAIDeveloper() {
     setContextLoading(true);
     try {
       const r = await fetch(getApiUrl("/api/ai/developer/context"), { headers: getAuthHeaders() });
-      if (r.ok) { const d = await r.json(); setStoreContext(d); }
+      if (r.ok) { const d = await r.json(); setStoreContext(d?.products && d?.orders && d?.health && d?.categories && d?.settings ? d : null); }
       else toast({ title: "Could not load store context", description: `HTTP ${r.status}`, variant: "destructive" });
     } catch {
       toast({ title: "Could not load store context", description: "Network error", variant: "destructive" });

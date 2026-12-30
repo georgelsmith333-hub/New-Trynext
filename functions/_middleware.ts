@@ -21,11 +21,12 @@
    serving the unmodified SPA. No user is ever broken.
 ═══════════════════════════════════════════════════════════════════════════ */
 
+import { isMediaPath, serveMedia } from "./_media";
 import { onRequest as apiGatewayOnRequest } from "./api/[[catchall]]";
 import { resolveOrigins } from "./gateway-config";
 import { RETURN_DAYS } from "../artifacts/trynex-storefront/src/content/businessFacts";
 import { getEditorialGuide } from "../artifacts/trynex-storefront/src/content/editorialGuides";
-import { blogContentBlock, botContentBlock, landingContentBlock, productContentBlock, resolveStaticPage } from "../artifacts/trynex-storefront/src/content/staticPageMeta";
+import { blogContentBlock, botContentBlock, landingContentBlock, findBeautyItem, productContentBlock, resolveStaticPage } from "../artifacts/trynex-storefront/src/content/staticPageMeta";
 import { LANDING_PAGES } from "../artifacts/trynex-storefront/src/data/landingPages";
 
 // The verified custom domain is the canonical public origin. The Pages
@@ -49,7 +50,7 @@ const KNOWN_APP_PATHS = new Set([
   "/gift-hampers", "/gift-hamper", "/admin", "/admin/login", "/admin/products", "/admin/categories",
   "/admin/orders", "/admin/blog", "/admin/customers", "/admin/backup", "/admin/automation",
   "/admin/settings", "/admin/facebook-import", "/admin/reviews", "/admin/tech-stack",
-  "/admin/facebook-guide", "/admin/designer", "/admin/deployment", "/admin/hampers", "/admin/logs",
+  "/admin/facebook-guide", "/admin/designer", "/admin/deployment", "/admin/hampers", "/admin/catalog-prices", "/admin/logs",
   "/admin/security", "/admin/seo", "/admin/promo-codes", "/admin/referrals", "/admin/newsletter",
   "/admin/db-cluster", "/admin/live-health", "/admin/page-builder", "/admin/mockups",
   "/admin/ai-developer", "/admin/roles", "/admin/secrets",
@@ -147,6 +148,7 @@ export function injectMeta(html: string, opts: {
 const COMMERCE_CATEGORY_PATHS = new Set(["/custom-mugs-bangladesh", "/custom-drinkware-bangladesh"]);
 
 export function isKnownAppPath(path: string): boolean {
+  if (path.startsWith("/beauty/")) return Boolean(findBeautyItem(path));
   if (KNOWN_APP_PATHS.has(path)) return true;
   return /^\/(product|blog|hampers)\/[^/]+$/.test(path);
 }
@@ -278,6 +280,7 @@ export const onRequest: PagesFunction<{ API_URL: string }> = async (context) => 
   if (path === "/sitemap.xml" || path === "/api" || path.startsWith("/api/")) {
     return apiGatewayOnRequest(context as Parameters<typeof apiGatewayOnRequest>[0]);
   }
+  if (request.method === "GET" && isMediaPath(path)) return serveMedia(context as unknown as Parameters<typeof serveMedia>[0]);
 
   if (request.method !== "GET") return env.ASSETS.fetch(request);
 
@@ -357,7 +360,7 @@ export const onRequest: PagesFunction<{ API_URL: string }> = async (context) => 
         description: staticPage.description,
         canonical,
         ogType: "website",
-        ogImage: DEFAULT_OG,
+        ogImage: staticPage.image ? `${SITE_URL}${staticPage.image}` : DEFAULT_OG,
         jsonLd: [],
       }), botContentBlock(staticPage, SITE_URL));
       return new Response(injected, {

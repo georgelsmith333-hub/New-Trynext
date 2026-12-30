@@ -372,6 +372,9 @@ export async function fetchLiveHealth(deps: FetchDeps): Promise<LiveFetchResult>
     });
     if (res.ok) {
       const snapshot = (await res.json()) as LiveHealthSnapshot;
+      if (!snapshot?.services?.database || !snapshot.services.redis) {
+        return { ok: false, outage: { kind: "api-error", httpStatus: res.status, apiHealth: await readPublicHealth(resolved) }, fetchedAt: resolved.now() };
+      }
       return { ok: true, snapshot, fetchedAt: resolved.now() };
     }
     if (res.status === 401 || res.status === 403) {

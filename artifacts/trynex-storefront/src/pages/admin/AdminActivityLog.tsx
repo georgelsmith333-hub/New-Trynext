@@ -183,6 +183,7 @@ export default function AdminActivityLog() {
       );
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json: LogsResponse = await res.json();
+      if (!Array.isArray(json?.logs)) throw new Error("The server sent an incomplete list. Please try again.");
       setData(json);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "Failed to load logs");

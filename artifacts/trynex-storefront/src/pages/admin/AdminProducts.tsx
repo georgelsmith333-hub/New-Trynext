@@ -165,7 +165,7 @@ export default function AdminProducts() {
         return response.json() as Promise<ProductDraftPage>;
       })
       .then((payload) => {
-        if (!cancelled) setDraftReview(payload);
+        if (!cancelled) setDraftReview(Array.isArray(payload?.drafts) ? payload : null);
       })
       .catch(() => {
         if (!cancelled) setDraftReview(null);

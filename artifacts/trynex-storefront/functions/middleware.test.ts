@@ -251,6 +251,11 @@ describe("public crawler and route hardening", () => {
     expect(beauty).toContain("<h1>Beauty and Personal Care in Bangladesh</h1>");
     expect(beauty).toContain("Relief Sun: Rice + Probiotics");
     expect(beauty).toContain('href="https://trynext.shop/beauty"');
+    const item = await (await onRequest(context("/beauty/cosrx-snail-96", "Googlebot/2.1"))).text();
+    expect(item).toContain("Price in Bangladesh | Trynext Lifestyle</title>");
+    expect(item).toContain('<link rel="canonical" href="https://trynext.shop/beauty/cosrx-snail-96"');
+    expect(beauty).toContain('href="https://trynext.shop/beauty/cosrx-snail-96"');
+    expect((await onRequest(context("/beauty/no-such-thing", "Mozilla/5.0"))).status).toBe(404);
     const hampers = await (await onRequest(context("/hampers", "Googlebot/2.1"))).text();
     expect(hampers).toContain("Eid Morning Hamper");
     for (const [from, to] of [["/cosmetics", "/beauty"], ["/blog/title-started-1st-blog", "/blog"]]) {

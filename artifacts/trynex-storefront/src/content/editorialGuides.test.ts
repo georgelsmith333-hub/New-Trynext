@@ -2,7 +2,8 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { EDITORIAL_GUIDE_SLUGS, RETIRED_POST_SLUGS as API_RETIRED } from "../../../api-server/src/lib/editorialGuideSlugs";
+import { BEAUTY_PRODUCTS } from "../data/beautyProducts";
+import { BEAUTY_SLUGS, EDITORIAL_GUIDE_SLUGS, RETIRED_POST_SLUGS as API_RETIRED } from "../../../api-server/src/lib/editorialGuideSlugs";
 import { HOME_GUIDES } from "../components/home/HomeGuides";
 import { LANDING_PAGES } from "../data/landingPages";
 import { EDITORIAL_GUIDES, RETIRED_POST_SLUGS, isReplacedPost } from "./editorialGuides";
@@ -37,6 +38,7 @@ describe("editorial guides", () => {
 
   it("keeps the sitemap list, the homepage cards and the retired list in step", () => {
     expect([...EDITORIAL_GUIDE_SLUGS].sort()).toEqual(EDITORIAL_GUIDES.map((guide) => guide.slug).sort());
+    expect([...BEAUTY_SLUGS].sort()).toEqual(BEAUTY_PRODUCTS.map((item) => item.slug).sort());
     expect(API_RETIRED).toEqual(RETIRED_POST_SLUGS);
     for (const card of HOME_GUIDES) expect(EDITORIAL_GUIDES).toContainEqual(expect.objectContaining(card));
   });

@@ -6979,3 +6979,12 @@ Verification: `git fetch --all --prune` completed; `origin/main` is
 - **Remaining work / blocker:** owner to supply beauty and hamper prices, photos and the cosmetics licence position.
 - **Next safe action:** sweep the sitemap after deploy.
 - **Verification:** storefront and API tests, type checks, builds, migration on throwaway PostgreSQL, Chromium from 390 to 1366 px.
+
+## 2026-12-30 — Claude: speed fix, prices, admin catalogue page
+
+- **Status:** see `claude/claude dec 31 updates.md`; PR #171 is merged and live, this change is in the following PR.
+- **Last completed:** edge cache repaired (Vary, cookies, stale copy), `/media` photo proxy, market prices, `/beauty/:slug`, Admin > Beauty & Hamper Prices with `PATCH /api/admin/catalog-extras` (one JSON row, key `catalogExtras`, in the settings table; no schema change), hardened admin pages.
+- **Keep in step:** a new built-in beauty product also goes into `BEAUTY_SLUGS`; a test checks it.
+- **Blocker:** none in code. Owner: photos, price check, cosmetics licence.
+- **Next safe action:** after deploy, confirm `x-trynext-edge-cache: HIT` and run the sitemap sweep.
+- **Verification:** storefront and API tests, type checks, builds, all admin pages at two sizes with stubbed data.

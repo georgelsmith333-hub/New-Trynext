@@ -16,7 +16,8 @@ describe("beauty range", () => {
     for (const claim of ["whiten", "fairness", "fairer", "cure", "guarantee", "permanent", "100% original", "authorised", "authorized", "best seller"]) expect(text, claim).not.toContain(claim);
   });
 
-  it("does not show a price nobody confirmed", () => {
+  it("prices at least fifty products and never shows a zero price", () => {
+    expect(BEAUTY_PRODUCTS.filter((item) => item.price).length).toBeGreaterThanOrEqual(50);
     for (const item of BEAUTY_PRODUCTS) if (item.price !== undefined) expect(item.price).toBeGreaterThan(0);
   });
 });

@@ -42,6 +42,8 @@ export function getApiUrl(path: string): string {
   return `${getApiBaseUrl()}${path}`;
 }
 
+const R2_PUBLIC_IMAGES = "https://pub-0ef16878c2c34942b4c318420d1db86d.r2.dev/product-images/";
+
 /**
  * Resolves any image URL to a renderable src value.
  *
@@ -68,6 +70,8 @@ export function resolveImageUrl(url: string | null | undefined): string {
   };
   if (legacyAssetMap[value]) return legacyAssetMap[value];
   if (value.startsWith("http://") || value.startsWith("https://")) {
+    // Same photo, but from our own domain and edge cache. See functions/_media.ts.
+    if (value.startsWith(R2_PUBLIC_IMAGES) && typeof window !== "undefined" && /(^|\.)trynext\.shop$/.test(window.location.hostname)) return `/media/product-images/${value.slice(R2_PUBLIC_IMAGES.length)}`;
     // Recently-viewed items can outlive a backend migration and retain an old
     // Render asset URL. Re-enter those paths through the current storefront
     // so they use the same Pages asset/proxy behavior as fresh catalogue data.

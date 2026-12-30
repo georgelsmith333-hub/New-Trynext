@@ -108,6 +108,17 @@ function publicReadCacheControl(path: string): string {
   return "public, max-age=10, s-maxage=30, stale-while-revalidate=60";
 }
 
+/** A copy younger than this is served as it is. */
+const EDGE_FRESH_MS = 60_000;
+/**
+ * An older copy is still served at once while a new one is fetched behind the
+ * scenes. The shop has few visitors per Cloudflare location, so a copy that
+ * died after 60 seconds meant that almost everybody waited for the API in the
+ * United States. Checkout always re-checks price and stock on the server.
+ */
+const EDGE_KEEP_SECONDS = 6 * 60 * 60;
+const STORED_AT_HEADER = "x-trynext-stored-at";
+
 const PUBLIC_CACHE_QUERY_PARAMETERS = new Set([
   "category",
   "categoryid",
@@ -119,7 +130,10 @@ const PUBLIC_CACHE_QUERY_PARAMETERS = new Set([
   "includetotal",
   "limit",
   "order",
+  "maxprice",
+  "minprice",
   "page",
+  "published",
   "side",
   "slug",
   "sort",
@@ -149,9 +163,11 @@ function isPublicCacheInputSafe(request: Request, url: URL): boolean {
     }
   });
 
+  // Cookies do not matter here: they are removed before a public read is sent
+  // to the API, so the answer cannot depend on them. Refusing them turned the
+  // cache off for every visitor who carried a Google Analytics cookie.
   if (
     request.method.toUpperCase() !== "GET"
-    || request.headers.has("cookie")
     || request.headers.has("authorization")
     || hasUnknownExtensionHeader
   ) {
@@ -168,8 +184,10 @@ function isPublicCacheInputSafe(request: Request, url: URL): boolean {
   return true;
 }
 
+const CACHEABLE_LISTS = new Set(["categories", "products", "settings", "hampers", "catalog-extras", "blog", "testimonials"]);
+
 function isCacheableCatalogPath(path: string): boolean {
-  if (path === "categories" || path === "products") return true;
+  if (CACHEABLE_LISTS.has(path)) return true;
   if (!path.startsWith("products/")) return false;
   return !path.split("/").some((segment) => segment.toLowerCase() === "search");
 }
@@ -184,18 +202,21 @@ function isPublicCacheResponseSafe(response: Response): boolean {
     .split(",")
     .map((header) => header.trim().toLowerCase())
     .filter(Boolean);
-  return vary.every((header) => header === "origin");
+  // Compression is redone at the edge, so Accept-Encoding cannot mix answers up.
+  // The API always sends it, and rejecting it kept this cache empty for good.
+  return vary.every((header) => header === "origin" || header === "accept-encoding");
 }
 
-function makeEdgeCacheResponse(response: Response): Response {
+async function makeEdgeCacheResponse(response: Response): Promise<Response> {
   const headers = new Headers(response.headers);
   // The cache key already includes the request host, and CORS headers are
   // rebuilt on every hit. Keeping Vary: Origin on this synthetic request (which
   // intentionally has no Origin header) makes Cache API writes/matches miss.
-  headers.delete("vary");
-  headers.delete("x-trynext-edge-cache");
-  headers.delete("x-trynext-edge-cache-store");
-  return new Response(response.body, {
+  // The body is stored as plain text, so the encoding headers must go too.
+  for (const name of ["vary", "content-encoding", "content-length", "x-trynext-edge-cache", "x-trynext-edge-cache-store"]) headers.delete(name);
+  headers.set(STORED_AT_HEADER, String(Date.now()));
+  headers.set("Cache-Control", `public, s-maxage=${EDGE_KEEP_SECONDS}`);
+  return new Response(await response.text(), {
     status: response.status,
     statusText: response.statusText,
     headers,
@@ -225,7 +246,9 @@ export function __resetGatewayState(): void {
   readCursor = 0;
 }
 
-export const onRequest: PagesFunction<GatewayEnv> = async (context) => {
+export const onRequest: PagesFunction<GatewayEnv> = (context) => handle(context, true);
+
+async function handle(context: Parameters<PagesFunction<GatewayEnv>>[0], useCache: boolean): Promise<Response> {
   const { request, env, params } = context;
   const originalUrl = new URL(request.url);
   const pathSegments = (params["catchall"] as string[] | string)
@@ -254,10 +277,14 @@ export const onRequest: PagesFunction<GatewayEnv> = async (context) => {
   cacheKeyUrl.searchParams.set("_trynext_origin", origin);
   const cacheKey = new Request(cacheKeyUrl.toString(), { method: "GET" });
 
-  if (cacheable && edgeCache) {
+  if (useCache && cacheable && edgeCache) {
     const cached = await edgeCache.match(cacheKey);
     if (cached) {
       const cachedHeaders = new Headers(cached.headers);
+      const age = Date.now() - Number(cached.headers.get(STORED_AT_HEADER) ?? 0);
+      if (age > EDGE_FRESH_MS) context.waitUntil?.(handle(context, false).then(() => undefined, () => undefined));
+      cachedHeaders.delete(STORED_AT_HEADER);
+      cachedHeaders.set("Cache-Control", publicReadCacheControl(path));
       responseCors.forEach((value, key) => cachedHeaders.set(key, value));
       cachedHeaders.set("X-Trynext-Edge-Cache", "HIT");
       cachedHeaders.set("X-Trynext-Edge-Cache-Store", "HIT");
@@ -362,7 +389,7 @@ export const onRequest: PagesFunction<GatewayEnv> = async (context) => {
         output.headers.set("X-Trynext-Edge-Cache", "MISS");
         output.headers.set("X-Trynext-Edge-Cache-Store", "STORING");
         try {
-          await edgeCache.put(cacheKey, makeEdgeCacheResponse(output.clone()));
+          await edgeCache.put(cacheKey, await makeEdgeCacheResponse(output.clone()));
           output.headers.set("X-Trynext-Edge-Cache-Store", "STORED");
         } catch (cacheError) {
           output.headers.set("X-Trynext-Edge-Cache-Store", "FAILED");
@@ -390,4 +417,4 @@ export const onRequest: PagesFunction<GatewayEnv> = async (context) => {
     JSON.stringify({ error: "api_unavailable", message: "The API is temporarily unavailable.", status: lastStatus, detail: lastError }),
     { status: 503, headers: failed },
   );
-};
+}

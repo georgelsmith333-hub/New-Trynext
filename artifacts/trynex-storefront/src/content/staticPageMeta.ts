@@ -1,4 +1,5 @@
 import { BEAUTY_CATEGORIES, BEAUTY_PRODUCTS } from "../data/beautyProducts";
+import { beautyItemMeta } from "./beautyItemMeta";
 import { HAMPER_IDEAS, HAMPER_MOODS } from "../data/hamperIdeas";
 
 // Crawler-facing metadata for the storefront's fixed pages. The Pages middleware
@@ -12,14 +13,16 @@ export interface StaticPageMeta {
   h1: string;
   canonical: string;
   /** What the page itself lists, so crawlers can read it without JavaScript. */
-  lists?: { heading: string; items: string[] }[];
+  lists?: { heading: string; items: string[]; links?: string[] }[];
+  /** Site path of the picture for link previews. */
+  image?: string;
 }
 
 const SITE = "Trynext Lifestyle";
 
-type ContentList = { heading: string; items: string[] };
+type ContentList = { heading: string; items: string[]; links?: string[] };
 
-const PAGES: Record<string, { title: string; description: string; h1: string; lists?: ContentList[] }> = {
+const PAGES: Record<string, { title: string; description: string; h1: string; lists?: ContentList[]; image?: string }> = {
   "/": {
     title: "Trynext Lifestyle | Premium Custom Apparel Bangladesh",
     description: "Trynext Lifestyle — Bangladesh's premium custom apparel brand. Custom T-shirts, hoodies, mugs, caps, and more, with delivery across Bangladesh.",
@@ -57,9 +60,10 @@ const PAGES: Record<string, { title: string; description: string; h1: string; li
   },
   "/beauty": {
     title: `Beauty & Personal Care Bangladesh: Skincare, Makeup, Hair, Men | ${SITE}`,
-    description: "Popular Korean and global skincare, sunscreen, makeup, hair and men's grooming products in Bangladesh, sorted by what you need. Ask today's price on WhatsApp.",
+    description: "Popular Korean and global skincare, sunscreen, makeup, hair and men's grooming products in Bangladesh, with prices in taka, sorted by what you need.",
     h1: "Beauty and Personal Care in Bangladesh",
-    lists: BEAUTY_CATEGORIES.map((group) => ({ heading: group.label, items: BEAUTY_PRODUCTS.filter((item) => item.category === group.id).map((item) => `${item.brand} ${item.name} (${item.size}). ${item.about}`) })),
+    image: "/images/guides/beauty-serum.jpg",
+    lists: BEAUTY_CATEGORIES.map((group) => ({ heading: group.label, items: BEAUTY_PRODUCTS.filter((item) => item.category === group.id).map((item) => `${item.brand} ${item.name} (${item.size}). ${item.about}`), links: BEAUTY_PRODUCTS.filter((item) => item.category === group.id).map((item) => `/beauty/${item.slug}`) })),
   },
   "/size-guide": {
     title: `Size Guide | ${SITE} — Find Your Perfect Fit`,
@@ -70,6 +74,7 @@ const PAGES: Record<string, { title: string; description: string; h1: string; li
     title: "Gift Hampers Bangladesh: Flowers, Chocolate, Balloons | উপহার হ্যাম্পার",
     description: "Mixed gift hampers in Bangladesh with flowers, chocolate bouquets, balloons, cakes and custom mugs or T-shirts. For birthdays, love, Eid, family and new jobs.",
     h1: "Gift Hampers in Bangladesh",
+    image: "/images/guides/hamper-anniversary.jpg",
     lists: HAMPER_MOODS.map((mood) => ({ heading: mood.label, items: HAMPER_IDEAS.filter((item) => item.mood === mood.id).map((item) => `${item.name} (${item.nameBn}): ${item.items.join(", ")}.`) })),
   },
   "/shipping-policy": {
@@ -116,9 +121,26 @@ const CATEGORIES: Record<string, { name: string; description: string }> = {
   mugs: { name: "Custom Mugs", description: "Personalized mugs with your photo, name or design from Trynext Lifestyle, delivered across Bangladesh." },
 };
 
+/** The built-in beauty product behind /beauty/<slug>, if there is one. */
+export function findBeautyItem(path: string) {
+  return path.startsWith("/beauty/") ? BEAUTY_PRODUCTS.find((item) => `/beauty/${item.slug}` === path) : undefined;
+}
+
 /** Metadata for a fixed storefront page, or null when the path is not one of them. */
 export function resolveStaticPage(path: string, params: URLSearchParams): StaticPageMeta | null {
   const key = path === "/shop" ? "/products" : path;
+  const beauty = findBeautyItem(path);
+  if (beauty) {
+    const { title, description, h1 } = beautyItemMeta(beauty);
+    const related = BEAUTY_PRODUCTS.filter((item) => item.category === beauty.category && item.slug !== beauty.slug).slice(0, 4);
+    return {
+      title: `${title} | ${SITE}`, description, h1, canonical: path,
+      lists: [
+        { heading: "Details", items: [`Size: ${beauty.size}`, `Known for: ${beauty.key}`, `How to use: ${beauty.use}`, ...(beauty.care ? [beauty.care] : [])] },
+        { heading: "Similar products", items: related.map((item) => `${item.brand} ${item.name}`), links: related.map((item) => `/beauty/${item.slug}`) },
+      ],
+    };
+  }
   const base = PAGES[key];
   if (!base) return null;
   if (key === "/products") {
@@ -176,7 +198,7 @@ const mainLinks = (siteUrl: string) =>
 
 /** Plain, crawlable page heading, summary and the same main links the site header and footer carry. */
 export function botContentBlock(page: Pick<StaticPageMeta, "h1" | "description" | "lists">, siteUrl: string): string {
-  const lists = (page.lists ?? []).map((list) => `<section><h2>${escapeHtml(list.heading)}</h2><ul>${list.items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></section>`).join("");
+  const lists = (page.lists ?? []).map((list) => `<section><h2>${escapeHtml(list.heading)}</h2><ul>${list.items.map((item, index) => `<li>${list.links ? `<a href="${siteUrl}${list.links[index]}">${escapeHtml(item)}</a>` : escapeHtml(item)}</li>`).join("")}</ul></section>`).join("");
   return `<main data-prerendered="1"><h1>${escapeHtml(page.h1)}</h1><p>${escapeHtml(page.description)}</p>${lists}${mainLinks(siteUrl)}</main>`;
 }
 
