@@ -48,6 +48,8 @@ export const ORIGIN_DOWN_THRESHOLD = 2;
 export const SAFE_PUBLIC_PREFIXES = [
   "/products",
   "/categories",
+  "/hampers",
+  "/catalog-extras",
   "/mockups",
   "/public-stats",
   "/blog",
