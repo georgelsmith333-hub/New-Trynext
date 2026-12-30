@@ -245,4 +245,18 @@ describe("public crawler and route hardening", () => {
     }
     vi.unstubAllGlobals();
   });
+
+  it("gives crawlers the real product and hamper lists, and sends old addresses on", async () => {
+    const beauty = await (await onRequest(context("/beauty", "Googlebot/2.1"))).text();
+    expect(beauty).toContain("<h1>Beauty and Personal Care in Bangladesh</h1>");
+    expect(beauty).toContain("Relief Sun: Rice + Probiotics");
+    expect(beauty).toContain('href="https://trynext.shop/beauty"');
+    const hampers = await (await onRequest(context("/hampers", "Googlebot/2.1"))).text();
+    expect(hampers).toContain("Eid Morning Hamper");
+    for (const [from, to] of [["/cosmetics", "/beauty"], ["/blog/title-started-1st-blog", "/blog"]]) {
+      const moved = await onRequest(context(from, "Mozilla/5.0"));
+      expect(moved.status).toBe(301);
+      expect(new URL(moved.headers.get("location")!).pathname).toBe(to);
+    }
+  });
 });

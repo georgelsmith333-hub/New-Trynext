@@ -1,6 +1,6 @@
 // Rules behind /bulk-orders, kept free of React so they can be tested.
-// The planner never invents a discount: it shows the live single-piece price
-// and asks the team for the group price.
+// Discounts follow the owner's rule of 2026-12-30: 15% from 20 pieces, and from
+// 100 pieces at least 15% and up to 25%, agreed with the customer.
 
 export const MAX_PIECES = 5000;
 /** The slider stops here; larger numbers can be typed. */
@@ -59,6 +59,20 @@ export function scheduleAdvice(date: string, now = Date.now()): { tone: "none" |
   if (days < 3) return { tone: "special", text: "Very short. Message us first, we take these only in special cases." };
   if (days < 7) return { tone: "tight", text: "Tight. A rush order may be possible for an extra charge." };
   return { tone: "ok", text: "Good. There is time for a normal bulk order." };
+}
+
+export const BULK_FROM = 20;
+export const LARGE_FROM = 100;
+
+/** Discount we can state now, and the most that can be agreed for this quantity. */
+export function bulkDiscount(pieces: number): { percent: number; upTo: number } {
+  if (pieces >= LARGE_FROM) return { percent: 15, upTo: 25 };
+  if (pieces >= BULK_FROM) return { percent: 15, upTo: 15 };
+  return { percent: 0, upTo: 0 };
+}
+
+export function bulkTotal(unitPrice: number, pieces: number): number {
+  return Math.round(unitPrice * pieces * (1 - bulkDiscount(pieces).percent / 100));
 }
 
 export function buildBulkMessage(input: { occasion: BulkOccasionId; productId: BulkProductId; pieces: number; names: boolean; date: string }): string {

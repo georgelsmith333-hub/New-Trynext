@@ -1,3 +1,4 @@
+import { BEAUTY_AND_GIFT_GUIDES } from "./beautyGiftGuides";
 import { GROUP_ORDER_GUIDES } from "./groupOrderGuides";
 
 export type EditorialFaq = { question: string; answer: string };
@@ -20,6 +21,7 @@ export type EditorialGuide = {
 
 export const EDITORIAL_GUIDES: EditorialGuide[] = [
   ...GROUP_ORDER_GUIDES,
+  ...BEAUTY_AND_GIFT_GUIDES,
   {
     slug: "how-to-design-a-custom-photo-mug",
     cover: "/assets/products/optimized/mug_abstract.webp",

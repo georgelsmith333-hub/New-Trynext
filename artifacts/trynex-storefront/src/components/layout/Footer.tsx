@@ -158,6 +158,8 @@ export function Footer() {
               { label: "Custom T-Shirt Bangladesh", href: "/custom-tshirt-bangladesh" },
               { label: "Custom Hoodie Bangladesh",  href: "/custom-hoodie-bangladesh" },
               { label: "Custom Mugs Bangladesh",    href: "/custom-mugs-bangladesh" },
+              { label: "Beauty & Personal Care",    href: "/beauty" },
+              { label: "Gift Hampers Bangladesh",   href: "/hampers" },
               { label: "Bulk & Group Orders",       href: "/bulk-orders" },
               { label: "Reunion T-Shirt Bangladesh", href: "/reunion-tshirt-bangladesh" },
               { label: "Corporate Gift Dhaka",      href: "/corporate-gift-dhaka" },

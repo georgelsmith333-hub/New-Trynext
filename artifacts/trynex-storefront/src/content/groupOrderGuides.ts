@@ -1,8 +1,8 @@
 import type { EditorialGuide } from "./editorialGuides";
 import { FACTS } from "./businessFacts";
 
-type Draft = Pick<EditorialGuide, "slug" | "title" | "description" | "excerpt" | "category" | "contentMarkdown" | "cover"> & {
-  shop: "t-shirts" | "long-sleeve-shirts" | "hoodies" | "caps";
+export type GuideDraft = Pick<EditorialGuide, "slug" | "title" | "description" | "excerpt" | "category" | "contentMarkdown" | "cover"> & {
+  shop: keyof typeof SHOP;
   faqs: Array<[question: string, answer: string]>;
   links?: Array<[title: string, href: string]>;
 };
@@ -12,12 +12,13 @@ const SHOP = {
   "long-sleeve-shirts": { id: 6, label: "Shop long sleeves" },
   hoodies: { id: 2, label: "Shop custom hoodies" },
   caps: { id: 4, label: "Shop custom caps" },
+  mugs: { id: 3, label: "Shop custom mugs" },
 } as const;
 
 const PHOTO = "/assets/products/optimized/";
 const BULK: [string, string] = ["Plan a bulk order", "/bulk-orders"];
 
-const make = ({ shop, faqs, links = [], ...guide }: Draft): EditorialGuide => ({
+export const makeGuide = ({ shop, faqs, links = [], ...guide }: GuideDraft): EditorialGuide => ({
   ...guide,
   published: "2026-12-30",
   productCategoryIds: [SHOP[shop].id],
@@ -296,7 +297,7 @@ We provide a tax invoice. New corporate clients pay a 30% advance. ${FACTS.corpo
 
 You can also start small. Order one piece, pass it around the office, and place the full order when everybody is happy.`,
     faqs: [
-      ["What is the minimum corporate order?", "One piece. Larger quantities get a group price, but you can start with a single sample."],
+      ["What is the minimum corporate order?", "One piece. You get 15% off from 20 pieces, but you can start with a single sample."],
       ["Do you give a VAT invoice?", "Yes. We provide a tax invoice for corporate orders. Send us the billing name and address before we prepare it."],
       ["Can you deliver to branch offices?", "Yes. We deliver to all 64 districts. Send the quantity and size list for each branch separately."],
     ],
@@ -767,7 +768,7 @@ Delivery is a flat ৳100 anywhere in Bangladesh, and free when your order reach
 1. **The garment.** Heavier fabric and longer sleeves use more material.
 2. **The number of print areas.** Front only costs less than front and back.
 3. **Personal names.** Printing a different name on each piece takes extra time.
-4. **Quantity.** Larger orders get a group price, because preparation is shared.
+4. **Quantity.** You get 15% off from 20 pieces, and up to 25% can be agreed from 100.
 5. **Speed.** A hurry-up order can have an extra charge.
 
 The number of colours in your design is usually not important, because we print clothing with DTF.
@@ -789,7 +790,7 @@ You pay a 25% advance to confirm the order, and the rest when it is delivered. S
     faqs: [
       ["What is the cheapest custom T-shirt?", "T-shirts in the shop start from ৳499. The current price is always shown on the product page."],
       ["Is delivery free?", "Delivery is free for orders of ৳1,500 or more. Below that, it is a flat ৳100 anywhere in Bangladesh."],
-      ["Do you give a discount for bulk orders?", "Yes, larger orders get a group price. It depends on the product, quantity and print, so send us your numbers for an exact quotation."],
+      ["Do you give a discount for bulk orders?", "Yes. You get 15% off from 20 pieces, and up to 25% can be agreed from 100. We confirm the final price before you pay."],
     ],
   },
   {
@@ -1281,4 +1282,4 @@ If you have a question at any point, message us. We try to be online 24 hours a 
       ["ক্যাশ অন ডেলিভারি আছে?", "আছে। ২৫% অগ্রিম দিয়ে অর্ডার কনফার্ম করতে হয়, বাকি টাকা ডেলিভারির সময় দেবেন।"],
     ],
   },
-].map((draft) => make(draft as Draft));
+].map((draft) => makeGuide(draft as GuideDraft));

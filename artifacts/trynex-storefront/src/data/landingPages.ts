@@ -44,7 +44,7 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
     faqs: [
       {
         q: "What is the minimum order for custom t-shirts in Bangladesh?",
-        a: "Trynext has no minimum order — you can order as few as 1 custom t-shirt. Larger group orders get a bulk price. Use our bulk order planner or message us on WhatsApp.",
+        a: "Trynext has no minimum order — you can order as few as 1 custom t-shirt. You get 15% off from 20 pieces, and up to 25% can be agreed from 100.",
       },
       {
         q: "How long does custom t-shirt delivery take in Bangladesh?",
@@ -100,7 +100,7 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
       },
       {
         q: "Do you offer bulk corporate hoodie printing in Bangladesh?",
-        a: "Yes. We offer bulk custom hoodies for companies, universities, and event teams. There is no minimum order, and larger quantities get a bulk price. Plan it in our bulk order planner or message us on WhatsApp.",
+        a: "Yes. We offer bulk custom hoodies for companies, universities, and event teams. There is no minimum order, and you get 15% off from 20 pieces. Plan it in our bulk order planner or message us on WhatsApp.",
       },
       {
         q: "How is a custom hoodie priced in Bangladesh?",
@@ -181,7 +181,7 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
     faqs: [
       {
         q: "What is the minimum order for corporate gifts in Bangladesh?",
-        a: "There is no minimum. You can order 1 piece as a sample, or hundreds for an office, factory or event. Larger quantities get a bulk price.",
+        a: "There is no minimum. You can order 1 piece as a sample, or hundreds for an office, factory or event. You get 15% off from 20 pieces, and up to 25% can be agreed from 100.",
       },
       {
         q: "Do you provide tax invoices for corporate gift orders?",
@@ -358,7 +358,7 @@ LANDING_PAGES["reunion-tshirt-bangladesh"] = {
     "Make one design for the whole batch. We print reunion T-shirts, long sleeves, hoodies and caps with your batch year, artwork and each person's name. Order 1 piece or several hundred, and we deliver to every district in Bangladesh.",
   categoryFilter: "long-sleeve-shirts",
   faqs: [
-    { q: "How many reunion T-shirts do we need to order?", a: `${FACTS.minimum} Larger batches get a bulk price.` },
+    { q: "How many reunion T-shirts do we need to order?", a: `${FACTS.minimum} You get 15% off from 20 pieces, and up to 25% can be agreed from 100.` },
     { q: "Can each T-shirt have a different name?", a: "Yes. Send one list with each person's size and print name. We print exactly what is on the list, so please check the spelling." },
     { q: "How long does a reunion order take?", a: FACTS.corporateTime },
     { q: "Do you print long sleeves and hoodies for winter reunions?", a: "Yes. Long sleeves suit most winter programmes, and hoodies come in 320 GSM and 340 GSM fleece." },

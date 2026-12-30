@@ -85,6 +85,7 @@ router.get("/sitemap.xml", async (_req, res) => {
       { loc: "/custom-cap-bangladesh",       priority: "0.8", changefreq: "weekly" },
       { loc: "/custom-long-sleeve-bangladesh", priority: "0.8", changefreq: "weekly" },
       { loc: "/reunion-tshirt-bangladesh", priority: "0.9", changefreq: "weekly" },
+      { loc: "/beauty",                    priority: "0.9", changefreq: "weekly" },
       { loc: "/bulk-orders",               priority: "0.9", changefreq: "weekly" },
       ...EDITORIAL_GUIDE_SLUGS.map((slug) => ({ loc: `/blog/${slug}`, priority: "0.7", changefreq: "monthly" })),
     ];

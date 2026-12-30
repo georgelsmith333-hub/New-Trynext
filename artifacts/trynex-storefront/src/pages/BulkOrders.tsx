@@ -10,7 +10,7 @@ import { RevealSection } from "@/components/RevealSection";
 import { FACTS } from "@/content/businessFacts";
 import { useSiteSettings } from "@/context/SiteSettingsContext";
 import {
-  BULK_OCCASIONS, BULK_PRODUCTS, MAX_PIECES, SLIDER_PIECES, buildBulkMessage, clampPieces, lowestPrice, occasionFromQuery, scheduleAdvice,
+  BULK_OCCASIONS, BULK_PRODUCTS, BULK_FROM, MAX_PIECES, SLIDER_PIECES, buildBulkMessage, bulkDiscount, bulkTotal, clampPieces, lowestPrice, occasionFromQuery, scheduleAdvice,
   type BulkOccasionId, type BulkProductId,
 } from "@/lib/bulkOrder";
 import { resetSurface, trackSurface } from "@/lib/surfaceMotion";
@@ -20,7 +20,7 @@ const PHOTO = "/assets/products/optimized/";
 
 const FAQS = [
   { q: "What is the minimum quantity?", a: `${FACTS.minimum} One piece also works as a sample before a large order.` },
-  { q: "How is the bulk price decided?", a: "By the garment, the quantity, the number of print areas and your date. The planner shows today's single-piece price. We reply with the group price before you pay anything." },
+  { q: "How is the bulk price decided?", a: "You get 15% off from 20 pieces. From 100 pieces the discount starts at 15% and can reach 25%, depending on the garment, print and date. We confirm the final price on WhatsApp before you pay anything." },
   { q: "Can every piece have its own name or number?", a: "Yes. Send one list with the size and print name for each person. We print exactly what is on the list." },
   { q: "How long does it take?", a: FACTS.corporateTime },
   { q: "How do we pay?", a: "New corporate clients pay a 30% advance, and other custom orders are confirmed with 25%. The balance is due on delivery. Companies get a tax invoice." },
@@ -57,6 +57,7 @@ export default function BulkOrders() {
     staleTime: 5 * 60_000,
   });
 
+  const discount = bulkDiscount(pieces);
   const advice = useMemo(() => scheduleAdvice(date), [date]);
   const today = useMemo(() => new Date(Date.now() + 6 * 3_600_000).toISOString().slice(0, 10), []);
   const message = buildBulkMessage({ occasion, productId, pieces, names, date });
@@ -87,7 +88,7 @@ export default function BulkOrders() {
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }} className="relative z-10">
               <h1 className="font-display text-4xl font-black leading-[1.05] tracking-tight sm:text-6xl">Dress the whole group.</h1>
               <p className="mt-5 max-w-md text-base leading-7 text-orange-50/90 sm:text-lg">
-                Reunions, schools, offices, factories, teams and families. Order 1 piece or {SLIDER_PIECES}, with a name on each one if you like.
+                Reunions, schools, offices, factories, teams and families. 15% off from 20 pieces, up to 25% from 100. A name on each one if you like.
               </p>
               <a href="#planner" className="storefront-motion-target mt-7 inline-flex min-h-12 items-center gap-2 rounded-2xl bg-white px-6 py-3.5 font-black text-orange-700">
                 Plan your order <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -164,8 +165,9 @@ export default function BulkOrders() {
                 </div>
                 {unitPrice ? (
                   <div>
-                    <dt className="text-gray-400">Total before any group price</dt>
-                    <dd className="mt-0.5 text-2xl font-black">from {formatPrice(unitPrice * pieces)}</dd>
+                    <dt className="text-gray-400">{discount.percent ? `Estimate with ${discount.percent}% off` : "Estimate"}</dt>
+                    <dd className="mt-0.5 text-2xl font-black">from {formatPrice(bulkTotal(unitPrice, pieces))} {discount.percent > 0 && <s className="ml-1 text-sm font-semibold text-gray-400">{formatPrice(unitPrice * pieces)}</s>}</dd>
+                    <dd className="mt-1 text-xs leading-5 text-orange-200">{discount.upTo > discount.percent ? `100 or more pieces: up to ${discount.upTo}% off can be agreed.` : discount.percent ? "100 or more pieces: up to 25% off can be agreed." : `Add ${BULK_FROM - pieces} more for 15% off.`}</dd>
                   </div>
                 ) : null}
                 <div>
@@ -174,9 +176,9 @@ export default function BulkOrders() {
                 </div>
               </dl>
               <a href={sendHref} {...(whatsapp ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="storefront-motion-target mt-7 flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-orange-600 px-5 text-center font-black text-white hover:bg-orange-500">
-                <MessageCircle className="h-5 w-5" aria-hidden="true" /> Ask for the group price
+                <MessageCircle className="h-5 w-5" aria-hidden="true" /> Confirm my group price
               </a>
-              <p className="mt-3 text-xs leading-5 text-gray-400">Opens a ready message. This is not an order, and you pay nothing now.</p>
+              <p className="mt-3 text-xs leading-5 text-gray-400">Opens a ready message. We apply the discount when we confirm. You pay nothing now.</p>
             </aside>
           </div>
         </section>

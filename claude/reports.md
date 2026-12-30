@@ -689,3 +689,13 @@ Alternative if the owner prefers a fresh start: close #151 only after a replacem
 **Tests:** storefront 333, API 302 passed (8 skipped); type checks and builds pass; 150 addresses swept as Googlebot in the local Pages runtime, only the planned redirect flagged; Chromium at 320, 390 and 1366 px on the new pages, no page errors or sideways scroll.
 **Not verified:** a real phone, and product photos in the browser (`r2.dev` is blocked here).
 **Open (data):** older database posts still contain claims to correct in Admin > Blog: see the list in `AGENT_HANDOFF.md`. Post 1 "Title started 1st blog" is a test post and is public.
+
+## Claude report — beauty page, gift hampers, 29 articles, bulk discount — 2026-12-30
+**Trigger:** owner message of 2026-12-30.
+**Bulk discount rule, as applied:** 20-99 pieces 15%; 100+ at least 15% and up to 25% when agreed. The planner shows it; checkout does not apply it automatically.
+**New page `/beauty`** (menu "Beauty"): 68 popular skincare, sun care, makeup, hair, body and men's products with size, key ingredients, use and cautions. Filter by need or type, search, build a list and ask the price on WhatsApp. No price is shown because none was supplied, and the page does not claim stock, authenticity or a brand partnership. Whitening creams banned for mercury are excluded and a test blocks them.
+**`/hampers`:** 25 mixed hamper ideas (flowers, chocolate, balloons, cakes, custom items) with budget and date, above the four orderable hampers. Quoted per date.
+**Pictures** are drawn illustrations made in code (`components/art`), labelled as such. No brand photo was copied.
+**Articles:** 29 more (`content/beautyGiftGuides.ts`), 58 source-managed in total.
+**Older database posts:** migration `013_correct_old_blog_posts.sql` fixes 22 sentences in 10 posts, corrects the brand spelling and removes the test post "Title started 1st blog". Titles and addresses are unchanged to protect search traffic. Dry run on a throwaway PostgreSQL 16 with the 22 live posts: 22 sentence edits, 1 delete, 21 posts left.
+**Needs the owner:** beauty prices (add `price` in `data/beautyProducts.ts`), hamper prices (`data/hamperIdeas.ts`), real photos, and confirmation of the licence position for selling cosmetics (Drugs and Cosmetics Act 2023; DGDA). Live hamper 4 "Surprise" has an image link as its description and items named 1, 2, 3; the link is now hidden, the data is unchanged.

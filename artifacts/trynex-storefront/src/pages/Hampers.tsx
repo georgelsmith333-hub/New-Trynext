@@ -3,9 +3,12 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "wouter";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { HamperArt } from "@/components/art/HamperArt";
+import { HAMPER_IDEAS } from "@/data/hamperIdeas";
+import { HamperIdeas } from "@/components/HamperIdeas";
 import { SEOHead } from "@/components/SEOHead";
 import { formatPrice, getApiUrl } from "@/lib/utils";
-import { Gift, Sparkles, ArrowRight, Package, Heart, RefreshCw } from "lucide-react";
+import { Gift, ArrowRight, Package, Heart, RefreshCw } from "lucide-react";
 import { motion } from "framer-motion";
 
 interface HamperLite {
@@ -48,10 +51,10 @@ export default function Hampers() {
   return (
     <div className="min-h-screen flex flex-col bg-white">
       <SEOHead
-        title="Gift Hampers | Premium Curated Gifts Bangladesh | উপহার হ্যাম্পার"
-        description="Premium curated gift hampers from Trynext Lifestyle in Bangladesh. Birthday, anniversary, corporate gifts, and build-your-own bundles. কাস্টম গিফট বাংলাদেশ, gift hamper Dhaka."
+        title="Gift Hampers Bangladesh: Flowers, Chocolate, Balloons | উপহার হ্যাম্পার"
+        description="Mixed gift hampers in Bangladesh with flowers, chocolate bouquets, balloons, cakes and custom mugs or T-shirts. For birthdays, love, Eid, family and new jobs."
         canonical="/hampers"
-        keywords="gift hampers bangladesh, gift box, corporate gift, birthday gift, anniversary gift, উপহার হ্যাম্পার, customized gift Bangladesh, gift hamper Dhaka"
+        keywords="chocolate bouquet bangladesh, flower and balloon gift dhaka, gift hampers bangladesh, gift box, corporate gift, birthday gift, anniversary gift, উপহার হ্যাম্পার, customized gift Bangladesh, gift hamper Dhaka"
         jsonLd={[
           {
             "@context": "https://schema.org",
@@ -79,23 +82,17 @@ export default function Hampers() {
       <main className="flex-1 pt-header pb-24">
         {/* Hero */}
         <div className="container-wide mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center pt-8 pb-12">
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full mb-4"
-              style={{ background: 'rgba(232,93,4,0.08)', border: '1px solid rgba(232,93,4,0.2)' }}
-            >
-              <Sparkles className="w-3.5 h-3.5 text-orange-500" />
-              <span className="text-[11px] font-black uppercase tracking-widest text-orange-600">Curated for every occasion</span>
-            </motion.div>
-            <h1 className="text-4xl sm:text-6xl font-black font-display tracking-tighter text-gray-900 mb-3">
-              Gift Hampers <span className="text-orange-500">•</span> উপহার হ্যাম্পার
-            </h1>
-            <p className="text-gray-500 text-base max-w-2xl mx-auto">
-              Thoughtfully curated gift packages — or build your own. Wrapped, delivered, and ready to delight anywhere in Bangladesh.
-            </p>
-          </div>
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            className="relative mb-6 mt-4 grid items-center gap-4 overflow-hidden rounded-[2rem] p-6 text-white sm:p-10 md:grid-cols-2" style={{ background: 'linear-gradient(145deg, #4A0E1C 0%, #8E1B2D 55%, #C2415A 100%)' }}>
+            <div className="relative z-10">
+              <h1 className="font-display text-4xl font-black leading-[1.05] tracking-tight sm:text-6xl">Gift hampers <span lang="bn" className="mt-2 block text-2xl text-rose-200 sm:text-4xl">উপহার হ্যাম্পার</span></h1>
+              <p className="mt-4 max-w-md leading-7 text-rose-50">Tell us who it is for. We mix flowers, sweets and one thing made only for them.</p>
+              <a href="#ideas" className="storefront-motion-target mt-6 inline-flex min-h-12 items-center gap-2 rounded-2xl bg-white px-6 font-black text-[#8E1B2D]">Choose a hamper <ArrowRight className="h-4 w-4" /></a>
+            </div>
+            <div className="overflow-hidden rounded-3xl"><HamperArt idea={HAMPER_IDEAS.find(item => item.slug === "first-anniversary")!} className="block w-full" /></div>
+          </motion.div>
+
+          <div className="mb-20"><HamperIdeas /></div>
 
           {/* Build Your Own CTA */}
           <Link href="/hampers/build">
@@ -123,6 +120,7 @@ export default function Hampers() {
             </motion.div>
           </Link>
 
+          <h2 className="mb-6 font-display text-2xl font-black tracking-tight text-gray-900 sm:text-4xl">Ready to order now</h2>
           {/* Hamper grid */}
           {requestState === "loading" ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -201,7 +199,7 @@ export default function Hampers() {
                         <div className="p-5">
                           <h3 className="font-black text-lg text-gray-900 leading-tight mb-1">{h.name}</h3>
                           {h.nameBn && <p className="text-xs text-gray-400 mb-2">{h.nameBn}</p>}
-                          {h.description && (
+                          {h.description && !/^https?:\/\//.test(h.description) && (
                             <p className="text-sm text-gray-500 line-clamp-2 mb-3">{h.description}</p>
                           )}
                           <p className="text-xs font-semibold text-gray-400 mb-3">

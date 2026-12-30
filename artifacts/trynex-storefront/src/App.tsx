@@ -69,6 +69,7 @@ const Checkout       = lazyWithRetry(() => import("./pages/Checkout"));
 const TrackOrder     = lazyWithRetry(() => import("./pages/TrackOrder"));
 const Blog           = lazyWithRetry(() => import("./pages/Blog"));
 const BlogArticle    = lazyWithRetry(() => import("./pages/BlogArticle"));
+const Beauty         = lazyWithRetry(() => import("./pages/Beauty"));
 const BulkOrders     = lazyWithRetry(() => import("./pages/BulkOrders"));
 const Wishlist       = lazyWithRetry(() => import("./pages/Wishlist"));
 const ShippingPolicy = lazyWithRetry(() => import("./pages/ShippingPolicy"));
@@ -204,6 +205,8 @@ function Router() {
             <Route path="/custom-long-sleeve-bangladesh"  component={() => <KeywordLanding params={{ slug: "custom-long-sleeve-bangladesh" }} />} />
             <Route path="/reunion-tshirt-bangladesh"  component={() => <KeywordLanding params={{ slug: "reunion-tshirt-bangladesh" }} />} />
             <Route path="/bulk-orders" component={BulkOrders} />
+            <Route path="/beauty" component={Beauty} />
+            <Route path="/cosmetics"><Redirect to="/beauty" /></Route>
             <Route path="/login" component={Login} />
             <Route path="/signup" component={Signup} />
             <Route path="/account" component={Account} />

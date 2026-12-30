@@ -12,8 +12,8 @@ const app = readFileSync(path.join(root, "src/App.tsx"), "utf8");
 const routes = new Set([...app.matchAll(/<Route path="([^"]+)"/g)].map((match) => match[1]));
 
 describe("editorial guides", () => {
-  it("has more than twenty complete, unique articles", () => {
-    expect(EDITORIAL_GUIDES.length).toBeGreaterThan(20);
+  it("has more than fifty complete, unique articles", () => {
+    expect(EDITORIAL_GUIDES.length).toBeGreaterThan(50);
     expect(new Set(EDITORIAL_GUIDES.map((guide) => guide.slug)).size).toBe(EDITORIAL_GUIDES.length);
     expect(new Set(EDITORIAL_GUIDES.map((guide) => guide.title)).size).toBe(EDITORIAL_GUIDES.length);
     for (const guide of EDITORIAL_GUIDES) {

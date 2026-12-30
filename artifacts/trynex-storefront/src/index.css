@@ -198,6 +198,10 @@
      written directly via ref in the hot path so pointer movement never
      triggers a React re-render. pointer-events: none keeps every link,
      button and the scroll surface underneath fully interactive. */
+  /* The price list bar and product details sit where the chat and back-to-top
+     buttons float, so those step aside. */
+  body:has([data-covers-floating]) [data-floating-help] { display: none !important; }
+
   /* Opted-in surfaces: a light that follows a fine mouse, and photo cards with
      real depth. Static for touch and for reduced motion. */
   .lit-surface { position: relative; isolation: isolate; }

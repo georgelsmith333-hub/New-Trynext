@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_PIECES, buildBulkMessage, clampPieces, daysUntil, lowestPrice, occasionFromQuery, scheduleAdvice } from "./bulkOrder";
+import { MAX_PIECES, buildBulkMessage, bulkDiscount, bulkTotal, clampPieces, daysUntil, lowestPrice, occasionFromQuery, scheduleAdvice } from "./bulkOrder";
 
 const NOW = Date.parse("2026-12-30T04:00:00Z");
 
@@ -18,6 +18,14 @@ describe("bulk order planner", () => {
       { price: 100, stock: 0 },
     ])).toBe(550);
     expect(lowestPrice([])).toBeNull();
+  });
+
+  it("follows the owner's discount rule at every edge", () => {
+    expect([1, 19].map((n) => bulkDiscount(n).percent)).toEqual([0, 0]);
+    expect([20, 99].map((n) => bulkDiscount(n))).toEqual([{ percent: 15, upTo: 15 }, { percent: 15, upTo: 15 }]);
+    expect(bulkDiscount(100)).toEqual({ percent: 15, upTo: 25 });
+    expect(bulkTotal(500, 20)).toBe(8500);
+    expect(bulkTotal(499, 1)).toBe(499);
   });
 
   it("counts days on the Bangladesh calendar", () => {
