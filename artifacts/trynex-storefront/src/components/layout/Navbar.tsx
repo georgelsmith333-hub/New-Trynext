@@ -20,6 +20,7 @@ const SHOP_CATEGORIES = [
   { label: "Caps", href: "/products?category=caps", emoji: "🧢" },
   { label: "Mugs", href: "/products?category=mugs", emoji: "☕" },
   { label: "Gift Hampers", href: "/hampers", emoji: "🎁" },
+  { label: "Beauty & Care", href: "/beauty", emoji: "💄" },
   { label: "Bulk & Reunion", href: "/bulk-orders", emoji: "👥" },
   { label: "Design Studio", href: "/design-studio", emoji: "🎨" },
 ];
@@ -347,7 +348,9 @@ export function Navbar() {
   const navLinks = [
     { href: "/", label: "Home" },
     { href: "/products", label: "Shop", dropdown: true },
-    { href: "/design-studio", label: "Customize", badge: "NEW" as const },
+    { href: "/design-studio", label: "Customize" },
+    { href: "/beauty", label: "Beauty", badge: "NEW" as const },
+    { href: "/hampers", label: "Gift Hampers" },
     { href: "/faq", label: "Help", helpDropdown: true },
     { href: "/about", label: "Company", companyDropdown: true },
   ];
@@ -397,7 +400,7 @@ export function Navbar() {
             </div>
           </Link>
 
-          <nav className="hidden md:flex items-center">
+          <nav className="hidden xl:flex items-center whitespace-nowrap">
             {navLinks.map((link) =>
               link.dropdown ? (
                 <div
@@ -415,7 +418,7 @@ export function Navbar() {
                     aria-expanded={shopOpen}
                     aria-label="Open shop menu"
                     className={cn(
-                      "flex items-center gap-1 px-4 py-2 rounded-full font-semibold text-[0.8125rem] transition-all",
+                      "flex items-center gap-1 px-3 2xl:px-4 py-2 rounded-full font-semibold text-[0.8125rem] transition-all",
                       location === link.href
                         ? "text-orange-600 bg-orange-50"
                         : "text-gray-600 hover:text-orange-600 hover:bg-orange-50/60"
@@ -464,7 +467,7 @@ export function Navbar() {
                     aria-expanded={helpOpen}
                     aria-label="Open help menu"
                     className={cn(
-                      "flex items-center gap-1 px-4 py-2 rounded-full font-semibold text-[0.8125rem] transition-all",
+                      "flex items-center gap-1 px-3 2xl:px-4 py-2 rounded-full font-semibold text-[0.8125rem] transition-all",
                       ["/faq", "/size-guide", "/track", "/return-policy", "/contact"].includes(location)
                         ? "text-orange-600 bg-orange-50"
                         : "text-gray-600 hover:text-orange-600 hover:bg-orange-50/60"
@@ -513,7 +516,7 @@ export function Navbar() {
                     aria-expanded={companyOpen}
                     aria-label="Open company menu"
                     className={cn(
-                      "flex items-center gap-1 px-4 py-2 rounded-full font-semibold text-[0.8125rem] transition-all",
+                      "flex items-center gap-1 px-3 2xl:px-4 py-2 rounded-full font-semibold text-[0.8125rem] transition-all",
                       ["/about", "/blog", "/referral", "/terms-of-service", "/privacy-policy"].includes(location)
                         ? "text-orange-600 bg-orange-50"
                         : "text-gray-600 hover:text-orange-600 hover:bg-orange-50/60"
@@ -553,7 +556,7 @@ export function Navbar() {
                   onMouseEnter={link.href === "/design-studio" ? prefetchDesignStudio : undefined}
                   onTouchStart={link.href === "/design-studio" ? prefetchDesignStudio : undefined}
                   className={cn(
-                    "relative px-4 py-2 rounded-full font-semibold text-[0.8125rem] transition-all inline-flex items-center gap-1.5",
+                    "relative px-3 2xl:px-4 py-2 rounded-full font-semibold text-[0.8125rem] transition-all inline-flex items-center gap-1.5",
                     location === link.href
                       ? "text-orange-600 bg-orange-50"
                       : "text-gray-600 hover:text-orange-600 hover:bg-orange-50/60"
@@ -998,7 +1001,7 @@ export function Navbar() {
             <button
               onClick={() => setMobileOpen(!mobileOpen)}
               aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-              className="btn-press md:hidden flex items-center justify-center w-10 h-10 rounded-full text-gray-600 hover:text-orange-600 hover:bg-orange-50 transition-all"
+              className="btn-press xl:hidden flex items-center justify-center w-10 h-10 rounded-full text-gray-600 hover:text-orange-600 hover:bg-orange-50 transition-all"
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -1013,7 +1016,7 @@ export function Navbar() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
-            className="md:hidden overflow-hidden bg-white border-t border-gray-100"
+            className="xl:hidden overflow-hidden bg-white border-t border-gray-100"
           >
             <div className="px-5 py-5 space-y-1 max-h-[85dvh] overflow-y-auto" data-lenis-prevent>
               {/* Mobile search */}

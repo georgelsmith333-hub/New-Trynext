@@ -12,7 +12,7 @@ const CARDS: Card[] = [
   { href: "/custom-tshirt-bangladesh", title: "Custom T-Shirts", desc: "From ৳499", photo: "tshirt_abstract.webp", tone: "#FFF1E6" },
   { href: "/custom-hoodie-bangladesh", title: "Custom Hoodies", desc: "320 or 340 GSM", photo: "hoodie_quote.webp", tone: "#EAF3EC" },
   { href: "/custom-mugs-bangladesh", title: "Photo Mugs", desc: "From ৳399", photo: "mug_abstract.webp", tone: "#F3EEFB" },
-  { href: "/birthday-gift-bangladesh", title: "Birthday Gifts", desc: "Made with their name", photo: "mug_birthday.webp", tone: "#FDECEF" },
+  { href: "/birthday-gift-bangladesh", title: "Birthday Gifts", desc: "With their name", photo: "mug_birthday.webp", tone: "#FDECEF" },
   { href: "/corporate-gift-dhaka", title: "Offices & Factories", desc: "Your logo, a tax invoice, and sizes sorted by team", photo: "cap_logo.webp", tone: "#EEF1F5", className: "col-span-2", wide: true },
   { href: "/custom-gift-bangladesh", title: "Gifts for One Person", desc: "A single piece is a normal order for us", photo: "hoodie_love.webp", tone: "#FFF6DC", className: "col-span-2", wide: true },
 ];
@@ -90,6 +90,21 @@ export function OccasionBento({ title }: { title?: string }) {
                   decoding="async"
                   className={`bento-photo pointer-events-none absolute mix-blend-multiply ${card.wide ? "-right-2 top-1/2 h-[94%] w-auto -translate-y-1/2 sm:right-3" : "-bottom-2 right-0 w-[64%] sm:w-[62%]"}`}
                 />
+              </Link>
+            </motion.div>
+          ))}
+          {[
+            { href: "/beauty", title: "Beauty & personal care", desc: "Skincare, makeup, hair and men's grooming", photo: "/images/guides/beauty-serum.jpg" },
+            { href: "/hampers", title: "Gift hampers", desc: "Flowers, chocolate, balloons and something personal", photo: "/images/guides/hamper-anniversary.jpg" },
+          ].map((card, index) => (
+            <motion.div key={card.href} {...rise(0.1 + index * 0.05)} className="col-span-2">
+              <Link href={card.href} className="storefront-motion-target bento-card relative flex h-full items-end overflow-hidden rounded-[1.75rem] bg-[#3A1420] p-5 text-white">
+                <img src={card.photo} alt="" width={960} height={600} loading="lazy" decoding="async" className="bento-photo absolute inset-0 h-full w-full object-cover" />
+                <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" aria-hidden="true" />
+                <span className="relative">
+                  <span className="block font-display text-xl font-black leading-tight sm:text-2xl">{card.title}</span>
+                  <span className="mt-1 block text-sm font-medium text-white/90">{card.desc}</span>
+                </span>
               </Link>
             </motion.div>
           ))}

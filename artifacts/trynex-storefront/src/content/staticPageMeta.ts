@@ -1,3 +1,6 @@
+import { BEAUTY_CATEGORIES, BEAUTY_PRODUCTS } from "../data/beautyProducts";
+import { HAMPER_IDEAS, HAMPER_MOODS } from "../data/hamperIdeas";
+
 // Crawler-facing metadata for the storefront's fixed pages. The Pages middleware
 // uses this for search bots only, so /faq, /about, /products and the like stop
 // looking like copies of the homepage (same title, canonical "/", no heading,
@@ -8,11 +11,15 @@ export interface StaticPageMeta {
   description: string;
   h1: string;
   canonical: string;
+  /** What the page itself lists, so crawlers can read it without JavaScript. */
+  lists?: { heading: string; items: string[] }[];
 }
 
 const SITE = "Trynext Lifestyle";
 
-const PAGES: Record<string, { title: string; description: string; h1: string }> = {
+type ContentList = { heading: string; items: string[] };
+
+const PAGES: Record<string, { title: string; description: string; h1: string; lists?: ContentList[] }> = {
   "/": {
     title: "Trynext Lifestyle | Premium Custom Apparel Bangladesh",
     description: "Trynext Lifestyle — Bangladesh's premium custom apparel brand. Custom T-shirts, hoodies, mugs, caps, and more, with delivery across Bangladesh.",
@@ -48,15 +55,22 @@ const PAGES: Record<string, { title: string; description: string; h1: string }> 
     description: "Plan a bulk order of custom T-shirts, long sleeves, hoodies, caps or mugs for a reunion, school, office, factory or event in Bangladesh. No minimum order, delivery to all 64 districts.",
     h1: "Bulk Orders for Reunions, Schools, Offices and Events",
   },
+  "/beauty": {
+    title: `Beauty & Personal Care Bangladesh: Skincare, Makeup, Hair, Men | ${SITE}`,
+    description: "Popular Korean and global skincare, sunscreen, makeup, hair and men's grooming products in Bangladesh, sorted by what you need. Ask today's price on WhatsApp.",
+    h1: "Beauty and Personal Care in Bangladesh",
+    lists: BEAUTY_CATEGORIES.map((group) => ({ heading: group.label, items: BEAUTY_PRODUCTS.filter((item) => item.category === group.id).map((item) => `${item.brand} ${item.name} (${item.size}). ${item.about}`) })),
+  },
   "/size-guide": {
     title: `Size Guide | ${SITE} — Find Your Perfect Fit`,
     description: "Find your perfect fit with the Trynext Lifestyle size guide. Detailed measurement charts for T-shirts, Hoodies, and more. All measurements in inches.",
     h1: "Size Guide",
   },
   "/hampers": {
-    title: "Gift Hampers | Premium Curated Gifts Bangladesh | উপহার হ্যাম্পার",
-    description: "Premium curated gift hampers from Trynext Lifestyle in Bangladesh. Birthday, anniversary, corporate gifts, and build-your-own bundles. কাস্টম গিফট বাংলাদেশ, gift hamper Dhaka.",
-    h1: "Gift Hampers",
+    title: "Gift Hampers Bangladesh: Flowers, Chocolate, Balloons | উপহার হ্যাম্পার",
+    description: "Mixed gift hampers in Bangladesh with flowers, chocolate bouquets, balloons, cakes and custom mugs or T-shirts. For birthdays, love, Eid, family and new jobs.",
+    h1: "Gift Hampers in Bangladesh",
+    lists: HAMPER_MOODS.map((mood) => ({ heading: mood.label, items: HAMPER_IDEAS.filter((item) => item.mood === mood.id).map((item) => `${item.name} (${item.nameBn}): ${item.items.join(", ")}.`) })),
   },
   "/shipping-policy": {
     title: `Shipping Policy | ${SITE}`,
@@ -144,6 +158,7 @@ const LINKS: [string, string][] = [
   ["Corporate gifts in Dhaka", "/corporate-gift-dhaka"],
   ["Birthday gifts", "/birthday-gift-bangladesh"],
   ["Gift hampers", "/hampers"],
+  ["Beauty and personal care", "/beauty"],
   ["Blog", "/blog"],
   ["Size guide", "/size-guide"],
   ["FAQ", "/faq"],
@@ -160,8 +175,9 @@ const mainLinks = (siteUrl: string) =>
   `<nav aria-label="Main pages"><ul>${LINKS.map(([label, href]) => `<li><a href="${siteUrl}${href}">${escapeHtml(label)}</a></li>`).join("")}</ul></nav>`;
 
 /** Plain, crawlable page heading, summary and the same main links the site header and footer carry. */
-export function botContentBlock(page: Pick<StaticPageMeta, "h1" | "description">, siteUrl: string): string {
-  return `<main data-prerendered="1"><h1>${escapeHtml(page.h1)}</h1><p>${escapeHtml(page.description)}</p>${mainLinks(siteUrl)}</main>`;
+export function botContentBlock(page: Pick<StaticPageMeta, "h1" | "description" | "lists">, siteUrl: string): string {
+  const lists = (page.lists ?? []).map((list) => `<section><h2>${escapeHtml(list.heading)}</h2><ul>${list.items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></section>`).join("");
+  return `<main data-prerendered="1"><h1>${escapeHtml(page.h1)}</h1><p>${escapeHtml(page.description)}</p>${lists}${mainLinks(siteUrl)}</main>`;
 }
 
 /** Heading, intro and links of a keyword landing page, as the page itself shows them. */

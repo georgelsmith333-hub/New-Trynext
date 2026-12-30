@@ -53,7 +53,7 @@ export function WhatsAppButton() {
         initial={reducedMotion ? { opacity: 0 } : { scale: 0.5, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         onClick={() => setMinimized(false)}
-        className="fixed left-4 z-[9998] w-12 h-12 rounded-full flex items-center justify-center shadow-md touch-target"
+        className="fixed left-4 z-[9998] w-12 h-12 rounded-full flex items-center justify-center shadow-md touch-target" data-floating-help
         style={{ background: '#25D366', bottom: 'calc(1.5rem + var(--mobile-sticky-offset, 0px) + env(safe-area-inset-bottom, 0px))' }}
         aria-label="Open WhatsApp"
         title="Open WhatsApp"
@@ -67,7 +67,7 @@ export function WhatsAppButton() {
 
   return (
       <div
-        className="fixed left-4 z-[9998] flex flex-col items-start gap-2"
+        className="fixed left-4 z-[9998] flex flex-col items-start gap-2" data-floating-help
         style={{ bottom: 'calc(1.5rem + var(--mobile-sticky-offset, 0px) + env(safe-area-inset-bottom, 0px))' }}
       >
       <AnimatePresence>

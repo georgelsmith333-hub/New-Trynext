@@ -43,7 +43,7 @@ const KNOWN_APP_PATHS = new Set([
   "/custom-tshirt-bangladesh", "/custom-hoodie-bangladesh", "/custom-gift-bangladesh",
   "/corporate-gift-dhaka", "/custom-mug-bangladesh", "/custom-mugs-bangladesh",
   "/custom-drinkware-bangladesh", "/birthday-gift-bangladesh", "/custom-cap-bangladesh",
-  "/custom-long-sleeve-bangladesh", "/reunion-tshirt-bangladesh", "/bulk-orders", "/login", "/signup", "/account",
+  "/custom-long-sleeve-bangladesh", "/reunion-tshirt-bangladesh", "/bulk-orders", "/beauty", "/cosmetics", "/login", "/signup", "/account",
   "/privacy", "/terms", "/shipping", "/returns", "/refund", "/customize", "/design",
   "/gift-hampers", "/gift-hamper", "/admin", "/admin/login", "/admin/products", "/admin/categories",
   "/admin/orders", "/admin/blog", "/admin/customers", "/admin/backup", "/admin/automation",
@@ -63,6 +63,8 @@ const DESIGN_STUDIO_META = {
 // fuller one, and a duplicate article published under the misspelled brand name.
 const MOVED_PATHS: Record<string, string> = {
   "/custom-mug-bangladesh": "/custom-mugs-bangladesh",
+  "/cosmetics": "/beauty",
+  "/blog/title-started-1st-blog": "/blog",
   "/blog/behind-the-scenes-trynex-lifestyle": "/blog/behind-the-scenes-trynext-lifestyle",
 };
 

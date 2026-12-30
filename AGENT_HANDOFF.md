@@ -6970,3 +6970,12 @@ Verification: `git fetch --all --prune` completed; `origin/main` is
 - **Blocker:** none for this change. Admin login is needed for the database posts.
 - **Next safe action:** after deploy, run the sitemap sweep and confirm `/api/products/1` shows `reviewCount` 0.
 - **Verification:** storefront 333 and API 302 tests, type checks, builds, 150-address crawler sweep, Chromium at 320/390/1366 px.
+
+## 2026-12-30 — Claude: beauty page, hampers, 58 articles, bulk discount
+
+- **Status:** implemented and tested; see the PR for merge and deploy state.
+- **Last completed:** `/beauty` (68 products, enquiry only), 25 hamper ideas on `/hampers`, 29 more articles, 15%/25% bulk rule, migration 013. Details in `claude/reports.md`.
+- **Rules to keep:** no invented prices, stock or authenticity claims; never list whitening creams banned for mercury (`beautyProducts.test.ts`). `/beauty` and hamper ideas send a WhatsApp enquiry, never an order.
+- **Remaining work / blocker:** owner to supply beauty and hamper prices, photos and the cosmetics licence position.
+- **Next safe action:** sweep the sitemap after deploy.
+- **Verification:** storefront and API tests, type checks, builds, migration on throwaway PostgreSQL, Chromium from 390 to 1366 px.
