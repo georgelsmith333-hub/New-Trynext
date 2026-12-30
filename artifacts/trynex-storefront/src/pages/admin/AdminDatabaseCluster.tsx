@@ -239,6 +239,7 @@ export default function AdminDatabaseCluster() {
       });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const json: ClusterResponse = await resp.json();
+      if (!Array.isArray(json?.nodes)) throw new Error("The server sent an incomplete cluster status. Please try again.");
       setData(json);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to fetch cluster status");

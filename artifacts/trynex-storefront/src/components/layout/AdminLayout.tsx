@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { useAdminLogout, useAdminMe } from "@workspace/api-client-react";
 import { motion, AnimatePresence } from "framer-motion";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Loader } from "@/components/ui/Loader";
 import { cn, getAuthHeaders } from "@/lib/utils";
 import { AdminAIAssistant } from "@/components/AdminAIAssistant";
@@ -33,6 +33,7 @@ const MENU_GROUPS: MenuGroup[] = [
       { name: "Orders", href: "/admin/orders", icon: ShoppingCart },
       { name: "Products", href: "/admin/products", icon: Package },
       { name: "Categories", href: "/admin/categories", icon: Layers },
+      { name: "Beauty & Hamper Prices", href: "/admin/catalog-prices", icon: Sparkles, badge: "NEW" },
       { name: "Gift Hampers", href: "/admin/hampers", icon: Gift },
       { name: "Promo Codes", href: "/admin/promo-codes", icon: Tag },
     ],
@@ -80,6 +81,23 @@ const MENU_GROUPS: MenuGroup[] = [
 export function AdminLayout({ children }: { children: React.ReactNode }) {
   const [location, setLocation] = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [menuQuery, setMenuQuery] = useState("");
+  const menuSearch = useRef<HTMLInputElement>(null);
+  const visibleGroups = MENU_GROUPS
+    .map((group) => ({ ...group, items: group.items.filter((item) => `${item.name} ${group.label}`.toLowerCase().includes(menuQuery.trim().toLowerCase())) }))
+    .filter((group) => group.items.length > 0);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setSidebarOpen(true);
+        window.setTimeout(() => menuSearch.current?.focus(), 50);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const token = sessionStorage.getItem("trynext_admin_token");
   const authOpts = { request: { headers: getAuthHeaders() } };
   const { data, isPending, isFetching, isError } = useAdminMe(authOpts);
@@ -136,7 +154,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
             </span>
             <span className="leading-none">
               <span className="block font-display text-[18px] font-black tracking-[-.04em] text-white">
-                TRY<span className="text-[#fb8500]">NEX</span>
+                TRY<span className="text-[#fb8500]">NEXT</span>
               </span>
               <span className="mt-1 block text-[9px] font-bold uppercase tracking-[.2em] text-white/35">Operator console</span>
             </span>
@@ -157,11 +175,18 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
             <span className="h-1.5 w-1.5 rounded-full bg-[#43d17a]" />
             Store operations live
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-white/45">Keep today’s catalogue, stock and orders moving.</p>
+          <form className="mt-3" onSubmit={(event) => { event.preventDefault(); const first = visibleGroups[0]?.items[0]; if (first && menuQuery.trim()) { setLocation(first.href); setMenuQuery(""); setSidebarOpen(false); } }}>
+            <label className="relative block">
+              <span className="sr-only">Find an admin page</span>
+              <Search className="absolute left-3 top-2.5 h-4 w-4 text-white/40" aria-hidden="true" />
+              <input ref={menuSearch} value={menuQuery} onChange={(event) => setMenuQuery(event.target.value)} placeholder="Find a page (Ctrl K)" data-testid="input-admin-menu-search" className="h-9 w-full rounded-lg border border-white/10 bg-white/[.06] pl-9 pr-3 text-[13px] font-semibold text-white placeholder:text-white/40 focus:border-[#fb8500] focus:outline-none" />
+            </label>
+          </form>
         </div>
 
         <nav className="no-scrollbar flex-1 space-y-6 overflow-y-auto px-3 py-5">
-          {MENU_GROUPS.map((group) => (
+          {visibleGroups.length === 0 && <p className="px-3 text-xs text-white/50">No page with that name.</p>}
+          {visibleGroups.map((group) => (
             <div key={group.label}>
               <p className="mb-2 px-3 text-[10px] font-black uppercase tracking-[.18em] text-white/30">{group.label}</p>
               <div className="space-y-1">

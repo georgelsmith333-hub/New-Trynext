@@ -1,9 +1,10 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { MessageCircle } from "lucide-react";
+import { formatPrice } from "@/lib/utils";
 import { useSiteSettings } from "@/context/SiteSettingsContext";
 
 /** Sticky bar that sends the whole list in one message. */
-export function EnquiryBar({ count, message, onClear, noun }: { count: number; message: string; onClear: () => void; noun: [one: string, many: string] }) {
+export function EnquiryBar({ count, message, onClear, noun, total }: { total?: number; count: number; message: string; onClear: () => void; noun: [one: string, many: string] }) {
   const settings = useSiteSettings();
   const number = (settings.whatsappNumber || settings.phone || "").replace(/[^0-9]/g, "");
   return (
@@ -16,7 +17,7 @@ export function EnquiryBar({ count, message, onClear, noun }: { count: number; m
           data-covers-floating role="region" aria-label="Your price list"
         >
           <div className="min-w-0 flex-1">
-            <p className="font-black" aria-live="polite">{count} {count === 1 ? noun[0] : noun[1]}</p>
+            <p className="font-black" aria-live="polite">{count} {count === 1 ? noun[0] : noun[1]}{total ? <span className="ml-2 text-orange-300">{formatPrice(total)}</span> : null}</p>
             <button type="button" onClick={onClear} className="min-h-8 text-xs font-semibold text-gray-300 underline underline-offset-2 hover:text-white">Clear list</button>
           </div>
           <a
@@ -24,7 +25,7 @@ export function EnquiryBar({ count, message, onClear, noun }: { count: number; m
             {...(number ? { target: "_blank", rel: "noopener noreferrer" } : {})}
             className="storefront-motion-target inline-flex min-h-12 shrink-0 items-center gap-2 rounded-2xl bg-orange-600 px-4 font-black hover:bg-orange-500 sm:px-6"
           >
-            <MessageCircle className="h-5 w-5" aria-hidden="true" /> Ask the price
+            <MessageCircle className="h-5 w-5" aria-hidden="true" /> Order on WhatsApp
           </a>
         </motion.div>
       )}

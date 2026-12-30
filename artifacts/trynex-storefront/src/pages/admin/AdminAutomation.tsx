@@ -79,6 +79,7 @@ export default function AdminAutomation() {
       const res = await fetch(getApiUrl("/api/admin/automation/status"), { headers: getAuthHeaders() });
       if (!res.ok) throw new Error(`Could not load automation status (HTTP ${res.status})`);
       const data = await res.json();
+      if (!data?.config) throw new Error("The server sent an incomplete automation status. Please try again.");
       setStatus(data);
       setLoadError(null);
     } catch (err) {

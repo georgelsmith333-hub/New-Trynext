@@ -70,6 +70,7 @@ const TrackOrder     = lazyWithRetry(() => import("./pages/TrackOrder"));
 const Blog           = lazyWithRetry(() => import("./pages/Blog"));
 const BlogArticle    = lazyWithRetry(() => import("./pages/BlogArticle"));
 const Beauty         = lazyWithRetry(() => import("./pages/Beauty"));
+const BeautyItem     = lazyWithRetry(() => import("./pages/BeautyItem"));
 const BulkOrders     = lazyWithRetry(() => import("./pages/BulkOrders"));
 const Wishlist       = lazyWithRetry(() => import("./pages/Wishlist"));
 const ShippingPolicy = lazyWithRetry(() => import("./pages/ShippingPolicy"));
@@ -98,6 +99,7 @@ const AdminFacebookImport  = lazyWithRetry(() => import("./pages/admin/AdminFace
 const AdminReviews         = lazyWithRetry(() => import("./pages/admin/AdminReviews"));
 const AdminTechStack       = lazyWithRetry(() => import("./pages/admin/AdminTechStack"));
 const AdminDesigner        = lazyWithRetry(() => import("./pages/admin/AdminDesigner"));
+const AdminCatalogPrices   = lazyWithRetry(() => import("./pages/admin/AdminCatalogPrices"));
 const AdminFacebookGuide   = lazyWithRetry(() => import("./pages/admin/AdminFacebookGuide"));
 const AdminDeployment      = lazyWithRetry(() => import("./pages/admin/AdminDeployment"));
 const AdminHampers         = lazyWithRetry(() => import("./pages/admin/AdminHampers"));
@@ -206,6 +208,7 @@ function Router() {
             <Route path="/reunion-tshirt-bangladesh"  component={() => <KeywordLanding params={{ slug: "reunion-tshirt-bangladesh" }} />} />
             <Route path="/bulk-orders" component={BulkOrders} />
             <Route path="/beauty" component={Beauty} />
+            <Route path="/beauty/:slug" component={BeautyItem} />
             <Route path="/cosmetics"><Redirect to="/beauty" /></Route>
             <Route path="/login" component={Login} />
             <Route path="/signup" component={Signup} />
@@ -235,6 +238,7 @@ function Router() {
             <Route path="/admin/facebook-guide" component={AdminFacebookGuide} />
             <Route path="/admin/designer"      component={AdminDesigner} />
             <Route path="/admin/deployment"    component={AdminDeployment} />
+            <Route path="/admin/catalog-prices" component={AdminCatalogPrices} />
             <Route path="/admin/hampers"       component={AdminHampers} />
             <Route path="/admin/logs"          component={AdminActivityLog} />
             <Route path="/admin/security"      component={AdminSecurity} />

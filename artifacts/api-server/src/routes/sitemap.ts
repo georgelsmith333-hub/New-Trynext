@@ -2,7 +2,7 @@ import { Router, type IRouter } from "express";
 import { db, productsTable, categoriesTable, blogPostsTable } from "@workspace/db";
 import { desc, eq } from "drizzle-orm";
 import { logger } from "../lib/logger";
-import { EDITORIAL_GUIDE_SLUGS, RETIRED_POST_SLUGS } from "../lib/editorialGuideSlugs";
+import { BEAUTY_SLUGS, EDITORIAL_GUIDE_SLUGS, RETIRED_POST_SLUGS } from "../lib/editorialGuideSlugs";
 import { getStorefrontUrl } from "../lib/storefrontUrl";
 
 const router: IRouter = Router();
@@ -87,6 +87,7 @@ router.get("/sitemap.xml", async (_req, res) => {
       { loc: "/reunion-tshirt-bangladesh", priority: "0.9", changefreq: "weekly" },
       { loc: "/beauty",                    priority: "0.9", changefreq: "weekly" },
       { loc: "/bulk-orders",               priority: "0.9", changefreq: "weekly" },
+      ...BEAUTY_SLUGS.map((slug) => ({ loc: `/beauty/${slug}`, priority: "0.7", changefreq: "weekly" })),
       ...EDITORIAL_GUIDE_SLUGS.map((slug) => ({ loc: `/blog/${slug}`, priority: "0.7", changefreq: "monthly" })),
     ];
 

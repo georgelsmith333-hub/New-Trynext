@@ -326,6 +326,7 @@ export default function SmartMockupBrowserValidator() {
   useEffect(() => {
     void adminFetch<{ surfaces: BrowserSurface[] }>("/api/admin/smart-mockups/browser-catalog")
       .then((data) => {
+        if (!Array.isArray(data?.surfaces)) throw new Error("The surface list is incomplete. Please try again.");
         setSurfaces(data.surfaces);
         setSurfaceKey((current) => data.surfaces.some((surface) => surface.surfaceKey === current)
           ? current
