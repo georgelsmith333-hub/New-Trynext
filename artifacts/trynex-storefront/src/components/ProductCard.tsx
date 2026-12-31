@@ -433,7 +433,7 @@ export function ProductCard({ product, index = 0, eagerImage = true }: ProductCa
                   ) : product.stock === 0 ? (
                     'Sold Out'
                   ) : (
-                    <><ShoppingCart className="w-4 h-4 shrink-0" /><span className="min-w-0">Add to Bag</span></>
+                    <><ShoppingCart className="w-4 h-4 shrink-0" /><span className="min-w-0">Add<span className="sr-only"> to bag</span></span></>
                   )}
                 </motion.button>
                 {whatsappUrl && (

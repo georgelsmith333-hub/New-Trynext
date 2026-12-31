@@ -6,10 +6,9 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { SEOHead } from "@/components/SEOHead";
 import { RevealSection } from "@/components/RevealSection";
-import { PackShot } from "@/components/art/PackShot";
 import { EnquiryBar } from "@/components/enquiry/EnquiryBar";
 import { enquiryMessage, useEnquiry } from "@/components/enquiry/useEnquiry";
-import { BEAUTY_CATEGORIES, BEAUTY_NEEDS, BEAUTY_PRODUCTS, type BeautyCategory, type BeautyNeed, type BeautyProduct } from "@/data/beautyProducts";
+import { BEAUTY_CATEGORIES, BEAUTY_NEEDS, BEAUTY_PRODUCTS, BEAUTY_TONES, type BeautyCategory, type BeautyNeed, type BeautyProduct } from "@/data/beautyProducts";
 import { useCatalog } from "@/lib/catalogExtras";
 import { resetSurface, trackSurface } from "@/lib/surfaceMotion";
 import { formatPrice } from "@/lib/utils";
@@ -22,10 +21,11 @@ const FAQS = [
   { q: "Can you treat acne or a skin disease?", a: "No. These are cosmetics, not medicine. Please see a dermatologist for painful acne, spreading patches, infections or a reaction to a product." },
 ];
 
-const FAN = ["boj-relief-sun", "cosrx-snail-96", "maybelline-matte-ink", "laneige-lip-mask", "axisy-dark-spot"].map((slug) => BEAUTY_PRODUCTS.find((item) => item.slug === slug)!);
+const PAGE = 24;
+const FAN = ["ordinary-rosehip", "cerave-cream", "maybelline-matte-ink", "nivea-soft", "simple-facial-wash"].map((slug) => BEAUTY_PRODUCTS.find((item) => item.slug === slug)!);
 const FAN_STYLE = [
-  "left-[-10%] top-[16%] w-[56%] -rotate-12", "left-[20%] top-[-8%] w-[60%] -rotate-3", "left-[58%] top-[-2%] w-[50%] rotate-6",
-  "left-[48%] top-[42%] w-[58%] rotate-12", "left-[14%] top-[44%] w-[52%] rotate-3",
+  "left-0 top-[8%] w-[44%] -rotate-6", "left-[30%] top-0 z-10 w-[46%] rotate-2", "left-[60%] top-[14%] w-[40%] rotate-6",
+  "left-[48%] top-[50%] z-20 w-[46%] rotate-3", "left-[6%] top-[50%] z-10 w-[44%] -rotate-3",
 ];
 
 const chip = (active: boolean) =>
@@ -36,8 +36,10 @@ export default function Beauty() {
   const [category, setCategory] = useState<BeautyCategory | "all">("all");
   const [need, setNeed] = useState<BeautyNeed | null>(null);
   const [query, setQuery] = useState("");
+  const [limit, setLimit] = useState(PAGE);
   const [open, setOpen] = useState<BeautyProduct | null>(() => BEAUTY_PRODUCTS.find((item) => item.slug === new URLSearchParams(window.location.search).get("item")) ?? null);
   const enquiry = useEnquiry("trynext_beauty_list");
+  useEffect(() => setLimit(PAGE), [category, need, query]);
 
   const shown = useMemo(() => {
     const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -46,6 +48,11 @@ export default function Beauty() {
       (!need || item.needs.includes(need)) &&
       words.every((word) => `${item.brand} ${item.name} ${item.key}`.toLowerCase().includes(word)));
   }, [products, category, need, query]);
+
+  // Items with a price first, so the top of the page can be bought from straight away.
+  const pictured = shown.filter((item) => item.imageUrl).sort((a, b) => Number(!!b.price && !b.soldOut) - Number(!!a.price && !a.soldOut));
+  const visible = pictured.slice(0, limit);
+  const listed = shown.filter((item) => !item.imageUrl);
 
   const estimate = enquiry.lines.reduce((sum, line) => sum + (products.find((item) => item.slug === line.slug)?.price ?? 0) * line.quantity, 0);
 
@@ -71,7 +78,7 @@ export default function Beauty() {
               <a href="#range" className="storefront-motion-target mt-7 inline-flex min-h-12 items-center gap-2 rounded-2xl bg-[#3A1420] px-6 py-3.5 font-black text-white">Find my products <ArrowRight className="h-4 w-4" aria-hidden="true" /></a>
             </motion.div>
             <motion.div initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }} className="mx-auto aspect-square w-full max-w-[20rem] md:max-w-[27rem]" aria-hidden="true">
-              <div className="photo-fan-inner">{FAN.map((item, index) => <div key={item.slug} className={`absolute drop-shadow-2xl ${FAN_STYLE[index]}`}><PackShot {...item} className="w-full" /></div>)}</div>
+              <div className="photo-fan-inner">{FAN.map((item, index) => <img key={item.slug} src={item.imageUrl} alt="" width={900} height={900} decoding="async" fetchPriority={index === 1 ? "high" : "auto"} className={`absolute aspect-square rounded-[1.75rem] bg-white p-2 shadow-2xl ${FAN_STYLE[index]}`} />)}</div>
             </motion.div>
           </div>
         </section>
@@ -107,12 +114,12 @@ export default function Beauty() {
               </div>
             ) : (
               <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-                {shown.map((item) => {
+                {visible.map((item) => {
                   const quantity = enquiry.quantityOf(item.slug);
                   return (
-                    <li key={item.slug} className="bento-card flex flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-black/5">
+                    <li key={item.slug} className="bento-card reveal-in flex flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-black/5">
                       <button type="button" onClick={() => setOpen(item)} className="flex flex-1 flex-col text-left" aria-label={`Details: ${item.brand} ${item.name}`}>
-                        <span className="block w-full" style={{ background: `linear-gradient(160deg, color-mix(in srgb, ${item.colors[0]} 45%, white), color-mix(in srgb, ${item.colors[1]} 26%, white))` }}>
+                        <span className="block w-full" style={{ background: BEAUTY_TONES[item.category] }}>
                           <ProductPicture item={item} className="bento-photo h-44 sm:h-52" />
                         </span>
                         <span className="flex flex-1 flex-col p-3.5 sm:p-4">
@@ -128,7 +135,22 @@ export default function Beauty() {
                 })}
               </ul>
             )}
-            <p className="mt-6 text-xs leading-5 text-gray-500">Drawn pictures are illustrations, not product photos. Prices are confirmed on WhatsApp before you pay. Brand names belong to their owners. Trynext is an independent shop and does not represent these brands.</p>
+            {pictured.length > limit && <button type="button" onClick={() => setLimit(limit + PAGE)} className="mx-auto mt-8 flex min-h-12 items-center gap-2 rounded-2xl bg-gray-950 px-7 font-black text-white hover:bg-gray-800">Show more ({pictured.length - limit} left)</button>}
+            {listed.length > 0 && pictured.length <= limit && (
+              <div className="mt-12 rounded-[2rem] bg-white p-5 ring-1 ring-black/5 sm:p-8">
+                <h3 className="font-display text-xl font-black tracking-tight text-gray-900 sm:text-2xl">Also on request</h3>
+                <p className="mt-1 text-sm text-gray-600">We send a photo of the real pack on WhatsApp before you decide.</p>
+                <ul className="mt-5 grid gap-x-8 sm:grid-cols-2">
+                  {listed.map((item) => (
+                    <li key={item.slug} className="flex items-center gap-3 border-t border-gray-100 py-2.5">
+                      <button type="button" onClick={() => setOpen(item)} className="min-h-11 flex-1 text-left"><span className="block text-sm font-black leading-snug text-gray-900">{item.brand} {item.name}</span><span className="text-xs text-gray-500">{item.size} · <Price item={item} /></span></button>
+                      <div className="w-28 shrink-0"><Stepper soldOut={item.soldOut} quantity={enquiry.quantityOf(item.slug)} name={item.name} onChange={(delta) => enquiry.change({ slug: item.slug, name: `${item.brand} ${item.name}` }, delta)} /></div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <p className="mt-6 text-xs leading-5 text-gray-500">Pack photos: <a href="https://world.openbeautyfacts.org" target="_blank" rel="noopener noreferrer" className="underline">Open Beauty Facts</a> contributors, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer" className="underline">CC BY-SA</a>, cropped and cleaned. Pack design, size and shade can differ from the photo. Prices are confirmed on WhatsApp before you pay. Brand names belong to their owners. Trynext is an independent shop and does not represent these brands.</p>
           </div>
         </section>
 
@@ -169,8 +191,8 @@ export default function Beauty() {
 }
 
 function ProductPicture({ item, className }: { item: BeautyProduct; className: string }) {
-  if (item.imageUrl) return <img src={item.imageUrl} alt={`${item.brand} ${item.name}`} loading="lazy" decoding="async" className={`w-full bg-white object-contain ${className}`} />;
-  return <PackShot {...item} className={`mx-auto w-auto py-3 ${className}`} />;
+  if (item.imageUrl) return <img src={item.imageUrl} alt={`${item.brand} ${item.name}`} width={900} height={900} loading="lazy" decoding="async" className={`w-full object-contain p-2 mix-blend-multiply ${className}`} />;
+  return <span className={`grid w-full place-items-center px-5 text-center font-display text-2xl font-black text-gray-900/70 ${className}`}>{item.brand}</span>;
 }
 
 function Price({ item }: { item: BeautyProduct }) {
@@ -217,7 +239,7 @@ function Details({ item, quantity, onChange, onClose }: { item: BeautyProduct; q
         initial={{ y: 60 }} animate={{ y: 0 }} exit={{ y: 60 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
         className="relative grid max-h-[90dvh] w-full max-w-3xl overflow-y-auto rounded-t-[2rem] bg-white sm:grid-cols-[0.85fr_1fr] sm:rounded-[2rem]">
         <button ref={closeRef} type="button" onClick={onClose} aria-label="Close" className="absolute right-4 top-4 z-10 grid h-11 w-11 place-items-center rounded-full bg-white shadow"><X className="h-5 w-5" /></button>
-        <div className="grid place-items-center" style={{ background: `linear-gradient(160deg, color-mix(in srgb, ${item.colors[0]} 50%, white), color-mix(in srgb, ${item.colors[1]} 34%, white))` }}><ProductPicture item={item} className="h-56 sm:h-80" /></div>
+        <div className="grid place-items-center" style={{ background: BEAUTY_TONES[item.category] }}><ProductPicture item={item} className="h-56 sm:h-80" /></div>
         <div className="p-6 sm:p-8">
           <p className="text-sm font-bold text-[#8E2F45]">{item.brand}</p>
           <h2 id="beauty-details-title" className="mt-1 pr-8 text-2xl font-black leading-tight text-gray-950">{item.name}</h2>

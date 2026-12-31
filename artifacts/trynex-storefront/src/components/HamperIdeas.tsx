@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Check, Plus } from "lucide-react";
-import { HamperArt } from "@/components/art/HamperArt";
 import { EnquiryBar } from "@/components/enquiry/EnquiryBar";
 import { enquiryMessage, useEnquiry } from "@/components/enquiry/useEnquiry";
 import { HAMPER_MOODS, type HamperMood } from "@/data/hamperIdeas";
 import { useCatalog } from "@/lib/catalogExtras";
 import { formatPrice } from "@/lib/utils";
 
+const FIRST = 9;
 const BUDGETS = ["Under ৳2,000", "৳2,000 – ৳4,000", "৳4,000 – ৳7,000", "Above ৳7,000"];
 
 /** Mixed hampers quoted for the customer's date, budget and flowers of the day. */
@@ -16,10 +16,10 @@ export function HamperIdeas() {
   const [mood, setMood] = useState<HamperMood | "all">("all");
   const [budget, setBudget] = useState("");
   const [date, setDate] = useState("");
+  const [all, setAll] = useState(false);
   const enquiry = useEnquiry("trynext_hamper_list");
   const today = new Date(Date.now() + 6 * 3_600_000).toISOString().slice(0, 10);
-  const shown = hampers.filter((item) => mood === "all" || item.mood === mood)
-    .sort((a, b) => Number(!!b.imageUrl) - Number(!!a.imageUrl));
+  const shown = hampers.filter((item) => mood === "all" || item.mood === mood);
 
   return (
     <section id="ideas" className="scroll-mt-24" aria-labelledby="hamper-ideas-heading">
@@ -43,12 +43,12 @@ export function HamperIdeas() {
       </div>
 
       <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {shown.map((idea, index) => {
+        {(all ? shown : shown.slice(0, FIRST)).map((idea, index) => {
           const chosen = enquiry.quantityOf(idea.slug) > 0;
           return (
             <motion.li key={idea.slug} id={idea.slug} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={{ duration: 0.5, delay: (index % 3) * 0.06, ease: [0.22, 1, 0.36, 1] }}
               className={`bento-card flex flex-col overflow-hidden rounded-[2rem] bg-white transition-shadow ${chosen ? "ring-2 ring-orange-600" : "ring-1 ring-black/10"}`}>
-              <div className="overflow-hidden">{idea.imageUrl ? <img src={idea.imageUrl} alt={idea.name} loading="lazy" decoding="async" className="bento-photo block aspect-[11/9] w-full object-cover" /> : <HamperArt idea={idea} className="bento-photo block w-full" />}</div>
+              <div className="overflow-hidden">{idea.imageUrl ? <img src={idea.imageUrl} alt={idea.name} width={1000} height={753} loading="lazy" decoding="async" className="bento-photo block aspect-[11/9] w-full object-cover" /> : <span className="grid aspect-[11/9] w-full place-items-center px-6 text-center font-display text-2xl font-black text-white" style={{ background: idea.colors[0] }}>{idea.name}</span>}</div>
               <div className="flex flex-1 flex-col p-5">
                 <h3 className="text-xl font-black leading-tight text-gray-950">{idea.name}</h3>
                 <p lang="bn" className="mt-0.5 text-sm font-semibold text-orange-800">{idea.nameBn}</p>
@@ -65,7 +65,8 @@ export function HamperIdeas() {
           );
         })}
       </ul>
-      <p className="mt-5 text-xs leading-5 text-gray-500">Pictures show the idea. Wrapping, flowers and brands can differ from the picture. We send a photo of similar work or the finished hamper on WhatsApp. Fresh flowers, cakes and balloons depend on your area, so please ask before planning a delivery outside Dhaka.</p>
+      {!all && shown.length > FIRST && <button type="button" onClick={() => setAll(true)} className="mx-auto mt-8 flex min-h-12 items-center rounded-2xl bg-gray-950 px-7 font-black text-white hover:bg-gray-800">Show all {shown.length} hampers</button>}
+      <p className="mt-5 text-xs leading-5 text-gray-500">Photos show the mood or one part of the gift, not a finished hamper. Wrapping, flowers and brands will differ. We send a photo of similar work or the finished hamper on WhatsApp. Fresh flowers, cakes and balloons depend on your area, so please ask before planning a delivery outside Dhaka.</p>
       <EnquiryBar count={enquiry.count} onClear={enquiry.clear} total={enquiry.lines.reduce((sum, line) => sum + (hampers.find((item) => item.slug === line.slug)?.price ?? 0) * line.quantity, 0)} noun={["hamper chosen", "hampers chosen"]} message={enquiryMessage("Hi Trynext, please tell me the price of:", enquiry.lines, [budget && `Budget: ${budget}`, date && `Delivery date: ${date}`])} />
     </section>
   );

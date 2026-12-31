@@ -34,7 +34,7 @@ export function applyBeauty(extras: CatalogExtras, includeHidden = false): Beaut
     .map(([slug, entry]): BeautyProduct => ({
       slug, brand: entry.brand || "Trynext pick", name: entry.name!, size: entry.size || "See pack",
       category: BEAUTY_CATEGORIES.some((item) => item.id === entry.group) ? (entry.group as BeautyCategory) : "body",
-      needs: [], shape: "bottle", colors: ["#FBE3E6", "#8E2F45"], key: entry.key || "Ask us for the ingredient list",
+      needs: [], key: entry.key || "Ask us for the ingredient list",
       about: entry.about || "", use: entry.use || "Follow the instructions on the pack.", ...shared(entry),
     }));
   return [...added, ...base];
@@ -53,7 +53,7 @@ export function applyHampers(extras: CatalogExtras, includeHidden = false): Hamp
     .map(([slug, entry]): HamperIdea => ({
       slug, name: entry.name!, nameBn: entry.nameBn || "", line: entry.about || "",
       mood: HAMPER_MOODS.some((item) => item.id === entry.group) ? (entry.group as HamperMood) : "love",
-      items: entry.items ?? [], art: ["mixedflowers", "goldchoc", "card"], base: "box", colors: ["#B4532A", "#FBE4CF"], ...shared(entry),
+      items: entry.items ?? [], colors: ["#B4532A", "#FBE4CF"], ...shared(entry),
     }));
   return [...added, ...base];
 }

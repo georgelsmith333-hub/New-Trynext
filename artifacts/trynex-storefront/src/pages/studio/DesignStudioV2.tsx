@@ -1,3 +1,4 @@
+import { readableInk } from "./readableInk";
 import { Component, useEffect, useMemo, useRef, useState, lazy, Suspense, type ReactNode } from "react";
 import { useLocation } from "wouter";
 import { Navbar } from "@/components/layout/Navbar";
@@ -491,7 +492,19 @@ export default function DesignStudioV2() {
       const newest = pickNewestDraft(cloudDraft, localDraft);
       if (newest) applyDraftPayload(newest, newest === cloudDraft ? "cloud" : "local");
     };
-    restore();
+    void restore().then(() => {
+      // Text typed in the homepage preview arrives in the link and is added once.
+      const typed = sp.get("text")?.trim().slice(0, 40);
+      if (!typed) return;
+      const layer: TextLayer = {
+        id: uid(), name: typed.slice(0, 20), type: "text", visible: true, locked: false,
+        transform: { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1 },
+        text: typed, fontFamily: FONT_FAMILIES[0].value, fontWeight: 700, fontStyle: "normal", fontSize: 40, color: "#e85d04", face: "front",
+      };
+      setLayers([...useDesignStore.getState().layers, layer]);
+      sp.delete("text");
+      window.history.replaceState(window.history.state, "", `${window.location.pathname}${sp.toString() ? `?${sp}` : ""}`);
+    });
     const urlProduct = explicitUrlProduct;
     if (urlProduct) {
       const resolved = normalizeStudioProductId(urlProduct);
@@ -941,7 +954,7 @@ export default function DesignStudioV2() {
     const layer: TextLayer = {
       id: uid(), name: "New text", type: "text", visible: true, locked: false,
       transform: { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1 },
-      text: "Your text", fontFamily: FONT_FAMILIES[0].value, fontWeight: 700, fontStyle: "normal", fontSize: 40, color: selectedColor.hex,
+      text: "Your text", fontFamily: FONT_FAMILIES[0].value, fontWeight: 700, fontStyle: "normal", fontSize: 40, color: readableInk(selectedColor.hex),
       face: activeFace,
     };
     addLayer(layer);
@@ -956,7 +969,7 @@ export default function DesignStudioV2() {
       const layer: TextLayer = {
         id, name: "Canvas text", type: "text", visible: true, locked: false,
         transform, text: "Your text", fontFamily: FONT_FAMILIES[0].value, fontWeight: 700,
-        fontStyle: "normal", fontSize: 40, color: selectedColor.hex, face: activeFace,
+        fontStyle: "normal", fontSize: 40, color: readableInk(selectedColor.hex), face: activeFace,
       };
       addLayer(layer);
       selectLayer(id);
