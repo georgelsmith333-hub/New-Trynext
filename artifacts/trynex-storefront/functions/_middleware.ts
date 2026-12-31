@@ -109,6 +109,40 @@ async function fetchTimeout(url: string): Promise<Response | null> {
   }
 }
 
+const COPY_FRESH_MS = 10 * 60_000;
+const COPY_KEEP_SECONDS = 7 * 24 * 60 * 60;
+
+/**
+ * Product and post data for crawler pages, with the last good answer kept at
+ * the edge. Crawlers share one API read limit, so a quick crawl could otherwise
+ * receive the generic shell. A 404 from the API is always passed on.
+ */
+async function crawlerData(url: string, waitUntil?: (work: Promise<unknown>) => void): Promise<Response | null> {
+  const cache = (globalThis as { caches?: { default?: Cache } }).caches?.default;
+  const key = `${SITE_URL}/__crawler-data/v1/${encodeURIComponent(url)}`;
+  const copy = await cache?.match(key).catch(() => undefined);
+  if (copy && Date.now() - Number(copy.headers.get("X-Copied-At")) < COPY_FRESH_MS) return copy;
+
+  const live = await fetchTimeout(url);
+  if (live?.ok && cache) {
+    const body = await live.text();
+    try {
+      if (JSON.parse(body)) {
+        const save = cache.put(key, new Response(body, {
+          headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${COPY_KEEP_SECONDS}`, "X-Copied-At": String(Date.now()) },
+        })).catch(() => undefined);
+        if (waitUntil) waitUntil(save); else await save;
+      }
+    } catch { /* not JSON: the caller falls back, and nothing is kept */ }
+    return new Response(body, { status: 200 });
+  }
+  if (live?.ok || live?.status === 404) return live;
+  return copy ?? live;
+}
+
+/** Search engines, which come back after a 503. Link-preview bots do not. */
+const isSearchCrawler = (ua: string) => /googlebot|bingbot|yandex|baiduspider|duckduckbot|applebot/i.test(ua);
+
 export function injectMeta(html: string, opts: {
   title: string; description: string; canonical: string;
   ogType: string; ogImage: string; keywords?: string; jsonLd: unknown[];
@@ -267,7 +301,8 @@ function buildBlogHtml(html: string, post: any, slug: string): string {
 }
 
 /* ─── Main entry point ───────────────────────────────────────────── */
-export const onRequest: PagesFunction<{ API_URL: string }> = async ({ request, env, next }) => {
+export const onRequest: PagesFunction<{ API_URL: string }> = async (context) => {
+  const { request, env, next } = context;
   if (request.method !== "GET") return env.ASSETS.fetch(request);
 
   const ua = request.headers.get("user-agent") || "";
@@ -420,17 +455,20 @@ export const onRequest: PagesFunction<{ API_URL: string }> = async ({ request, e
   // Fetch the SPA base HTML and the API data in parallel
   const [baseRes, apiRes] = await Promise.all([
     env.ASSETS.fetch(new Request(new URL("/", request.url).toString())),
-    fetchTimeout(apiUrl),
+    crawlerData(apiUrl, context.waitUntil?.bind(context)),
   ]);
 
   // API slow or down: the plain shell, but never with the homepage's canonical,
   // which would tell search engines this page is only a copy of the homepage.
+  // Search engines get a 503, so they keep what they have and try again soon.
   const shellForThisPage = async () => new Response(
     (await baseRes.text()).replace(
       /<link rel="canonical"[^>]*>/i,
       () => `<link rel="canonical" href="${SITE_URL}/${type}/${encodeURIComponent(slug)}" />`,
     ),
-    { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } },
+    isSearchCrawler(ua)
+      ? { status: 503, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Retry-After": "300" } }
+      : { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } },
   );
 
   // A confirmed missing detail item is a real 404, not an indexable SPA shell.

@@ -20,12 +20,12 @@ After an admin edit, the first visitor in a location can see the old data once.
 ## 2. Pages
 
 - **Live:** `/beauty` (68 products), `/hampers` (25 mixed hampers and the 4 older ones), `/bulk-orders` with 15% from 20 pieces and up to 25% from 100, 58 source-managed articles, 22 corrected sentences in older posts, test post removed, prices, and a page for each beauty product (for searches such as "COSRX snail mucin price in Bangladesh"). Live sweep as Googlebot: 246 addresses, 0 problems, no duplicate titles.
-- **In this update:** all drawn product pictures are deleted.
+- **Live:** all drawn product pictures are deleted.
   - **Beauty: 123 products, 84 with a photo of the real pack**, each checked by eye, cut out and placed on a clean background at 900 pixels. The other 39 (for example Beauty of Joseon) have no free photo, so they are listed by name under "Also on request". Upload your own photo in Admin > Beauty & Hamper Prices and the product moves into the picture grid.
   - The pack photos come from Open Beauty Facts, a free photo database. Its CC BY-SA licence asks for a credit, so please keep the small credit line.
   - **All 25 hampers have a picture:** 5 AI hamper pictures and 20 free-licence Unsplash photos of the flowers, cake or gift. The page says that they show the mood, not a finished hamper. Replace them with photos of your own hampers when you can.
-- **In this update: new homepage.** Moving wall of your real products (with a pause button), products by category without leaving the page, a live preview where the customer types a name and sees it on a T-shirt, hoodie or mug and then continues in the Design Studio, a hamper row, and one offer banner. Three heavy dark banners and repeated sections are off by default. You can turn them on again in Admin > Page Builder.
-- **Fixed in this update:** "Add text" in the Design Studio gave the text the same colour as the shirt, so it could not be seen.
+- **Live: new homepage.** Moving wall of your real products (with a pause button), products by category without leaving the page, a live preview where the customer types a name and sees it on a T-shirt, hoodie or mug and then continues in the Design Studio, a hamper row, and one offer banner. Three heavy dark banners and repeated sections are off by default. You can turn them on again in Admin > Page Builder.
+- **Fixed and live:** "Add text" in the Design Studio gave the text the same colour as the shirt, so it could not be seen.
 
 ## 3. Prices (live), please check them
 
@@ -42,6 +42,7 @@ After an admin edit, the first visitor in a location can see the old data once.
 
 ## 5. Google and social
 
+- **In this update:** when Google opened many older posts quickly, our server hit its limit and some came back as a generic page (45 of 246 in one test). Now the last good copy is used, and if there is none yet, Google is told to try again in 5 minutes.
 - Every address in the sitemap gives Googlebot its own title, description, one heading, links and canonical address, and link previews work without JavaScript.
 - 1,000+ keywords is a direction, not something anyone can promise. The site now covers custom clothing, bulk and reunion orders, gifts, beauty, men's grooming, hair and festivals, in English and Bangla.
 - Article check on 2026-12-31: 58 articles, 317 to 950 words, no stock AI phrases found, and only policy facts and links repeat between articles.

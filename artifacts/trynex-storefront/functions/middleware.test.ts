@@ -239,11 +239,37 @@ describe("public crawler and route hardening", () => {
       vi.stubGlobal("fetch", vi.fn().mockImplementation(reply));
       const response = await onRequest(context("/product/skyline-tee", "Googlebot/2.1"));
       const html = await response.text();
-      expect(response.status).toBe(200);
+      // Search engines are told to come back; link previews still get a page.
+      expect(response.status).toBe(503);
+      expect(response.headers.get("Retry-After")).toBe("300");
+      expect((await onRequest(context("/product/skyline-tee", "facebookexternalhit/1.1"))).status).toBe(200);
       expect(html).toContain('<link rel="canonical" href="https://trynext.shop/product/skyline-tee" />');
       expect(response.headers.get("Cache-Control")).toBe("no-store");
     }
     vi.unstubAllGlobals();
+  });
+
+  it("keeps the last good copy for crawlers when the API is busy, but not after a 404", async () => {
+    const store = new Map<string, Response>();
+    vi.stubGlobal("caches", { default: {
+      match: async (key: string) => store.get(key)?.clone(),
+      put: async (key: string, value: Response) => { store.set(key, value); },
+    } });
+    const now = vi.spyOn(Date, "now");
+    const post = JSON.stringify({ id: 2, title: "Mug Ideas", content: "Text", slug: "mug-ideas" });
+    const visit = async (status: number, body: string) => {
+      vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => new Response(body, { status })));
+      return onRequest(context("/blog/mug-ideas", "Googlebot/2.1"));
+    };
+    try {
+      now.mockReturnValue(1_000_000);
+      expect(await (await visit(200, post)).text()).toContain("Mug Ideas");
+      now.mockReturnValue(1_000_000 + 60 * 60_000);
+      const busy = await visit(429, "busy");
+      expect(busy.status).toBe(200);
+      expect(await busy.text()).toContain("Mug Ideas");
+      expect((await visit(404, "{}")).status).toBe(404);
+    } finally { now.mockRestore(); vi.unstubAllGlobals(); }
   });
 
   it("gives crawlers the real product and hamper lists, and sends old addresses on", async () => {
