@@ -2,8 +2,6 @@ import { useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Camera, Eye, EyeOff, Loader2, Plus, RotateCcw, Save, Search, Trash2, X } from "lucide-react";
 import { AdminLayout } from "@/components/layout/AdminLayout";
-import { HamperArt } from "@/components/art/HamperArt";
-import { PackShot } from "@/components/art/PackShot";
 import { BEAUTY_CATEGORIES, BEAUTY_PRODUCTS } from "@/data/beautyProducts";
 import { HAMPER_IDEAS, HAMPER_MOODS } from "@/data/hamperIdeas";
 import { useToast } from "@/hooks/use-toast";
@@ -30,6 +28,8 @@ async function uploadPhoto(file: File): Promise<string> {
 }
 
 /** One place for prices, photos, stock and visibility of beauty items and mixed hampers. */
+const RowPhoto = ({ src }: { src?: string }) => src ? <img src={src} alt="" loading="lazy" className="h-14 w-14 object-contain" /> : <span className="grid h-14 w-14 place-items-center bg-gray-100 text-center text-[10px] font-bold text-gray-500">No photo</span>;
+
 export default function AdminCatalogPrices() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -58,14 +58,14 @@ export default function AdminCatalogPrices() {
   const groups: readonly { id: string; label: string }[] = section === "beauty" ? BEAUTY_CATEGORIES : HAMPER_MOODS;
   const rows = useMemo(() => {
     const all = section === "beauty"
-      ? applyBeauty(current, true).map((item) => ({ slug: item.slug, title: item.name, sub: `${item.brand} · ${item.size}`, group: item.category as string, art: <PackShot {...item} className="h-14 w-auto" /> }))
-      : applyHampers(current, true).map((item) => ({ slug: item.slug, title: item.name, sub: item.items.join(", "), group: item.mood as string, art: <HamperArt idea={item} className="h-12 w-auto" /> }));
+      ? applyBeauty(current, true).map((item) => ({ slug: item.slug, title: item.name, sub: `${item.brand} · ${item.size}`, group: item.category as string, photo: item.imageUrl, art: <RowPhoto src={item.imageUrl} /> }))
+      : applyHampers(current, true).map((item) => ({ slug: item.slug, title: item.name, sub: item.items.join(", "), group: item.mood as string, photo: item.imageUrl, art: <RowPhoto src={item.imageUrl} /> }));
     const base = section === "beauty" ? new Map(BEAUTY_PRODUCTS.map((item) => [item.slug, item.price])) : new Map(HAMPER_IDEAS.map((item) => [item.slug, item.price]));
     return all.map((row) => ({ ...row, entry: current[section][row.slug] ?? {}, basePrice: base.get(row.slug) }));
   }, [current, section]);
   const counts = useMemo(() => {
     const matches = (row: (typeof rows)[number], id: Filter) =>
-      id === "all" || (id === "unpriced" && !(row.entry.price ?? row.basePrice)) || (id === "nophoto" && !row.entry.imageUrl) || (id === "soldout" && !!row.entry.soldOut) || (id === "hidden" && !!row.entry.hidden);
+      id === "all" || (id === "unpriced" && !(row.entry.price ?? row.basePrice)) || (id === "nophoto" && !row.photo) || (id === "soldout" && !!row.entry.soldOut) || (id === "hidden" && !!row.entry.hidden);
     return { matches, by: Object.fromEntries(FILTERS.map(([id]) => [id, rows.filter((row) => matches(row, id)).length])) as Record<Filter, number> };
   }, [rows]);
   const words = query.trim().toLowerCase();

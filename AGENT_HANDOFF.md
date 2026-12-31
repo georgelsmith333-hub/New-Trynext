@@ -6995,3 +6995,13 @@ Verification: `git fetch --all --prune` completed; `origin/main` is
 - **Last completed:** 640 px WebP copies in `public/product-cards` listed in `src/data/productCardImages.ts`; unlisted photos fall back to the full file. Public hamper list is cacheable; the admin list is `no-store`.
 - **Keep in step:** if a listed photo is replaced in R2 under the same name, regenerate its card copy.
 - **Blocker:** none in code. Owner items are in `claude/claude dec 31 updates.md`.
+
+## 2026-12-31 checkpoint: real product photos and new homepage
+
+- **Status:** built and tested on `claude/nice-carson-nxjq7q`; the pull request with this text says whether it is merged. #171, #172 and #173 are merged and live.
+- **Last completed:** drawn pack and hamper art removed; 84 real pack photos (`public/images/beauty`, barcode per item in `PACK_PHOTOS`, CC BY-SA credit required); 25 hamper photos; homepage rebuilt (`HeroWall`, `ProductShowcase`, `LiveMaker`, `GiftStories`); studio text colour fixed and `?text=` link support added.
+- **Stopped at:** nothing half done.
+- **Remaining:** see "What only you can do" in `claude/claude dec 31 updates.md`.
+- **Blocker:** none for code. No free photos exist for 39 beauty items.
+- **Next safe action:** the owner uploads own photos and checks prices in Admin > Beauty & Hamper Prices.
+- **Verification:** storefront and API tests, type checks, build, source parity, mockup validation, browser checks at 1366 and 390 px. No real order, admin login or real device was used.

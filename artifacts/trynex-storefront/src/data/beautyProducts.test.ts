@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { BEAUTY_CATEGORIES, BEAUTY_NEEDS, BEAUTY_PRODUCTS } from "./beautyProducts";
 import { HAMPER_IDEAS, HAMPER_MOODS } from "./hamperIdeas";
@@ -29,5 +30,19 @@ describe("gift hamper ideas", () => {
     expect(new Set(HAMPER_IDEAS.map((item) => item.items.join())).size).toBe(HAMPER_IDEAS.length);
     for (const item of HAMPER_IDEAS) expect(item.items.length, item.slug).toBeGreaterThanOrEqual(4);
     for (const { id } of HAMPER_MOODS) expect(HAMPER_IDEAS.filter((item) => item.mood === id).length, id).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe("pictures", () => {
+  it("shows only real pack photos that exist, for at least fifty products", () => {
+    const pictured = BEAUTY_PRODUCTS.filter((item) => item.imageUrl);
+    expect(pictured.length).toBeGreaterThanOrEqual(50);
+    for (const item of pictured) {
+      expect(existsSync(`public${item.imageUrl}`), item.slug).toBe(true);
+      expect(item.photoSource, item.slug).toMatch(/^\d{8,14}$/);
+    }
+  });
+  it("has a photo for every hamper", () => {
+    for (const item of HAMPER_IDEAS) expect(existsSync(`public${item.imageUrl}`), item.slug).toBe(true);
   });
 });

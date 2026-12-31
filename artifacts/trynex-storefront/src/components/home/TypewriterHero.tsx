@@ -1,19 +1,12 @@
-import { WATER_BOTTLE_PHOTO_FRONT } from "@/lib/legacy-mockup-url";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowRight, Pen, Flame, Zap, Truck, Layers, ShieldCheck, Sparkles,
+  ArrowRight, Pen, Zap, Truck, Layers, ShieldCheck, Sparkles,
 } from "lucide-react";
 import { useSiteSettings } from "@/context/SiteSettingsContext";
+import { HeroWall } from "./HeroWall";
 import { shouldRotatePhrases, toLocalPoint, toTilt } from "./heroMotion";
-
-const tshirtSrc = "/mockups/psd-master-v10/runtime-roles/tshirt/white/front-base.png";
-const mugSrc    = "/mockups/psd-master-v10/runtime-roles/mug/white/front-base.png";
-const capSrc    = "/mockups/psd-master-v10/runtime-roles/cap/white/front-base.png";
-const hoodieSrc = "/mockups/psd-master-v10/runtime-roles/hoodie/white/front-base.png";
-const longsleeveSrc = "/mockups/psd-master-v10/runtime-roles/longsleeve/white/front-base.png";
-const bottleSrc = WATER_BOTTLE_PHOTO_FRONT;
 
 const DEFAULT_PHRASES: string[] = [
   "T-Shirts.",
@@ -27,12 +20,6 @@ const DEFAULT_PHRASES: string[] = [
   "আপনার ডিজাইন.",
 ];
 
-const HERO_STATS = [
-  { value: "6", label: "Product Families" },
-  { value: "2", label: "T-Shirt Print Sides" },
-  { value: "64", label: "Districts" },
-  { value: "Custom", label: "Made for Your Idea" },
-];
 
 function usePrefersReducedMotion() {
   const [reduced, setReduced] = useState(
@@ -173,15 +160,6 @@ function usePhraseRotation(phrases: string[], enabled: boolean, holdMs = 2300) {
   return safe[index % safe.length];
 }
 
-// Multi-product grid shown in the hero right column
-const HERO_PRODUCT_GRID = [
-  { src: hoodieSrc, label: "Custom Hoodie", badge: "Best Seller", badgeColor: "#E85D04", delay: 0.1, href: "/products?category=hoodies&sort=bestsellers" },
-  { src: bottleSrc, label: "Water Bottle", badge: "New", badgeColor: "#0EA5E9", delay: 0.25, href: "/products?category=water-bottles&sort=newest" },
-  { src: tshirtSrc, label: "Custom T-Shirt", badge: "Top Pick", badgeColor: "#10B981", delay: 0.15, href: "/products?category=t-shirts&sort=bestsellers" },
-  { src: capSrc, label: "Custom Cap", badge: "Trending", badgeColor: "#7C3AED", delay: 0.3, href: "/products?category=caps&sort=newest", surface: "rgba(255,246,237,0.98)" },
-  { src: longsleeveSrc, label: "Long Sleeve", badge: "New", badgeColor: "#2563EB", delay: 0.2, href: "/products?category=long-sleeve-shirts&sort=newest" },
-  { src: mugSrc, label: "Custom Mug", badge: "Popular", badgeColor: "#9333EA", delay: 0.35, href: "/products?category=mugs&sort=bestsellers", surface: "rgba(255,246,237,0.98)" },
-];
 
 
 export function TypewriterHero() {
@@ -253,7 +231,7 @@ export function TypewriterHero() {
     <section
       ref={sectionRef}
       className="relative overflow-hidden pb-8 md:pb-16"
-      style={{ paddingTop: "calc(var(--announcement-height, 0px) + 4.25rem + clamp(0.75rem, 3vw, 2rem))" }}
+      style={{ paddingTop: "calc(var(--announcement-space, 0px) + 4.25rem + clamp(0.75rem, 3vw, 2rem))" }}
       aria-label="Hero"
     >
       {/* Hidden phrase-level live region for assistive tech */}
@@ -301,38 +279,12 @@ export function TypewriterHero() {
         {/* ── LEFT: copy ── */}
         <div className="flex flex-col items-center md:items-start text-center md:text-left min-w-0 w-full">
 
-          {/* Eyebrow */}
-          <motion.div
-            initial={reduced ? false : { opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="w-full flex justify-center md:justify-start mb-5"
-          >
-            <span
-              className="inline-flex flex-wrap items-center justify-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full font-bold text-[11px] sm:text-xs tracking-wide max-w-full"
-              style={{
-                background: "linear-gradient(135deg, #fff4ee, #ffe8d4)",
-                color: "var(--color-primary)",
-                border: "1.5px solid #fdd5b4",
-              }}
-            >
-              <Flame className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>Custom apparel made for your idea</span>
-              <span
-                className="px-1.5 py-0.5 rounded-full text-[9px] text-white font-black tracking-wider shrink-0"
-                style={{ background: "var(--color-primary)" }}
-              >
-                NEW
-              </span>
-            </span>
-          </motion.div>
-
           {/* Headline */}
           <h1
             aria-label={`You Imagine, We Craft ${activePhrase || headlineFallback}`}
             className="font-display font-black leading-[1.02] mb-4 sm:mb-5 text-gray-900"
             style={{
-              fontSize: "clamp(1.75rem, 6vw, 4.5rem)",
+              fontSize: "clamp(2.6rem, 6.4vw, 5.5rem)",
               letterSpacing: "-0.03em",
             }}
           >
@@ -426,62 +378,6 @@ export function TypewriterHero() {
             </Link>
           </motion.div>
 
-          {/* ── MOBILE PRODUCT STRIP (hidden on lg+) ── */}
-          <motion.div
-            initial={reduced ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.55 }}
-            className="md:hidden w-full"
-          >
-            <div className="flex items-center justify-between px-1 pb-1 text-[10px] font-semibold text-gray-500">
-              <span>Explore product families</span>
-              <span className="inline-flex items-center gap-1 text-orange-700">
-                Swipe for more
-                <ArrowRight className="w-3 h-3" aria-hidden="true" />
-              </span>
-            </div>
-            <div
-              role="region"
-              aria-label="Featured product families. Scroll horizontally to explore."
-              tabIndex={0}
-              className="flex gap-3 overflow-x-auto pb-1 -mx-4 px-4 snap-x snap-mandatory focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500"
-              style={{ scrollbarWidth: "none", msOverflowStyle: "none", WebkitOverflowScrolling: "touch" }}
-            >
-              {HERO_PRODUCT_GRID.map((p, i) => (
-                <Link
-                  key={p.label}
-                  href={p.href}
-                  className="storefront-motion-target flex-none relative rounded-2xl overflow-hidden snap-start"
-                  style={{
-                    width: "130px",
-                   background: p.surface ?? "rgba(255,253,251,0.94)",
-                    border: "1.5px solid rgba(232,93,4,0.14)",
-                    boxShadow: "0 8px 24px rgba(90,47,20,0.10), 0 2px 6px rgba(232,93,4,0.06)",
-                  }}
-                >
-                  <div
-                    className="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-full text-[8px] font-black text-white uppercase tracking-wider"
-                     style={{ background: p.badgeColor, boxShadow: "0 2px 6px rgba(90,47,20,0.16)" }}
-                  >
-                    {p.badge}
-                  </div>
-                  <img
-                    src={p.src}
-                    alt={p.label}
-                    loading={i < 2 ? "eager" : "lazy"}
-                    decoding="async"
-                    className="w-full object-contain select-none pointer-events-none p-2"
-                    style={{ height: "88px" }}
-                    draggable={false}
-                  />
-                  <div className="pb-2.5 text-center">
-                     <span className="text-[10px] font-black text-gray-800">{p.label}</span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </motion.div>
-
           {/* Trust chips */}
           <motion.div
             initial={reduced ? false : { opacity: 0, y: 10 }}
@@ -506,145 +402,9 @@ export function TypewriterHero() {
             ))}
           </motion.div>
 
-          {/* Animated stats row */}
-          <motion.div
-            initial={reduced ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.45 }}
-            className="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-2 sm:gap-5 w-full max-w-[280px] sm:max-w-none"
-          >
-            {HERO_STATS.map((s) => (
-              <div
-                key={s.label}
-                className="flex flex-col items-center md:items-start lg:px-5 lg:border-l lg:border-orange-200 first:lg:border-l-0 first:lg:pl-0 min-w-0"
-              >
-                <span
-                  className="font-black text-base sm:text-2xl lg:text-3xl leading-none text-center md:text-left whitespace-nowrap"
-                  style={{ color: "var(--color-primary)" }}
-                >
-                  {s.value}
-                </span>
-                <span className="text-[9px] sm:text-[11px] uppercase tracking-wide text-gray-500 font-semibold mt-1 text-center lg:text-left leading-tight">
-                  {s.label}
-                </span>
-              </div>
-            ))}
-          </motion.div>
-
         </div>
 
-        {/* ── RIGHT: Premium multi-product showcase (tablet + desktop) ── */}
-        <div className="hero-depth hidden md:flex flex-col gap-3 lg:gap-4 w-full max-w-lg ml-auto">
-
-          {/* Top row: 3 product cards */}
-          <div className="flex gap-2 lg:gap-3">
-            {HERO_PRODUCT_GRID.slice(0, 3).map((p, i) => (
-              <motion.div
-                key={p.label}
-                className="flex-1 relative rounded-2xl lg:rounded-3xl overflow-hidden"
-                style={{
-                  background: "rgba(255,253,251,0.94)",
-                  border: "1.5px solid rgba(232,93,4,0.14)",
-                  boxShadow: "0 16px 36px rgba(90,47,20,0.12), 0 2px 8px rgba(232,93,4,0.06)",
-                  minHeight: "160px",
-                }}
-                initial={reduced ? false : { opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: p.delay, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <Link href={p.href} className="absolute inset-0 z-20 rounded-2xl lg:rounded-3xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500" aria-label={`Browse ${p.label}`} />
-                {/* Badge */}
-                <div
-                  className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-full text-[8px] lg:text-[9px] font-black text-white uppercase tracking-wider"
-                  style={{ background: p.badgeColor, boxShadow: "0 2px 8px rgba(90,47,20,0.16)" }}
-                >
-                  {p.badge}
-                </div>
-                {/* Product image enters once; the link supplies the interaction. */}
-                <motion.img
-                  src={p.src}
-                  alt={p.label}
-                  loading="eager"
-                  fetchPriority="high"
-                  decoding="async"
-                  onError={(e) => { (e.currentTarget as HTMLImageElement).src = tshirtSrc; }}
-                   style={p.surface ? { filter: "drop-shadow(0 8px 10px rgba(90,47,20,0.18))" } : undefined}
-                  className="w-full h-28 md:h-32 lg:h-44 object-contain select-none pointer-events-none p-3"
-                  draggable={false}
-                />
-                {/* Label */}
-                <div className="pb-3 text-center">
-                  <span className="text-[10px] lg:text-xs font-black text-gray-800">{p.label}</span>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-
-          {/* Bottom row: 3 more product cards */}
-          <div className="flex gap-2 lg:gap-3">
-            {HERO_PRODUCT_GRID.slice(3, 6).map((p, i) => (
-              <motion.div
-                key={p.label}
-                className="flex-1 relative rounded-2xl lg:rounded-3xl overflow-hidden"
-                style={{
-                   background: p.surface ?? "rgba(255,253,251,0.94)",
-                  border: "1.5px solid rgba(232,93,4,0.14)",
-                  boxShadow: "0 16px 36px rgba(90,47,20,0.12), 0 2px 8px rgba(232,93,4,0.06)",
-                  minHeight: "160px",
-                }}
-                initial={reduced ? false : { opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: p.delay, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <Link href={p.href} className="absolute inset-0 z-20 rounded-2xl lg:rounded-3xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500" aria-label={`Browse ${p.label}`} />
-                {/* Badge */}
-                <div
-                  className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-full text-[8px] lg:text-[9px] font-black text-white uppercase tracking-wider"
-                  style={{ background: p.badgeColor, boxShadow: "0 2px 8px rgba(90,47,20,0.16)" }}
-                >
-                  {p.badge}
-                </div>
-                {/* Product image */}
-                <motion.img
-                  src={p.src}
-                  alt={p.label}
-                  loading="lazy"
-                  decoding="async"
-                  onError={(e) => { (e.currentTarget as HTMLImageElement).src = tshirtSrc; }}
-                   style={p.surface ? { filter: "drop-shadow(0 8px 10px rgba(90,47,20,0.18))" } : undefined}
-                  className="w-full h-28 md:h-32 lg:h-44 object-contain select-none pointer-events-none p-3"
-                  draggable={false}
-                />
-                {/* Label */}
-                <div className="pb-3 text-center">
-                  <span className="text-[10px] lg:text-xs font-black text-gray-800">{p.label}</span>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-
-          {/* Bottom trust strip */}
-          <motion.div
-            initial={reduced ? false : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.6 }}
-            className="flex items-center justify-between bg-white rounded-xl lg:rounded-2xl px-4 lg:px-5 py-2.5 lg:py-3"
-            style={{
-              boxShadow: "0 4px 20px rgba(232,93,4,0.10)",
-              border: "1px solid rgba(232,93,4,0.12)",
-            }}
-          >
-            <div className="flex items-center gap-1 text-[10px] lg:text-xs font-bold text-gray-700">
-              <ShieldCheck className="w-3 h-3 lg:w-3.5 lg:h-3.5 text-green-600" />
-              Secure ordering
-            </div>
-            <div className="text-[10px] lg:text-xs font-black text-gray-800">Custom design support</div>
-            <div className="flex items-center gap-1 text-[10px] lg:text-xs font-bold text-orange-600">
-              <Truck className="w-3 h-3 lg:w-3.5 lg:h-3.5" />
-              Nationwide delivery
-            </div>
-          </motion.div>
-        </div>
+        <HeroWall still={reduced || !inView || hidden} />
       </div>
 
     </section>

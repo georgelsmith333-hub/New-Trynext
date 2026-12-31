@@ -3,8 +3,6 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "wouter";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { HamperArt } from "@/components/art/HamperArt";
-import { HAMPER_IDEAS } from "@/data/hamperIdeas";
 import { HamperIdeas } from "@/components/HamperIdeas";
 import { SEOHead } from "@/components/SEOHead";
 import { formatPrice, getApiUrl } from "@/lib/utils";
@@ -89,7 +87,7 @@ export default function Hampers() {
               <p className="mt-4 max-w-md leading-7 text-rose-50">Tell us who it is for. We mix flowers, sweets and one thing made only for them.</p>
               <a href="#ideas" className="storefront-motion-target mt-6 inline-flex min-h-12 items-center gap-2 rounded-2xl bg-white px-6 font-black text-[#8E1B2D]">Choose a hamper <ArrowRight className="h-4 w-4" /></a>
             </div>
-            <div className="overflow-hidden rounded-3xl"><HamperArt idea={HAMPER_IDEAS.find(item => item.slug === "first-anniversary")!} className="block w-full" /></div>
+            <div className="overflow-hidden rounded-3xl"><img src="/images/hampers/first-anniversary.webp" alt="" width={1000} height={753} fetchPriority="high" className="block w-full" /></div>
           </motion.div>
 
           <div className="mb-20"><HamperIdeas /></div>
