@@ -1,5 +1,7 @@
 # Trynext Lifestyle — Claude Handoff and Full-Project Checklist
 
+> 2026-12-31: latest state and open owner items are in `claude/claude dec 31 updates.md`.
+
 **Prepared:** 2026-10-04
 **Purpose:** A self-contained starting point for Claude or another agent taking
 over this project. This document records the latest known checkpoint, safe next

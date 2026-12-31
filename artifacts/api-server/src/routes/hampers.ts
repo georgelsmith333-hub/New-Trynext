@@ -38,8 +38,10 @@ router.get("/hampers", async (_req, res) => {
       .from(hamperPackagesTable)
       .where(eq(hamperPackagesTable.active, true))
       .orderBy(desc(hamperPackagesTable.featured), hamperPackagesTable.sortOrder, desc(hamperPackagesTable.createdAt));
+    res.set("Cache-Control", "public, max-age=15, s-maxage=60");
     res.json({ hampers: rows.map(mapHamper) });
   } catch (err) {
+    res.set("Cache-Control", "no-store");
     res.status(500).json({ error: "internal_error", message: "Failed to list hampers" });
   }
 });
@@ -70,8 +72,10 @@ router.get("/hampers/:slug", async (req, res) => {
 router.get("/admin/hampers", requireAdmin, async (_req, res) => {
   try {
     const rows = await db.select().from(hamperPackagesTable).orderBy(desc(hamperPackagesTable.createdAt));
+    res.set("Cache-Control", "no-store");
     res.json({ hampers: rows.map(mapHamper) });
   } catch (err) {
+    res.set("Cache-Control", "no-store");
     res.status(500).json({ error: "internal_error", message: "Failed to list hampers" });
   }
 });

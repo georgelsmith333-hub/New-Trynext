@@ -6988,3 +6988,10 @@ Verification: `git fetch --all --prune` completed; `origin/main` is
 - **Blocker:** none in code. Owner: photos, price check, cosmetics licence.
 - **Next safe action:** after deploy, confirm `x-trynext-edge-cache: HIT` and run the sitemap sweep.
 - **Verification:** storefront and API tests, type checks, builds, all admin pages at two sizes with stubbed data.
+
+## 2026-12-31 — Claude: lighter card photos, hamper pictures
+
+- **Status:** PR #172 merged and live (edge cache HIT confirmed, 246-address sweep clean). Card photos and hamper pictures are in the following PR.
+- **Last completed:** 640 px WebP copies in `public/product-cards` listed in `src/data/productCardImages.ts`; unlisted photos fall back to the full file. Public hamper list is cacheable; the admin list is `no-store`.
+- **Keep in step:** if a listed photo is replaced in R2 under the same name, regenerate its card copy.
+- **Blocker:** none in code. Owner items are in `claude/claude dec 31 updates.md`.
