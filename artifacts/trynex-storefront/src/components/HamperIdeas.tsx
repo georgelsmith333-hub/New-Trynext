@@ -18,7 +18,8 @@ export function HamperIdeas() {
   const [date, setDate] = useState("");
   const enquiry = useEnquiry("trynext_hamper_list");
   const today = new Date(Date.now() + 6 * 3_600_000).toISOString().slice(0, 10);
-  const shown = hampers.filter((item) => mood === "all" || item.mood === mood);
+  const shown = hampers.filter((item) => mood === "all" || item.mood === mood)
+    .sort((a, b) => Number(!!b.imageUrl) - Number(!!a.imageUrl));
 
   return (
     <section id="ideas" className="scroll-mt-24" aria-labelledby="hamper-ideas-heading">
@@ -64,7 +65,7 @@ export function HamperIdeas() {
           );
         })}
       </ul>
-      <p className="mt-5 text-xs leading-5 text-gray-500">Drawn pictures show the idea. We send a photo of similar work or the finished hamper on WhatsApp. Fresh flowers, cakes and balloons depend on your area, so please ask before planning a delivery outside Dhaka.</p>
+      <p className="mt-5 text-xs leading-5 text-gray-500">Pictures show the idea. Wrapping, flowers and brands can differ from the picture. We send a photo of similar work or the finished hamper on WhatsApp. Fresh flowers, cakes and balloons depend on your area, so please ask before planning a delivery outside Dhaka.</p>
       <EnquiryBar count={enquiry.count} onClear={enquiry.clear} total={enquiry.lines.reduce((sum, line) => sum + (hampers.find((item) => item.slug === line.slug)?.price ?? 0) * line.quantity, 0)} noun={["hamper chosen", "hampers chosen"]} message={enquiryMessage("Hi Trynext, please tell me the price of:", enquiry.lines, [budget && `Budget: ${budget}`, date && `Delivery date: ${date}`])} />
     </section>
   );

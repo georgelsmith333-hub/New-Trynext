@@ -74,7 +74,7 @@ const PAGES: Record<string, { title: string; description: string; h1: string; li
     title: "Gift Hampers Bangladesh: Flowers, Chocolate, Balloons | উপহার হ্যাম্পার",
     description: "Mixed gift hampers in Bangladesh with flowers, chocolate bouquets, balloons, cakes and custom mugs or T-shirts. For birthdays, love, Eid, family and new jobs.",
     h1: "Gift Hampers in Bangladesh",
-    image: "/images/guides/hamper-anniversary.jpg",
+    image: "/images/hampers/share.jpg",
     lists: HAMPER_MOODS.map((mood) => ({ heading: mood.label, items: HAMPER_IDEAS.filter((item) => item.mood === mood.id).map((item) => `${item.name} (${item.nameBn}): ${item.items.join(", ")}.`) })),
   },
   "/shipping-policy": {

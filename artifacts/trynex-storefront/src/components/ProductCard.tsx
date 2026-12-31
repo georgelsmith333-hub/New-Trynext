@@ -1,7 +1,7 @@
 import { WATER_BOTTLE_PHOTO_FRONT } from "@/lib/legacy-mockup-url";
 import { Link, useLocation } from "wouter";
 import { ShoppingCart, Heart, Check, Eye, ArrowRight, MessageCircle, Flame, Loader2 } from "lucide-react";
-import { formatPrice, resolveImageUrl, cn, getApiUrl } from "@/lib/utils";
+import { formatPrice, resolveCardImageUrl, resolveImageUrl, cn, getApiUrl } from "@/lib/utils";
 import { getCustomerProductColors, getCustomerProductImage } from "@/lib/product-options";
 import type { Product } from "@workspace/api-client-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -89,7 +89,7 @@ export function ProductCard({ product, index = 0, eagerImage = true }: ProductCa
 
     const price = parseFloat(String(product.price)) || 0;
     const fallbackImage = getProductFallback(product);
-    const imageSrc = resolveImageUrl(getCustomerProductImage(product)) || fallbackImage;
+    const imageSrc = resolveCardImageUrl(getCustomerProductImage(product)) || fallbackImage;
     const productColors = getCustomerProductColors(product);
     const discountPrice = product.discountPrice ? parseFloat(String(product.discountPrice)) : null;
     const discount = discountPrice

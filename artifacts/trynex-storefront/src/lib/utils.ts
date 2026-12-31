@@ -1,3 +1,4 @@
+import { PRODUCT_CARD_IMAGES } from "../data/productCardImages";
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { modernizeLegacyMockupUrl } from "./legacy-mockup-url";
@@ -43,6 +44,13 @@ export function getApiUrl(path: string): string {
 }
 
 const R2_PUBLIC_IMAGES = "https://pub-0ef16878c2c34942b4c318420d1db86d.r2.dev/product-images/";
+
+/** The small version of a product photo for cards and lists; the full photo when there is none. */
+export function resolveCardImageUrl(url: string | null | undefined): string {
+  const name = /\/product-images\/([^/?#]+)$/.exec(url?.trim() ?? "")?.[1];
+  if (name && PRODUCT_CARD_IMAGES.has(name)) return `/product-cards/${name.replace(/\.[a-z]+$/i, "")}.webp`;
+  return resolveImageUrl(url);
+}
 
 /**
  * Resolves any image URL to a renderable src value.
