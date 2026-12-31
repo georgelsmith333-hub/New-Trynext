@@ -39,6 +39,7 @@
 
 :root {
   --announcement-height: 36px;
+  --announcement-space: 36px;
 
   /* Brand primary — overridden at runtime by BrandingUpdater */
   --color-primary: #E85D04;
@@ -301,7 +302,7 @@
   .pt-header {
     /* Navbar is 4.25rem tall; the former 4rem offset clipped the first
        0.25rem of page bodies on routes using this shared utility. */
-    padding-top: calc(var(--announcement-height, 0px) + 4.25rem);
+    padding-top: calc(var(--announcement-space, 0px) + 4.25rem);
   }
 
   /* Premium orange gradient text */
@@ -1019,8 +1020,9 @@
 .hero-phrase-slot { min-width: 13ch; }
 .hero-phrase { white-space: nowrap; }
 @media (max-width: 640px) {
-  .hero-phrase-slot { min-width: 0; }
-  .hero-phrase { white-space: normal; overflow-wrap: anywhere; }
+  /* Its own line on phones, so changing words never move the page. */
+  .hero-phrase-slot { min-width: 100%; }
+  .hero-phrase { white-space: nowrap; }
 }
 
 /* Category card hover shadow */

@@ -103,7 +103,7 @@ export default function Contact() {
         canonical="/contact"
       />
       <Navbar />
-      <main className="flex-1" style={{ paddingTop: "calc(var(--announcement-height, 0px) + 4.25rem)" }}>
+      <main className="flex-1" style={{ paddingTop: "calc(var(--announcement-space, 0px) + 4.25rem)" }}>
 
         {/* Hero */}
         <section className="py-16 px-4 text-center relative overflow-hidden" style={{ background: "linear-gradient(135deg,#fff8f4 0%,#fff3ea 50%,#ffeedd 100%)" }}>

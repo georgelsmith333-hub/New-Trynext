@@ -1411,7 +1411,7 @@ export default function DesignStudioV2() {
     <div className="min-h-screen flex flex-col pb-24 md:pb-0" style={{ background: "#F5F3F0" }}>
       <SEOHead title="Design Studio | Create Custom Apparel Online — Trynext Lifestyle" description="Design your own custom T-shirts, hoodies, mugs & more." canonical="/design-studio" />
       <Navbar />
-      <div style={{ height: "calc(var(--announcement-height, 0px) + 4.25rem)" }} />
+      <div style={{ height: "calc(var(--announcement-space, 0px) + 4.25rem)" }} />
 
       <div className="border-b border-gray-200 sticky z-30 bg-white" style={{ top: "calc(var(--announcement-height, 0px) + 4.25rem)" }}>
         <div className="container-wide mx-auto px-3 sm:px-4 py-2.5 sm:py-3.5 flex items-center justify-between gap-2">

@@ -36,20 +36,27 @@ export function AnnouncementBar() {
   // resizes. Without this, --announcement-height can get stuck at 0px from an
   // early render where the bar didn't exist yet, leaving the fixed header
   // positioned too high and overlapped by this still-visible, higher z-index bar.
+  //
+  // --announcement-space is the room kept at the top of the page. It stays when
+  // the bar hides by itself and while settings load, so the page never jumps.
   useEffect(() => {
     if (!showing || !barRef.current) {
       document.documentElement.style.setProperty('--announcement-height', '0px');
+      if (isAdminRoute || (settings.isLoaded && (!enabled || announcements.length === 0))) {
+        document.documentElement.style.setProperty('--announcement-space', '0px');
+      }
       return;
     }
     const el = barRef.current;
     const update = () => {
       document.documentElement.style.setProperty('--announcement-height', `${el.offsetHeight}px`);
+      document.documentElement.style.setProperty('--announcement-space', `${el.offsetHeight}px`);
     };
     update();
     const observer = new ResizeObserver(update);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [showing]);
+  }, [showing, isAdminRoute, enabled, settings.isLoaded, announcements.length]);
 
   // Optional auto-hide (admin-configurable, default OFF).
   useEffect(() => {
@@ -65,6 +72,7 @@ export function AnnouncementBar() {
 
   const handleClose = () => {
     setVisible(false);
+    document.documentElement.style.setProperty('--announcement-space', '0px');
     document.documentElement.style.setProperty('--announcement-height', '0px');
   };
 

@@ -231,7 +231,7 @@ export function TypewriterHero() {
     <section
       ref={sectionRef}
       className="relative overflow-hidden pb-8 md:pb-16"
-      style={{ paddingTop: "calc(var(--announcement-height, 0px) + 4.25rem + clamp(0.75rem, 3vw, 2rem))" }}
+      style={{ paddingTop: "calc(var(--announcement-space, 0px) + 4.25rem + clamp(0.75rem, 3vw, 2rem))" }}
       aria-label="Hero"
     >
       {/* Hidden phrase-level live region for assistive tech */}
