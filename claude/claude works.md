@@ -5,7 +5,8 @@ What Claude did, what is live, and what is waiting for the owner. Newest first.
 
 ## 2027-01-01 (second round): 20,000+ customers, and the whole site checked on 14 screen sizes
 
-**Status: see the pull request named in `AGENT_HANDOFF.md`; the line below is filled in after the live check.**
+**Status: live on trynext.shop since 2027-01-01 23:34 UTC (commit `6460937`, pull request 184).**
+Checked on the live site, viewing only: home, About, cart, shop, beauty, design studio and privacy page at 320, 390, 820 and 1366 px and on a sideways phone. 20,000+ shows, nothing is wider than the screen, the WhatsApp button does not cover the cart bar, no page error.
 
 ### 20,000+ customers
 - On the owner's word, the site says **20,000+ Happy Customers**: homepage top, homepage numbers, trust badges and the About page. It follows the text of trust badge 4 in Admin > Designer, so it can be changed there. The old built-in "5,000+" is now read as "20,000+"; no database value was changed.
