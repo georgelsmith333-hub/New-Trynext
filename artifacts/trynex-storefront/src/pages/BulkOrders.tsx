@@ -1,3 +1,4 @@
+import { GeneralOnly, PageIntro } from "@/themes/PageIntro";
 import { waNumber } from "@/lib/whatsapp";
 import { useMemo, useState, type CSSProperties } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -79,7 +80,8 @@ export default function BulkOrders() {
       />
       <Navbar />
       <main>
-        <section
+        <PageIntro header stage="team" title="Dress the whole group." text="Reunions, schools, offices, factories, teams and families. 15% off from 20 pieces, up to 25% from 100."><a href="#planner" className="press-button press-button-main">Plan your order <ArrowRight className="h-4 w-4" aria-hidden="true" /></a></PageIntro>
+        <GeneralOnly><section
           onPointerMove={trackSurface}
           onPointerLeave={resetSurface}
           className="lit-surface photo-fan overflow-hidden pt-header text-white"
@@ -105,7 +107,7 @@ export default function BulkOrders() {
               </div>
             </motion.div>
           </div>
-        </section>
+        </section></GeneralOnly>
 
         <section id="planner" className="scroll-mt-24 px-4 py-14 sm:px-6 md:py-20">
           <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[minmax(0,1fr)_360px]">

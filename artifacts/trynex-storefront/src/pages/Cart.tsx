@@ -1,3 +1,4 @@
+import { GeneralOnly, PageIntro } from "@/themes/PageIntro";
 import { resolveCardImageUrl } from "@/lib/utils";
 import { Link, useLocation } from "wouter";
 import { Navbar } from "@/components/layout/Navbar";
@@ -243,14 +244,15 @@ export default function Cart() {
       <SEOHead title="Your Cart" description="Review your shopping cart at Trynext Lifestyle." noindex />
       <Navbar />
 
-      <main className={`flex-1 pt-header ${items.length > 0 ? 'pb-32 lg:pb-24' : 'pb-24'}`}>
+      <main className={`flex-1 pt-header-lg ${items.length > 0 ? 'pb-32 lg:pb-24' : 'pb-24'}`}>
+        <PageIntro stage="tee" slim title={items.length > 0 ? `${items.length} item${items.length > 1 ? "s" : ""} in your bag` : "Your bag"} />
         <div className="container-wide mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-6 sm:mb-10 pt-4 sm:pt-0">
+          <GeneralOnly><div className="mb-6 sm:mb-10 pt-4 sm:pt-0">
             <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-1 sm:mb-2">Your Cart</p>
             <h1 className="text-3xl sm:text-5xl font-black font-display tracking-tighter text-gray-900">
               {items.length > 0 ? `${items.length} item${items.length > 1 ? 's' : ''}` : "Your bag is empty"}
             </h1>
-          </div>
+          </div></GeneralOnly>
 
           {items.length === 0 ? (
             <>

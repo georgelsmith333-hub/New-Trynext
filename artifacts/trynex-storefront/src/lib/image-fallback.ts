@@ -1,9 +1,10 @@
 import { PRODUCT_IMAGE_PLACEHOLDER, isRetiredMockupUrl, modernizeLegacyMockupUrl } from "./legacy-mockup-url";
+import { resolveCardImageUrl } from "./utils";
 
 /**
  * What to show instead of an image that failed to load, or undefined when
- * there is nothing better to try. Steps: the full-size original when a
- * generated thumbnail is missing, the approved v10.3 photo for a retired
+ * there is nothing better to try. Steps: our own small copy of a product photo,
+ * the full-size original when a generated thumbnail is missing, the approved v10.3 photo for a retired
  * mockup URL, then the shared placeholder. A placeholder that fails is left alone.
  */
 export function fallbackForFailedImage(src: string, attempt: number): string | undefined {
@@ -17,6 +18,9 @@ export function fallbackForFailedImage(src: string, attempt: number): string | u
     return undefined;
   }
   if (path === PRODUCT_IMAGE_PLACEHOLDER) return undefined;
+
+  const card = resolveCardImageUrl(path);
+  if (card.startsWith("/product-cards/") && attempt === 0) return card;
 
   const thumbnail = path.match(/^\/assets\/products\/optimized\/([^/]+)\.webp$/i);
   if (thumbnail && attempt === 0) return `/assets/products/${thumbnail[1]}.png`;
@@ -44,6 +48,8 @@ export function installImageFallback(target: Document = document): void {
       if (!next) return;
       el.dataset.fallbackAttempt = String(attempt + 1);
       el.removeAttribute("srcset");
+      // A real photo is on its way, so the image's own "hide me" handler must wait.
+      if (next !== PRODUCT_IMAGE_PLACEHOLDER) event.stopPropagation();
       el.src = next;
     },
     true,

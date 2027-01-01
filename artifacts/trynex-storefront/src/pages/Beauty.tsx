@@ -1,3 +1,4 @@
+import { GeneralOnly, PageIntro } from "@/themes/PageIntro";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link } from "wouter";
@@ -70,7 +71,8 @@ export default function Beauty() {
       />
       <Navbar />
       <main className="pb-28">
-        <section onPointerMove={trackSurface} onPointerLeave={resetSurface} className="lit-surface photo-fan overflow-hidden pt-header" style={{ background: "linear-gradient(150deg, #FBE3E6 0%, #F9D9C8 48%, #F3C3A6 100%)" }}>
+        <PageIntro header stage="beauty" title={<>Beauty &amp; personal care</>} text={`${products.length} products people in Bangladesh keep asking for. Tell us what bothers you, and see what fits.`}><a href="#range" className="press-button press-button-main">Find my products <ArrowRight className="h-4 w-4" aria-hidden="true" /></a></PageIntro>
+        <GeneralOnly><section onPointerMove={trackSurface} onPointerLeave={resetSurface} className="lit-surface photo-fan overflow-hidden pt-header" style={{ background: "linear-gradient(150deg, #FBE3E6 0%, #F9D9C8 48%, #F3C3A6 100%)" }}>
           <div className="mx-auto grid max-w-6xl items-center gap-6 px-5 pb-10 pt-8 md:grid-cols-2 md:pb-14 md:pt-12">
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }} className="relative z-10">
               <h1 className="font-display text-4xl font-black leading-[1.05] tracking-tight text-[#3A1420] sm:text-6xl">Beauty &amp; personal care</h1>
@@ -81,7 +83,7 @@ export default function Beauty() {
               <div className="photo-fan-inner">{FAN.map((item, index) => <img key={item.slug} src={item.imageUrl} alt="" width={900} height={900} decoding="async" fetchPriority={index === 1 ? "high" : "auto"} className={`absolute aspect-square rounded-[1.75rem] bg-white p-2 shadow-2xl ${FAN_STYLE[index]}`} />)}</div>
             </motion.div>
           </div>
-        </section>
+        </section></GeneralOnly>
 
         <section id="range" className="scroll-mt-20 bg-[#FFF9F6] px-4 pb-16 pt-10 sm:px-6">
           <div className="mx-auto max-w-6xl">
@@ -235,7 +237,7 @@ function Details({ item, quantity, onChange, onClose }: { item: BeautyProduct; q
 
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[70] flex items-end justify-center bg-black/55 sm:items-center sm:p-6" onClick={onClose}>
-      <motion.div ref={panelRef} data-covers-floating role="dialog" aria-modal="true" aria-labelledby="beauty-details-title" onClick={(event) => event.stopPropagation()} data-lenis-prevent
+      <motion.div ref={panelRef} data-covers-floating role="dialog" aria-modal="true" aria-labelledby="beauty-details-title" onClick={(event) => event.stopPropagation()}
         initial={{ y: 60 }} animate={{ y: 0 }} exit={{ y: 60 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
         className="relative grid max-h-[90dvh] w-full max-w-3xl overflow-y-auto rounded-t-[2rem] bg-white sm:grid-cols-[0.85fr_1fr] sm:rounded-[2rem]">
         <button ref={closeRef} type="button" onClick={onClose} aria-label="Close" className="absolute right-4 top-4 z-10 grid h-11 w-11 place-items-center rounded-full bg-white shadow"><X className="h-5 w-5" /></button>

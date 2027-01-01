@@ -11,7 +11,7 @@ import {
   BarChart3, ShieldCheck, Newspaper, MousePointer2, Megaphone,
   ChevronUp, ChevronDown, CreditCard, Grid, Flame, Award, Palette,
   Package, History, RotateCcw, ExternalLink, AlertCircle, type LucideIcon,
-  Gift,
+  Gift, RotateCw,
 } from "lucide-react";
 import {
   HOME_SECTION_INFO, HOME_SECTION_TYPES, defaultHomeLayout, parseHomeLayout, serializeHomeLayout,
@@ -29,6 +29,7 @@ const SECTION_ICONS: Record<HomeSectionType, LucideIcon> = {
   "how-it-works": Info,
   "studio-cta": Palette,
   gifts: Gift,
+  "product-ring": RotateCw,
   "popular-products": Package,
   stats: BarChart3,
   testimonials: MessageSquare,

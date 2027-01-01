@@ -9,7 +9,9 @@ open work, project-wide audit checklist, and stale-tracker warnings, also read
 `CLAUDE_HANDOFF_CHECKLIST.md`. The newest dated section in this file remains the
 primary checkpoint; the checklist does not authorize production changes.
 
-> Themes (2026-12-31): the shop look is the `siteTheme` setting, chosen in Admin > Theme. Read `claude/themes.md` before changing the homepage, cards or settings cache. General must stay the default and unchanged; only the owner switches the live theme.
+> Latest checkpoint (2027-01-01): `claude/claude works.md`. Look there first, and look for a file named `next task` with new owner orders.
+>
+> Themes: the shop look is the `siteTheme` setting, chosen in Admin > Theme. Read `claude/themes.md` before changing the homepage, page headings, cards or settings cache. General is the default and keeps the owner's old layout; only the owner switches the live theme.
 
 ## Project identity
 

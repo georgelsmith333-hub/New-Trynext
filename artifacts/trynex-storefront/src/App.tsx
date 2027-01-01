@@ -10,7 +10,6 @@ import { WishlistProvider } from "@/context/WishlistContext";
 import { SiteSettingsProvider } from "@/context/SiteSettingsContext";
 import { AuthProvider } from "@/context/AuthContext";
 import { ScrollProvider } from "@/context/ScrollContext";
-import { useLenis } from "@/hooks/useLenis";
 import { AnnouncementBar } from "@/components/AnnouncementBar";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { TrackingPixels } from "@/components/TrackingPixels";
@@ -362,7 +361,6 @@ function StorefrontMotionScope() {
 }
 
 function AppInner() {
-  useLenis();
   useUtmCapture();
   return null;
 }

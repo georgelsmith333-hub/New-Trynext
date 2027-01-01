@@ -76,7 +76,7 @@ export default function EditorialGuide({ slug }: { slug: string }) {
   });
 
   if (!guide) {
-    return <div className="min-h-screen bg-white"><Navbar /><main className="mx-auto max-w-3xl px-4 py-24 text-center"><h1 className="text-3xl font-black">Guide not found</h1><p className="mt-4 text-neutral-600">This guide is unavailable. Browse the current Trynext blog instead.</p><Link href="/blog" className="mt-6 inline-flex items-center gap-2 font-bold text-orange-700"><ArrowLeft className="h-4 w-4" /> Back to the blog</Link></main><Footer /></div>;
+    return <div className="min-h-screen bg-white"><Navbar /><main className="mx-auto max-w-3xl px-4 pb-24 pt-header-lg text-center"><h1 className="text-3xl font-black">Guide not found</h1><p className="mt-4 text-neutral-600">This guide is unavailable. Browse the current Trynext blog instead.</p><Link href="/blog" className="mt-6 inline-flex items-center gap-2 font-bold text-orange-700"><ArrowLeft className="h-4 w-4" /> Back to the blog</Link></main><Footer /></div>;
   }
 
   const canonical = `/blog/${guide.slug}`;
@@ -134,15 +134,15 @@ export default function EditorialGuide({ slug }: { slug: string }) {
         <p className="mt-5 text-lg leading-8 text-neutral-600">{guide.excerpt}</p>
         <p className="mt-4 text-sm text-neutral-500">Trynext Lifestyle Editorial Team · {readingMinutes(guide.contentMarkdown)} min read</p>
         </div>
-        {guide.cover && <div className="order-first overflow-hidden rounded-[2rem] bg-orange-50 md:order-none"><img src={guide.cover} alt="" width={640} height={640} decoding="async" className="aspect-[16/10] w-full object-cover mix-blend-multiply md:aspect-square" /></div>}
+        {guide.cover && <div className="depth-card order-first overflow-hidden rounded-[2rem] bg-orange-50 md:order-none"><img src={guide.cover} alt="" width={640} height={640} decoding="async" className="aspect-[16/10] w-full object-cover mix-blend-multiply md:aspect-square" /></div>}
       </motion.header>
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_280px]">
         <article className="min-w-0">
           <ArticleBody markdown={guide.contentMarkdown} />
           {currentProducts.length > 0 && <motion.section
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ y: 16 }}
+            whileInView={{ y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             className="mt-10 rounded-2xl border border-neutral-200 bg-neutral-50 p-5 sm:p-6" aria-labelledby="guide-current-products-heading">
@@ -170,8 +170,8 @@ export default function EditorialGuide({ slug }: { slug: string }) {
             </div>
           </section>}
           <motion.section
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ y: 16 }}
+            whileInView={{ y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             className="mt-12 rounded-3xl bg-neutral-950 p-6 text-white sm:p-8"

@@ -44,7 +44,7 @@ export function SeoGuide() {
         <Navbar />
       </div>
 
-      <div className="max-w-3xl mx-auto px-4 py-8 print:py-4 print:px-0">
+      <div className="max-w-3xl mx-auto px-4 pb-8 pt-header-lg print:py-4 print:px-0">
 
         {/* Header */}
         <div className="text-center mb-10 print:mb-6">

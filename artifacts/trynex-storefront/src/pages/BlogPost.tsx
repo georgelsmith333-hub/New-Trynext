@@ -380,13 +380,13 @@ export default function BlogPost() {
     <div className="min-h-screen flex flex-col bg-white">
       <SEOHead title="Post Not Found" noindex />
       <Navbar />
-      <div className="flex-1 flex flex-col items-center justify-center gap-6 px-4 py-20">
+      <div className="flex-1 flex flex-col items-center justify-center gap-6 px-4 pb-20 pt-header-lg">
         <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-center">
           <div className="w-20 h-20 rounded-3xl flex items-center justify-center text-4xl mx-auto mb-6"
             style={{ background: "rgba(232,93,4,0.06)", border: "1px solid rgba(232,93,4,0.15)" }}>
             📄
           </div>
-          <h2 className="text-4xl font-black font-display tracking-tighter mb-3 text-gray-900">Post Not Found</h2>
+          <h1 className="text-4xl font-black font-display tracking-tighter mb-3 text-gray-900">Post Not Found</h1>
           <p className="text-gray-400 mb-8">This blog post may have been removed or is not yet published.</p>
           <Link href="/blog"
             className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl font-bold text-white"

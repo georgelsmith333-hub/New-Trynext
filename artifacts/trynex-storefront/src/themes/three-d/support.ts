@@ -10,5 +10,3 @@ export function canDraw3D(): boolean {
   } catch { answer = false; }
   return answer;
 }
-export const isLightDevice = () => ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) <= 3 || (navigator.hardwareConcurrency ?? 8) <= 3;
-export const wantsStill = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;

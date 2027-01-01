@@ -1,3 +1,7 @@
+import { Navbar } from "@/components/layout/Navbar";
+import { Footer } from "@/components/layout/Footer";
+import { GeneralOnly, PageIntro } from "@/themes/PageIntro";
+import type { StageName } from "@/themes/three-d/cast";
 import { waNumber } from "@/lib/whatsapp";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
@@ -10,6 +14,11 @@ import { getApiUrl } from "@/lib/utils";
 import { ChevronDown, ChevronUp, ArrowRight, CheckCircle2, Truck, ShieldCheck, Headphones } from "lucide-react";
 import { useState } from "react";
 import { useSiteSettings } from "@/context/SiteSettingsContext";
+
+const STAGE_FOR: Record<string, StageName> = {
+  "custom-tshirt-bangladesh": "tees", "custom-hoodie-bangladesh": "hoodies", "custom-gift-bangladesh": "gifts", "corporate-gift-dhaka": "team",
+  "birthday-gift-bangladesh": "gifts", "custom-cap-bangladesh": "caps", "custom-long-sleeve-bangladesh": "longs", "reunion-tshirt-bangladesh": "tees",
+};
 
 const SITE_URL = "https://trynext.shop";
 
@@ -86,8 +95,9 @@ export default function KeywordLanding({ params }: { params: { slug: string } })
 
   if (!config) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
+      <div className="min-h-screen">
+        <Navbar />
+        <div className="px-4 pb-24 pt-header-lg text-center">
           <h1 className="text-2xl font-bold text-neutral-800 mb-4">Page not found</h1>
           <Link href="/products" className="text-orange-500 underline">Browse all products</Link>
         </div>
@@ -172,9 +182,15 @@ export default function KeywordLanding({ params }: { params: { slug: string } })
         keywords={config.keywords}
         jsonLd={[faqSchema, breadcrumbSchema, collectionSchema, localBusinessSchema]}
       />
+      <Navbar />
+      <main>
 
       {/* ── Hero ─────────────────────────────────────────────────────── */}
-      <section className="bg-gradient-to-b from-orange-50 to-white pt-16 pb-12 px-4">
+      <PageIntro header stage={STAGE_FOR[config.slug] ?? "shop"} title={config.h1} text={config.intro}>
+        <Link href={config.ctaHref} className="press-button press-button-main">{config.ctaLabel} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+        <Link href="/design-studio" className="press-button">Design your own</Link>
+      </PageIntro>
+      <GeneralOnly><section className="bg-gradient-to-b from-orange-50 to-white pt-header-lg pb-12 px-4">
         <div className="max-w-4xl mx-auto text-center">
           <div className="inline-block bg-orange-100 text-orange-700 text-xs font-bold px-4 py-1.5 rounded-full mb-4 tracking-wide uppercase">
             {config.heroTag}
@@ -201,7 +217,7 @@ export default function KeywordLanding({ params }: { params: { slug: string } })
             </Link>
           </div>
         </div>
-      </section>
+      </section></GeneralOnly>
 
       {/* ── Trust signals ────────────────────────────────────────────── */}
       <RevealSection className="bg-white border-y border-neutral-100 py-6 px-4">
@@ -387,6 +403,8 @@ export default function KeywordLanding({ params }: { params: { slug: string } })
           </div>
         </div>
       </RevealSection>
+      </main>
+      <Footer />
     </>
   );
 }

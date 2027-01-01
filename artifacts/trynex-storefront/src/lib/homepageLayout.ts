@@ -29,14 +29,15 @@ export interface HomeSectionConfig {
 export const HOME_SECTION_TYPES = [
   "hero",
   "announcement",
+  "product-ring",
   "products",
   "payment-ribbon",
   "categories",
+  "gifts",
   "flash-sale",
   "features",
   "how-it-works",
   "studio-cta",
-  "gifts",
   "popular-products",
   "stats",
   "testimonials",
@@ -59,14 +60,15 @@ export interface HomeSectionInfo {
 export const HOME_SECTION_INFO: Record<HomeSectionType, HomeSectionInfo> = {
   hero: { type: "hero", name: "Hero Banner", description: "Main promotional header", supportsTitle: false },
   announcement: { type: "announcement", name: "Marquee Ticker", description: "Scrolling highlights strip", supportsTitle: false },
-  products: { type: "products", name: "Product Showcase", description: "Products with category tabs", supportsTitle: true },
+  products: { type: "products", name: "Featured Products", description: "Special offers + product grid", supportsTitle: true },
   "payment-ribbon": { type: "payment-ribbon", name: "Payment Ribbon", description: "Accepted payment methods", supportsTitle: false },
   categories: { type: "categories", name: "Category Grid", description: "Browse by category", supportsTitle: true },
   "flash-sale": { type: "flash-sale", name: "Flash Sale Banner", description: "Countdown promo banner", supportsTitle: false },
   features: { type: "features", name: "Why Choose Us", description: "Feature highlights", supportsTitle: true },
   "how-it-works": { type: "how-it-works", name: "How It Works", description: "Step-by-step process", supportsTitle: true },
-  "studio-cta": { type: "studio-cta", name: "Live Shirt Preview", description: "Type a name and see it on a product", supportsTitle: true },
-  gifts: { type: "gifts", name: "Gift Hampers Row", description: "Swipeable gift hamper photos", supportsTitle: false },
+  "studio-cta": { type: "studio-cta", name: "Design Studio Banner", description: "Promote the Design Studio", supportsTitle: false },
+  gifts: { type: "gifts", name: "Gift Hamper Slider", description: "Gift hampers that slide in 3D", supportsTitle: true },
+  "product-ring": { type: "product-ring", name: "Product Table", description: "Best sellers on a round table that turns", supportsTitle: true },
   "popular-products": { type: "popular-products", name: "Shop by Occasion", description: "Occasion cards with photos", supportsTitle: true },
   stats: { type: "stats", name: "Stats Bar", description: "Trust indicators & numbers", supportsTitle: false },
   testimonials: { type: "testimonials", name: "Testimonials", description: "Customer reviews", supportsTitle: true },
@@ -87,18 +89,9 @@ export const HOME_SECTION_PADDING_CLASS: Record<HomeSectionPadding, string> = {
 const isSectionType = (value: unknown): value is HomeSectionType =>
   typeof value === "string" && (HOME_SECTION_TYPES as readonly string[]).includes(value);
 
-const DEFAULT_VISIBLE: readonly HomeSectionType[] = [
-  "hero", "products", "studio-cta", "gifts", "popular-products", "flash-sale", "testimonials", "payment-ribbon", "blog", "recently-viewed",
-];
-
-/**
- * The order the storefront renders when no custom layout has been saved. The
- * remaining sections repeat what these already say, so they start hidden; an
- * admin can switch them on in the Page Builder.
- */
+/** The order the storefront renders when no custom layout has been saved. */
 export function defaultHomeLayout(): HomeSectionConfig[] {
-  const hidden = HOME_SECTION_TYPES.filter((type) => !DEFAULT_VISIBLE.includes(type));
-  return [...DEFAULT_VISIBLE, ...hidden].map((type) => ({ id: `default-${type}`, type, visible: DEFAULT_VISIBLE.includes(type), settings: {} }));
+  return HOME_SECTION_TYPES.map((type) => ({ id: `default-${type}`, type, visible: true, settings: {} }));
 }
 
 const HEX_COLOR = /^#[0-9a-f]{3,8}$/i;

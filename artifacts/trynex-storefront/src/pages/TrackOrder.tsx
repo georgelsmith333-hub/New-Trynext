@@ -1,3 +1,4 @@
+import { GeneralOnly, PageIntro } from "@/themes/PageIntro";
 import { waNumber } from "@/lib/whatsapp";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Navbar } from "@/components/layout/Navbar";
@@ -300,10 +301,11 @@ export default function TrackOrder() {
       />
       <Navbar />
 
-      <main className="flex-1 pt-header pb-24 flex flex-col items-center">
+      <main className="flex-1 pt-header-lg pb-24 flex flex-col items-center">
+        <PageIntro stage="hoodie" slim title="Track your order" text="Enter the order number and your phone or email." />
         <div className="max-w-2xl w-full px-4 sm:px-6">
 
-          <motion.div
+          <GeneralOnly><motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             className="text-center mb-12"
@@ -315,7 +317,7 @@ export default function TrackOrder() {
             <p className="text-xs font-black uppercase tracking-widest text-primary mb-3">Live Tracking</p>
             <h1 className="text-5xl font-black font-display tracking-tighter mb-4">Track Your Order</h1>
             <p className="text-gray-400 text-base">Real-time updates on your Trynext order status.</p>
-          </motion.div>
+          </motion.div></GeneralOnly>
 
           <motion.div
             initial={{ opacity: 0, y: 20 }}

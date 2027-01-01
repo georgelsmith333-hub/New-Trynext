@@ -74,7 +74,7 @@ export default function HamperDetail() {
     return (
       <div className="min-h-screen flex flex-col bg-white">
         <Navbar />
-        <main className="flex-1 pt-header pb-24 flex items-center justify-center">
+        <main className="flex-1 pt-header-lg pb-24 flex items-center justify-center">
           <div className="text-center">
             <Gift className="w-12 h-12 text-gray-300 mx-auto mb-3" />
             <h1 className="text-2xl font-black mb-2 text-gray-900">Hamper not found</h1>
@@ -156,7 +156,7 @@ export default function HamperDetail() {
 
       <main className="flex-1 pt-header pb-24">
         <div className="container-wide mx-auto px-4 sm:px-6 lg:px-8">
-          <Link href="/hampers" className="inline-flex items-center gap-1.5 text-xs font-bold text-gray-400 hover:text-orange-600 transition-colors mb-6 mt-4">
+          <Link href="/hampers" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-gray-600 hover:text-orange-700 transition-colors mb-2 mt-3">
             <ArrowLeft className="w-3.5 h-3.5" /> All Hampers
           </Link>
 
@@ -166,7 +166,7 @@ export default function HamperDetail() {
               <motion.div
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="aspect-square rounded-3xl overflow-hidden bg-gray-50"
+                className="depth-card aspect-square rounded-3xl overflow-hidden bg-gray-50"
                 style={{ border: '1px solid #e5e7eb' }}
               >
                 {hamper.imageUrl ? (

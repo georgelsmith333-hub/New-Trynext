@@ -1,3 +1,4 @@
+import { GeneralOnly, PageIntro } from "@/themes/PageIntro";
 import { resolveImageUrl } from "@/lib/utils";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "wouter";
@@ -78,9 +79,10 @@ export default function Hampers() {
       <Navbar />
 
       <main className="flex-1 pt-header pb-24">
+        <PageIntro stage="gifts" title={<>Gift hampers <span lang="bn" className="mt-2 block text-[0.5em] text-[#ffb070]">উপহার হ্যাম্পার</span></>} text="Tell us who it is for. We mix flowers, sweets and one thing made only for them."><a href="#ideas" className="press-button press-button-main">Choose a hamper <ArrowRight className="h-4 w-4" /></a></PageIntro>
         {/* Hero */}
         <div className="container-wide mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          <GeneralOnly><motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
             className="relative mb-6 mt-4 grid items-center gap-4 overflow-hidden rounded-[2rem] p-6 text-white sm:p-10 md:grid-cols-2" style={{ background: 'linear-gradient(145deg, #4A0E1C 0%, #8E1B2D 55%, #C2415A 100%)' }}>
             <div className="relative z-10">
               <h1 className="font-display text-4xl font-black leading-[1.05] tracking-tight sm:text-6xl">Gift hampers <span lang="bn" className="mt-2 block text-2xl text-rose-200 sm:text-4xl">উপহার হ্যাম্পার</span></h1>
@@ -88,7 +90,7 @@ export default function Hampers() {
               <a href="#ideas" className="storefront-motion-target mt-6 inline-flex min-h-12 items-center gap-2 rounded-2xl bg-white px-6 font-black text-[#8E1B2D]">Choose a hamper <ArrowRight className="h-4 w-4" /></a>
             </div>
             <div className="overflow-hidden rounded-3xl"><img src="/images/hampers/first-anniversary.webp" alt="" width={1000} height={753} fetchPriority="high" className="block w-full" /></div>
-          </motion.div>
+          </motion.div></GeneralOnly>
 
           <div className="mb-20"><HamperIdeas /></div>
 

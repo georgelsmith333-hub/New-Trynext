@@ -1,3 +1,4 @@
+import { GeneralOnly, PageIntro } from "@/themes/PageIntro";
 import { joinNames, useAcceptedWallets } from "@/lib/paymentNames";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -16,8 +17,9 @@ export default function TermsOfService() {
       />
       <Navbar />
       <main className="flex-1 pt-header pb-20">
+        <PageIntro stage="cap" slim title="Terms of service" text="By using our website and services, you agree to these terms. Last updated: April 7, 2026." />
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <motion.div
+          <GeneralOnly><motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
@@ -31,7 +33,7 @@ export default function TermsOfService() {
               By using Trynext Lifestyle's website and services, you agree to the following terms and conditions.
             </p>
             <p className="text-xs text-gray-400 mt-2">Last updated: April 7, 2026</p>
-          </motion.div>
+          </motion.div></GeneralOnly>
 
           <div className="space-y-8">
             <section>

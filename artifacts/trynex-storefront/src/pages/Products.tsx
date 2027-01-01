@@ -1,5 +1,6 @@
+import { GeneralOnly, PageIntro } from "@/themes/PageIntro";
 import { useState, useEffect, useMemo, useRef } from "react";
-import { useSearch, useLocation } from "wouter";
+import { Link, useSearch, useLocation } from "wouter";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ProductCard } from "@/components/ProductCard";
@@ -252,13 +253,14 @@ export default function Products() {
       <Navbar />
 
       <main className="flex-1 pt-header pb-20">
-        <h1 className="sr-only">{activeTab === "offers" ? "Special offers" : "Shop custom apparel and gifts"}</h1>
+        <PageIntro stage="shop" title={activeTab === "offers" ? "Special offers" : "Shop everything"} text="T-shirts, hoodies, mugs, caps and bottles. Order one, or one for everybody." />
+        <GeneralOnly><h1 className="sr-only">{activeTab === "offers" ? "Special offers" : "Shop custom apparel and gifts"}</h1></GeneralOnly>
         {/* Page Header with Tab Switcher */}
         <div className="bg-white border-b border-gray-100 py-4 sm:py-6">
           <div className="container-wide mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
               <div className="flex items-center gap-2 text-xs font-semibold text-gray-400 mb-2">
-                <a href="/" className="hover:text-orange-600 transition-colors cursor-pointer">Home</a>
+                <Link href="/" className="-my-3 inline-flex min-h-11 items-center pr-1 hover:text-orange-600 transition-colors">Home</Link>
                 <span>/</span>
                 <span className="text-orange-600">{activeTab === "offers" ? "Special Offers" : "Shop"}</span>
               </div>
@@ -367,7 +369,7 @@ export default function Products() {
                      data-testid="select-product-sort"
                     value={sort}
                     onChange={e => setSort(e.target.value as SortOption)}
-                    className="py-2 sm:py-2.5 px-2 sm:px-3 rounded-lg sm:rounded-xl text-[11px] sm:text-sm font-semibold focus:outline-none bg-white border border-gray-200 focus:border-orange-400 text-gray-700 cursor-pointer"
+                    className="min-w-0 flex-1 sm:flex-none min-h-11 px-2 sm:px-3 rounded-lg sm:rounded-xl text-[11px] sm:text-sm font-semibold focus:outline-none bg-white border border-gray-200 focus:border-orange-400 text-gray-700 cursor-pointer"
                   >
                     {SORT_OPTIONS.map(o => (
                       <option key={o.value} value={o.value}>{o.label}</option>
@@ -381,7 +383,7 @@ export default function Products() {
                       aria-label="Show products as a grid"
                       aria-pressed={viewMode === "grid"}
                       data-testid="button-product-grid-view"
-                      className={cn("p-1.5 sm:p-2 rounded-md sm:rounded-lg transition-all", viewMode === "grid" ? "bg-orange-50 text-orange-600" : "text-gray-400 hover:text-gray-600")}
+                      className={cn("grid h-10 w-10 place-items-center rounded-lg transition-all", viewMode === "grid" ? "bg-orange-50 text-orange-600" : "text-gray-400 hover:text-gray-600")}
                     >
                       <Grid3X3 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     </button>
@@ -391,7 +393,7 @@ export default function Products() {
                       aria-label="Show products as a list"
                       aria-pressed={viewMode === "list"}
                       data-testid="button-product-list-view"
-                      className={cn("p-1.5 sm:p-2 rounded-md sm:rounded-lg transition-all", viewMode === "list" ? "bg-orange-50 text-orange-600" : "text-gray-400 hover:text-gray-600")}
+                      className={cn("grid h-10 w-10 place-items-center rounded-lg transition-all", viewMode === "list" ? "bg-orange-50 text-orange-600" : "text-gray-400 hover:text-gray-600")}
                     >
                       <LayoutList className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     </button>
@@ -436,7 +438,7 @@ export default function Products() {
                     />
                   )}
                   <aside
-                    data-lenis-prevent
+
                     className={cn(
                     "md:sticky md:top-24 md:w-56 md:block md:self-start shrink-0",
                     mobileFiltersOpen
@@ -451,7 +453,7 @@ export default function Products() {
                       aria-modal={mobileFiltersOpen ? true : undefined}
                       aria-labelledby={mobileFiltersOpen ? "mobile-shop-filters-title" : undefined}
                       tabIndex={mobileFiltersOpen ? -1 : undefined}
-                      data-lenis-prevent
+
                       style={mobileFiltersOpen ? {
                         paddingTop: "max(1rem, env(safe-area-inset-top))",
                         paddingBottom: "max(1rem, env(safe-area-inset-bottom))",

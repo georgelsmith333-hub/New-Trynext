@@ -46,7 +46,7 @@ export function HamperIdeas() {
         {(all ? shown : shown.slice(0, FIRST)).map((idea, index) => {
           const chosen = enquiry.quantityOf(idea.slug) > 0;
           return (
-            <motion.li key={idea.slug} id={idea.slug} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={{ duration: 0.5, delay: (index % 3) * 0.06, ease: [0.22, 1, 0.36, 1] }}
+            <motion.li key={idea.slug} id={idea.slug} initial={{ y: 20 }} whileInView={{ y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={{ duration: 0.5, delay: (index % 3) * 0.06, ease: [0.22, 1, 0.36, 1] }}
               className={`bento-card flex flex-col overflow-hidden rounded-[2rem] bg-white transition-shadow ${chosen ? "ring-2 ring-orange-600" : "ring-1 ring-black/10"}`}>
               <div className="overflow-hidden">{idea.imageUrl ? <img src={idea.imageUrl} alt={idea.name} width={1000} height={753} loading="lazy" decoding="async" className="bento-photo block aspect-[11/9] w-full object-cover" /> : <span className="grid aspect-[11/9] w-full place-items-center px-6 text-center font-display text-2xl font-black text-white" style={{ background: idea.colors[0] }}>{idea.name}</span>}</div>
               <div className="flex flex-1 flex-col p-5">

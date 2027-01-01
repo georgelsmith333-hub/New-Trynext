@@ -1,3 +1,4 @@
+import { GeneralOnly, PageIntro } from "@/themes/PageIntro";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { SEOHead } from "@/components/SEOHead";
@@ -28,8 +29,9 @@ export default function ShippingPolicy() {
       />
       <Navbar />
       <main className="flex-1 pt-header pb-20">
+        <PageIntro stage="bottle" slim title="Shipping policy" text={<>We deliver to all 64 districts of Bangladesh. Orders above {freeAbove} ship free.</>} />
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-12">
-          <motion.div
+          <GeneralOnly><motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
@@ -42,7 +44,7 @@ export default function ShippingPolicy() {
             <p className="text-gray-500 mt-4 max-w-2xl">
               We deliver to all 64 districts of Bangladesh. Orders above {freeAbove} qualify for free shipping.
             </p>
-          </motion.div>
+          </motion.div></GeneralOnly>
 
           <div className="space-y-8">
             <section>

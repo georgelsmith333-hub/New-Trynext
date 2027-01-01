@@ -17,17 +17,14 @@ describe("Home hero keyword rotation", () => {
     expect(source).toContain('"Custom Gifts."');
   });
 
-  it("shows the moving product wall, still for reduced motion and off screen, with a pause button", () => {
-    expect(readHeroSource()).toContain("<HeroWall still={reduced || !inView || hidden} />");
-    const wall = readFileSync(new URL("./HeroWall.tsx", import.meta.url), "utf8");
-    expect(wall).toContain("Pause the moving photos");
-    expect(wall).toContain('aria-hidden="true"');
+  it("shows the product cards, still for reduced motion and off screen, with one pause button for both", () => {
+    expect(readHeroSource()).toContain("<HeroShowcase still={reduced || !inView || hidden} paused={paused} onPause={setPaused} />");
+    expect(readFileSync(new URL("./HeroShowcase.tsx", import.meta.url), "utf8")).toMatch(/Pause/);
   });
 
   it("keeps the mobile trust chips compact", () => {
     const source = readHeroSource();
 
-    expect(source).toContain("mb-1 md:mb-6");
     expect(source).toContain("gap-1 sm:gap-2.5 justify-center md:justify-start mb-1 sm:mb-7");
     expect(source).toContain("px-3 py-1 sm:py-1.5");
   });
@@ -40,7 +37,7 @@ describe("Home hero keyword rotation", () => {
     // The rotation decision goes through the tested helper, not a bare `true`.
     expect(source).toContain("shouldRotatePhrases({");
     expect(source).toContain("reducedMotion: reduced");
-    expect(source).toContain("const activePhrase = usePhraseRotation(phrases, rotating)");
+    expect(source).toContain("const activePhrase = usePhraseRotation(phrases, rotating && !paused)");
     expect(source).not.toContain("usePhraseRotation(phrases, true)");
     expect(source).toContain("<AnimatePresence initial={false} mode=\"wait\">");
     expect(source).toContain('duration: 0.42');

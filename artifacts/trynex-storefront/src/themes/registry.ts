@@ -8,14 +8,14 @@ export const SITE_THEMES = [
     id: "general",
     name: "General",
     summary: "The clean, light design. Fastest on every phone.",
-    points: ["Moving wall of your real products", "Light pages with soft movement", "Smallest download"],
+    points: ["Your own homepage with turning product cards", "Products on a round table and gift hampers that slide in depth", "Smallest download"],
     image: "/images/themes/general.webp",
   },
   {
     id: "3d-dynamic",
     name: "3D Dynamic",
-    summary: "A real-time 3D photo studio behind every page.",
-    points: ["Shirts, hoodies, mugs and gifts in real 3D that customers can turn", "Cards, photos and buttons with real depth", "Older phones and data-saver mode get a lighter version"],
+    summary: "A lit 3D stage on every page, built from your own product photos.",
+    points: ["Customers turn real shirts, hoodies, mugs and gifts with a finger or the mouse", "Products stand out of their cards, and buttons press down", "Older phones and data-saver mode show the same photos without the 3D drawing"],
     image: "/images/themes/3d-dynamic.webp",
   },
 ] as const;

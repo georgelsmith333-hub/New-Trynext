@@ -3,21 +3,34 @@ import { describe, expect, it } from "vitest";
 import { HAMPER_IDEAS } from "../../data/hamperIdeas";
 import { HOME_SECTION_TYPES, defaultHomeLayout } from "../../lib/homepageLayout";
 import { readableInk } from "../../pages/studio/readableInk";
-import { HOME_HAMPERS } from "./GiftStories";
+import { cutoutName } from "../../data/cutouts";
+import { HOME_HAMPERS } from "./homeHampers";
+import { ringProducts } from "./ProductRing";
 
 describe("homepage", () => {
-  it("shows the same hamper names and prices as the hampers page", () => {
+  it("slides only hampers that have a page entry, a price and a photo", () => {
+    expect(HOME_HAMPERS).toHaveLength(9);
     for (const item of HOME_HAMPERS) {
-      const idea = HAMPER_IDEAS.find((entry) => entry.slug === item.slug)!;
-      expect(item.name).toBe(idea.name);
-      expect(item.from).toBe(`৳${idea.price!.toLocaleString("en-US")}`);
-      expect(existsSync(`public${idea.imageUrl}`)).toBe(true);
+      expect(HAMPER_IDEAS).toContain(item);
+      expect(item.price).toBeGreaterThan(0);
+      expect(existsSync(`public${item.imageUrl}`)).toBe(true);
     }
   });
-  it("has every photo on the hero wall", () => {
-    const names = [...readFileSync("src/components/home/HeroWall.tsx", "utf8").matchAll(/"((?:draft|graphic)-[a-z-]+)"/g)].map((match) => match[1]);
-    expect(names).toHaveLength(15);
-    for (const name of names) expect(existsSync(`public/product-cards/${name}.webp`), name).toBe(true);
+  it("keeps the words of the hero: what the customer imagines, we craft", () => {
+    const hero = readFileSync("src/components/home/TypewriterHero.tsx", "utf8");
+    expect(hero).toContain("You Imagine,");
+    expect(hero).toContain("We Craft");
+  });
+  it("puts a different kind of product next to each other on the round table", () => {
+    const product = (id: number, categoryId: number, name: string) => ({ id, categoryId, name, imageUrl: `https://photos.example/product-images/${name}.jpg` });
+    const list = [product(1, 1, "draft-mug-morning-dhaka"), product(2, 1, "draft-mug-home-cafe"), product(3, 2, "draft-hoodie-river-runner"), product(4, 3, "no-cutout-for-this-one")];
+    for (const item of list.slice(0, 3)) expect(cutoutName(item.imageUrl), item.name).toBeTruthy();
+    expect(ringProducts(list as never).map((item) => item.id)).toEqual([1, 3, 2]);
+  });
+  it("starts the round table only when its products are there", () => {
+    const ring = readFileSync("src/components/home/ProductRing.tsx", "utf8");
+    const outer = ring.slice(ring.indexOf("export function ProductRing"), ring.indexOf("function RingTable"));
+    expect(outer).not.toContain("useWheel");
   });
   it("offers every section once in the Page Builder, hero first", () => {
     const layout = defaultHomeLayout();

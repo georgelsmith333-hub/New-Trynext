@@ -365,7 +365,7 @@ export default function Account() {
       <SEOHead title="My Account" description="Manage your Trynext Lifestyle account" noindex />
       <Navbar />
 
-      <main className="flex-1 px-4 py-6 sm:py-12 pt-header">
+      <main className="flex-1 px-4 py-6 sm:py-12 pt-header-lg">
         <div className="max-w-3xl mx-auto">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
             <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">

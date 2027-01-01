@@ -1,3 +1,4 @@
+import { GeneralOnly, PageIntro } from "@/themes/PageIntro";
 import { joinNames, useAcceptedWallets } from "@/lib/paymentNames";
 import { FACTS } from "@/content/businessFacts";
 import { Navbar } from "@/components/layout/Navbar";
@@ -18,8 +19,9 @@ export default function ReturnPolicy() {
       />
       <Navbar />
       <main className="flex-1 pt-header pb-20">
+        <PageIntro stage="tee" slim title="Returns and refunds" text="If something is not right, we will make it right." />
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <motion.div
+          <GeneralOnly><motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
@@ -32,7 +34,7 @@ export default function ReturnPolicy() {
             <p className="text-gray-500 mt-4 max-w-2xl">
               We stand behind every product we craft. If something isn't right, we'll make it right.
             </p>
-          </motion.div>
+          </motion.div></GeneralOnly>
 
           <div className="space-y-8">
             <section>

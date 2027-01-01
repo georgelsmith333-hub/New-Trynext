@@ -8,6 +8,11 @@ describe("fallbackForFailedImage", () => {
     expect(fallbackForFailedImage("http://localhost:5173/assets/products/optimized/bottle_matte.webp", 0)).toBe("/assets/products/bottle_matte.png");
   });
 
+  it("shows our own small copy when the photo host does not answer", () => {
+    expect(fallbackForFailedImage("https://photos.example/product-images/draft-mug-morning-dhaka.jpg", 0)).toBe("/product-cards/draft-mug-morning-dhaka.webp");
+    expect(fallbackForFailedImage("/product-cards/draft-mug-morning-dhaka.webp", 1)).toBe("/images/product-placeholder.svg");
+  });
+
   it("then gives up and uses the placeholder", () => {
     expect(fallbackForFailedImage("/assets/products/bottle_matte.png", 0)).toBe(PRODUCT_IMAGE_PLACEHOLDER);
     expect(fallbackForFailedImage("/assets/products/optimized/bottle_matte.webp", 1)).toBe(PRODUCT_IMAGE_PLACEHOLDER);

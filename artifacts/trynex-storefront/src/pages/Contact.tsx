@@ -1,3 +1,4 @@
+import { GeneralOnly, PageIntro } from "@/themes/PageIntro";
 import { waNumber } from "@/lib/whatsapp";
 import { useState } from "react";
 import { motion } from "framer-motion";
@@ -10,7 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { getApiUrl } from "@/lib/utils";
 
 const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
+  hidden: { y: 24 },
   visible: (i: number) => ({ opacity: 1, y: 0, transition: { delay: i * 0.08, duration: 0.55, ease: [0.23, 1, 0.32, 1] as [number, number, number, number] } }),
 };
 
@@ -105,9 +106,10 @@ export default function Contact() {
       />
       <Navbar />
       <main className="flex-1" style={{ paddingTop: "calc(var(--announcement-space, 0px) + 4.25rem)" }}>
+        <PageIntro stage="mug" slim title="Contact us" text="A question, a custom order, or just hello. Our team is here to help." />
 
         {/* Hero */}
-        <section className="py-16 px-4 text-center relative overflow-hidden" style={{ background: "linear-gradient(135deg,#fff8f4 0%,#fff3ea 50%,#ffeedd 100%)" }}>
+        <GeneralOnly><section className="py-16 px-4 text-center relative overflow-hidden" style={{ background: "linear-gradient(135deg,#fff8f4 0%,#fff3ea 50%,#ffeedd 100%)" }}>
           <div className="absolute inset-0 pointer-events-none opacity-[0.04]"
             style={{ backgroundImage: "radial-gradient(circle,#E85D04 1px,transparent 1px)", backgroundSize: "28px 28px" }} />
           <motion.div initial="hidden" animate="visible" className="relative z-10 max-w-2xl mx-auto">
@@ -125,7 +127,7 @@ export default function Contact() {
               Have a question, custom order request, or just want to say hello? Our team is always here to help.
             </motion.p>
           </motion.div>
-        </section>
+        </section></GeneralOnly>
 
         {/* Contact Info Cards */}
         <section className="py-12 px-4">
@@ -163,7 +165,7 @@ export default function Contact() {
           <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-10 w-full">
 
             {/* Contact Form */}
-            <motion.div initial={{ opacity: 0, x: -24 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }} className="w-full">
+            <motion.div initial={{ x: -24 }} whileInView={{ x: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }} className="w-full">
               <div className="bg-white rounded-3xl border border-gray-100 shadow-xl shadow-gray-100/60 p-6 sm:p-8 w-full">
                 {submitted ? (
                   <div className="text-center py-12">
@@ -236,7 +238,7 @@ export default function Contact() {
             </motion.div>
 
             {/* Right: WhatsApp CTA + Social + FAQ */}
-            <motion.div initial={{ opacity: 0, x: 24 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.6, delay: 0.1 }} className="space-y-5">
+            <motion.div initial={{ x: 24 }} whileInView={{ x: 0 }} viewport={{ once: true }} transition={{ duration: 0.6, delay: 0.1 }} className="space-y-5">
 
               {/* WhatsApp */}
               {whatsapp && <a href={`https://wa.me/${waNumber(whatsapp)}`} target="_blank" rel="noreferrer"

@@ -1,3 +1,6 @@
+import { Navbar } from "@/components/layout/Navbar";
+import { Footer } from "@/components/layout/Footer";
+import { GeneralOnly, PageIntro } from "@/themes/PageIntro";
 import { waNumber } from "@/lib/whatsapp";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
@@ -5,7 +8,7 @@ import { ArrowRight, CheckCircle2, Truck } from "lucide-react";
 import { SEOHead } from "@/components/SEOHead";
 import { ProductCard } from "@/components/ProductCard";
 import { RevealSection } from "@/components/RevealSection";
-import { getApiUrl, formatPrice, resolveImageUrl } from "@/lib/utils";
+import { getApiUrl, formatPrice, resolveCardImageUrl, resolveImageUrl } from "@/lib/utils";
 import { getCustomerProductColors, getCustomerProductImage, hasVerifiedStock } from "@/lib/product-options";
 import { useSiteSettings } from "@/context/SiteSettingsContext";
 import { COMMERCE_CATEGORY_CONTENT, type CommerceCategoryContent, type CommerceProductGroup } from "@/content/commerceSeoContent";
@@ -81,7 +84,7 @@ function AvailableProductGroups({ groups }: { groups: ProductGroupResult[] }) {
             <h3 id={`products-${group.key}`} className="text-xl font-black text-neutral-950 sm:text-2xl">{group.label}</h3>
             <p className="mt-1 text-sm text-neutral-600">Live product listings and availability; confirm design options and the full total in the selected flow.</p>
           </div>
-          <Link href={group.productLink} className="inline-flex items-center gap-2 text-sm font-bold text-orange-700 underline decoration-orange-200 underline-offset-4">{group.productLinkLabel}<ArrowRight className="h-4 w-4" /></Link>
+          <Link href={group.productLink} className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-orange-700 underline decoration-orange-200 underline-offset-4">{group.productLinkLabel}<ArrowRight className="h-4 w-4" /></Link>
         </div>
         {group.products.length > 0
           ? <div className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">{group.products.map((product, index) => {
@@ -161,13 +164,17 @@ export default function CommerceCategoryLanding({ kind }: { kind: CategoryKind }
 
   return <>
     <SEOHead title={content.title} description={content.description} canonical={`/${content.slug}`} keywords={content.keywords} ogType="website" ogImage={featuredImage} jsonLd={[faqSchema, collectionSchema, itemListSchema, breadcrumbSchema]} />
+    <Navbar />
     <main>
-      <section className="bg-gradient-to-b from-orange-50 via-white to-white px-4 pb-12 pt-24 sm:pt-28">
+      <PageIntro header stage={kind === "mugs" ? "mugs" : "drinkware"} title={content.h1} text={content.intro} />
+      <section className="bg-gradient-to-b from-orange-50 via-white to-white px-4 pb-12 pt-header-lg">
         <div className="mx-auto grid max-w-6xl items-center gap-8 md:grid-cols-[1.08fr_0.92fr] md:gap-12">
           <div className="order-2 md:order-1">
+            <GeneralOnly>
             <p className="mb-3 text-xs font-black uppercase tracking-[0.2em] text-orange-700">Trynext Lifestyle · Bangladesh</p>
             <h1 className="text-3xl font-black leading-tight tracking-tight text-neutral-950 sm:text-5xl">{content.h1}</h1>
             <p className="mt-4 max-w-2xl text-base leading-7 text-neutral-700 sm:text-lg sm:leading-8">{content.intro}</p>
+            </GeneralOnly>
             <div className="mt-5 rounded-2xl border border-orange-100 bg-white/80 p-4 text-sm leading-7 text-neutral-700 shadow-sm">
               <strong className="text-neutral-950">Quick answer: </strong>{content.directAnswer}
             </div>
@@ -175,14 +182,14 @@ export default function CommerceCategoryLanding({ kind }: { kind: CategoryKind }
               <Link href="/design-studio" className="inline-flex items-center gap-2 rounded-2xl bg-orange-600 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-orange-200 hover:bg-orange-700">{content.primaryCtaLabel}<ArrowRight className="h-4 w-4" /></Link>
               {content.productGroups.map((group) => <Link key={group.key} href={group.productLink} className="rounded-2xl border-2 border-orange-200 bg-white px-5 py-3.5 text-sm font-bold text-orange-800">{group.productLinkLabel}</Link>)}
             </div>
-            <p className="mt-4 text-xs leading-6 text-neutral-600">Delivery is available across Bangladesh. Where COD is offered, the current order may require a 25% advance. Production and dispatch estimates vary by product and destination; confirm at checkout. Design controls and previews vary by product. Need help? <Link href={supportHref} target={supportNumber ? "_blank" : undefined} rel={supportNumber ? "noopener noreferrer" : undefined} className="font-bold text-orange-800 underline underline-offset-4">{supportLabel}</Link>.</p>
+            <p className="mt-4 text-xs leading-6 text-neutral-600">Delivery is available across Bangladesh. Where COD is offered, the current order may require a 25% advance. Production and dispatch estimates vary by product and destination; confirm at checkout. Design controls and previews vary by product. Need help? <a href={supportHref} target={supportNumber ? "_blank" : undefined} rel={supportNumber ? "noopener noreferrer" : undefined} className="inline-flex min-h-11 items-center font-bold text-orange-800 underline underline-offset-4">{supportLabel}</a></p>
             <p className="mt-4 text-xs leading-6 text-neutral-500">Catalog prices and stock can change. Review the selected product, any displayed customization charge and the final cart total before confirming.</p>
           </div>
 
           <div className="order-1 md:order-2">
             <div className="relative mx-auto flex aspect-[4/3] w-full max-w-xl items-center justify-center overflow-hidden rounded-[2rem] border border-orange-100 bg-white shadow-xl shadow-orange-100/70">
               {featuredProduct && featuredImage ? <>
-                <img src={featuredImage} alt={featuredProduct.name} width={640} height={480} loading="eager" decoding="async" fetchPriority="high" className="h-full w-full object-contain p-5 sm:p-8" onError={(event) => { event.currentTarget.style.display = "none"; }} />
+                <img src={resolveCardImageUrl(getCustomerProductImage(featuredProduct))} alt={featuredProduct.name} width={640} height={480} loading="eager" decoding="async" fetchPriority="high" className="h-full w-full object-contain p-5 sm:p-8" onError={(event) => { event.currentTarget.style.display = "none"; }} />
                 <span className="absolute bottom-3 left-3 rounded-full bg-white/90 px-3 py-1.5 text-xs font-bold text-neutral-700 shadow">From the live catalog</span>
               </> : <div className="px-6 text-center">
                 <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-50 text-orange-700"><CheckCircle2 className="h-7 w-7" /></div>
@@ -295,7 +302,7 @@ export default function CommerceCategoryLanding({ kind }: { kind: CategoryKind }
             <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-50 text-orange-700"><CheckCircle2 className="h-5 w-5" /></div>
             <h2 className="text-xl font-black text-neutral-950">Confirm payment terms at checkout</h2>
             <p className="mt-3 text-sm leading-7 text-neutral-700">Available payment methods are shown in the live order flow. Where cash on delivery is offered, a 25% advance with the remaining balance due by COD may apply. Confirm the terms for your address and selected product before submitting.</p>
-            <Link href={supportHref} target={supportNumber ? "_blank" : undefined} rel={supportNumber ? "noopener noreferrer" : undefined} className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-orange-700 underline underline-offset-4">{supportLabel}<ArrowRight className="h-4 w-4" /></Link>
+            <a href={supportHref} target={supportNumber ? "_blank" : undefined} rel={supportNumber ? "noopener noreferrer" : undefined} className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-orange-700 underline underline-offset-4">{supportLabel}<ArrowRight className="h-4 w-4" /></a>
           </div>
         </div>
       </RevealSection>
@@ -317,5 +324,6 @@ export default function CommerceCategoryLanding({ kind }: { kind: CategoryKind }
         <div className="mt-5 flex flex-wrap justify-center gap-3">{content.productGroups.map((group) => <Link key={group.key} href={group.productLink} className="rounded-xl bg-white px-5 py-3 text-sm font-bold text-orange-800 hover:bg-orange-50">{group.productLinkLabel}</Link>)}<Link href="/design-studio" className="rounded-xl border border-white/40 px-5 py-3 text-sm font-bold text-white hover:bg-white/10">Open Design Studio</Link></div>
       </RevealSection>
     </main>
+    <Footer />
   </>;
 }

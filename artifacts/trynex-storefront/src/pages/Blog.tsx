@@ -1,3 +1,4 @@
+import { GeneralOnly, PageIntro } from "@/themes/PageIntro";
 import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { Navbar } from "@/components/layout/Navbar";
@@ -141,8 +142,8 @@ function HeroPost({ post }: { post: BlogPost }) {
 function PostCard({ post, idx }: { post: BlogPost; idx: number }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ y: 30 }}
+      whileInView={{ y: 0 }}
       viewport={{ once: true }}
       transition={{ delay: idx * 0.07 }}
     >
@@ -288,9 +289,10 @@ export default function Blog() {
       <Navbar />
 
       <main className="flex-1 pt-header pb-24">
+        <PageIntro stage="read" title="Trynext Magazine" text="Reunion planning, fabric, design and gift guides for Bangladesh, in English and বাংলা." />
         <div className="container-wide mx-auto px-4 sm:px-6 lg:px-8">
 
-          <motion.div
+          <GeneralOnly><motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             className="text-center pt-6 pb-4 sm:py-16 mb-4 sm:mb-8"
@@ -304,7 +306,7 @@ export default function Blog() {
             <p className="text-gray-400 text-sm sm:text-lg max-w-md mx-auto">
               Reunion planning, fabric, design and gift guides for Bangladesh, in English and বাংলা.
             </p>
-          </motion.div>
+          </motion.div></GeneralOnly>
 
           <section className="mb-14" aria-labelledby="editorial-guides-heading">
             <h2 id="editorial-guides-heading" className="text-2xl font-black tracking-tight text-gray-900 sm:text-3xl">Guides for planning and ordering</h2>
@@ -366,7 +368,7 @@ export default function Blog() {
                     key={cat}
                     onClick={() => { if (!isEmpty) { setActiveCategory(cat); setSearch(""); } }}
                     disabled={isEmpty}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${isActive ? "text-white" : isEmpty ? "text-gray-300 bg-white cursor-not-allowed" : "text-gray-500 hover:text-gray-700 bg-white"}`}
+                    className={`min-h-10 px-3.5 rounded-lg text-xs font-bold transition-all ${isActive ? "text-white" : isEmpty ? "text-gray-300 bg-white cursor-not-allowed" : "text-gray-500 hover:text-gray-700 bg-white"}`}
                     style={isActive ? { background: "var(--color-primary, #E85D04)" } : { border: `1px solid ${isEmpty ? "#f0f0f0" : "#e5e7eb"}` }}
                     title={isEmpty ? `${cat} — no posts` : undefined}
                   >
@@ -382,7 +384,7 @@ export default function Blog() {
               <div className="w-px h-5 bg-gray-200 hidden sm:block" />
               <button
                 onClick={() => setSortBy(sortBy === "views" ? "newest" : "views")}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${sortBy === "views" ? "text-white" : "text-gray-500 hover:text-gray-700 bg-white"}`}
+                className={`flex items-center gap-1.5 px-3 min-h-10 rounded-lg text-xs font-bold transition-all ${sortBy === "views" ? "text-white" : "text-gray-500 hover:text-gray-700 bg-white"}`}
                 style={sortBy === "views" ? { background: "linear-gradient(135deg,#E85D04,#FB8500)" } : { border: "1px solid #e5e7eb" }}
                 title="Sort by most popular"
               >

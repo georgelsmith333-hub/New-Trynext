@@ -2,10 +2,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowRight, Pen, Zap, Truck, Layers, ShieldCheck, Sparkles,
+  ArrowRight, Pen, Flame, Zap, Truck, Layers, ShieldCheck, Sparkles,
 } from "lucide-react";
 import { useSiteSettings } from "@/context/SiteSettingsContext";
-import { HeroWall } from "./HeroWall";
+import { HeroShowcase } from "./HeroShowcase";
 import { shouldRotatePhrases, toLocalPoint, toTilt } from "./heroMotion";
 
 const DEFAULT_PHRASES: string[] = [
@@ -20,6 +20,12 @@ const DEFAULT_PHRASES: string[] = [
   "আপনার ডিজাইন.",
 ];
 
+const HERO_STATS = [
+  { value: "6", label: "Product Families" },
+  { value: "2", label: "T-Shirt Print Sides" },
+  { value: "64", label: "Districts" },
+  { value: "Custom", label: "Made for Your Idea" },
+];
 
 function usePrefersReducedMotion() {
   const [reduced, setReduced] = useState(
@@ -161,7 +167,6 @@ function usePhraseRotation(phrases: string[], enabled: boolean, holdMs = 2300) {
 }
 
 
-
 export function TypewriterHero() {
   const settings = useSiteSettings();
   const reduced = usePrefersReducedMotion();
@@ -186,7 +191,8 @@ export function TypewriterHero() {
     heroInView: inView,
     phraseCount: phrases.length,
   });
-  const activePhrase = usePhraseRotation(phrases, rotating);
+  const [paused, setPaused] = useState(false);
+  const activePhrase = usePhraseRotation(phrases, rotating && !paused);
 
   // Lightweight scroll-driven parallax for the background blob layer.
   const bgRef = useRef<HTMLDivElement | null>(null);
@@ -274,17 +280,43 @@ export function TypewriterHero() {
         <div ref={spotlightRef} className="hero-spotlight" />
       </div>
 
-      <div className="relative z-10 w-full container-wide grid grid-cols-1 md:grid-cols-[1.1fr_1fr] gap-6 md:gap-8 lg:gap-12 items-center">
+      <div className="relative z-10 w-full container-wide grid grid-cols-1 md:grid-cols-[1.1fr_1fr] gap-x-8 gap-y-5 lg:gap-x-12 items-center">
 
         {/* ── LEFT: copy ── */}
         <div className="flex flex-col items-center md:items-start text-center md:text-left min-w-0 w-full">
+
+          {/* Eyebrow */}
+          <motion.div
+            initial={reduced ? false : { opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="w-full flex justify-center md:justify-start mb-5"
+          >
+            <span
+              className="inline-flex flex-wrap items-center justify-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full font-bold text-[11px] sm:text-xs tracking-wide max-w-full"
+              style={{
+                background: "linear-gradient(135deg, #fff4ee, #ffe8d4)",
+                color: "var(--color-primary)",
+                border: "1.5px solid #fdd5b4",
+              }}
+            >
+              <Flame className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>Custom apparel made for your idea</span>
+              <span
+                className="px-1.5 py-0.5 rounded-full text-[9px] text-white font-black tracking-wider shrink-0"
+                style={{ background: "var(--color-primary)" }}
+              >
+                NEW
+              </span>
+            </span>
+          </motion.div>
 
           {/* Headline */}
           <h1
             aria-label={`You Imagine, We Craft ${activePhrase || headlineFallback}`}
             className="font-display font-black leading-[1.02] mb-4 sm:mb-5 text-gray-900"
             style={{
-              fontSize: "clamp(2.6rem, 6.4vw, 5.5rem)",
+              fontSize: "clamp(2.35rem, 6vw, 4.5rem)",
               letterSpacing: "-0.03em",
             }}
           >
@@ -303,14 +335,14 @@ export function TypewriterHero() {
               <span
                 aria-hidden="true"
                 className="hero-phrase-slot"
-                style={{ display: "inline-grid", minHeight: "1.12em", maxWidth: "100%", verticalAlign: "baseline" }}
+                style={{ display: "inline-grid", minHeight: "1.12em", maxWidth: "100%", verticalAlign: "baseline", perspective: "700px" }}
               >
                 <AnimatePresence initial={false} mode="wait">
                   <motion.span
                     key={activePhrase}
-                    initial={reduced ? false : { opacity: 0, y: 12, filter: "blur(5px)" }}
-                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                    exit={reduced ? undefined : { opacity: 0, y: -12, filter: "blur(5px)" }}
+                    initial={reduced ? false : { opacity: 0, rotateX: -80, y: 18 }}
+                    animate={{ opacity: 1, rotateX: 0, y: 0 }}
+                    exit={reduced ? undefined : { opacity: 0, rotateX: 80, y: -18 }}
                     transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
                     className="hero-phrase"
                     style={{
@@ -321,7 +353,8 @@ export function TypewriterHero() {
                       backgroundClip: "text",
                       fontStyle: "italic",
                       letterSpacing: "-0.035em",
-                      filter: "drop-shadow(0 7px 16px rgba(232,93,4,0.16))",
+                      transformOrigin: "50% 50% -0.5em",
+                      paddingRight: "0.08em",
                       whiteSpace: "nowrap",
                     }}
                   >
@@ -348,11 +381,11 @@ export function TypewriterHero() {
             initial={reduced ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.25 }}
-            className="flex flex-col sm:flex-row md:flex-col lg:flex-row gap-2.5 sm:gap-3 w-full sm:w-auto md:w-full lg:w-auto mb-1 md:mb-6"
+            className="grid w-full grid-cols-[1.25fr_1fr] gap-2.5 sm:flex sm:w-auto sm:gap-3 md:w-full md:flex-col lg:w-auto lg:flex-row"
           >
             <Link
               href="/design-studio"
-              className="storefront-motion-target group inline-flex items-center justify-center gap-2 px-7 sm:px-9 py-3.5 sm:py-4 rounded-2xl font-bold text-white text-[0.95rem] sm:text-base transition-transform active:scale-95 hover:-translate-y-0.5 relative overflow-hidden"
+              className="storefront-motion-target group inline-flex items-center justify-center gap-2 px-3 sm:px-9 py-3.5 sm:py-4 rounded-2xl font-bold text-white text-[0.95rem] sm:text-base whitespace-nowrap transition-transform active:scale-95 hover:-translate-y-0.5 relative overflow-hidden"
               style={{
                 background: "linear-gradient(135deg, var(--color-primary), #FB8500)",
                 boxShadow: "0 12px 32px rgba(232,93,4,0.38)",
@@ -370,14 +403,20 @@ export function TypewriterHero() {
             </Link>
             <Link
               href={settings.heroCTALink?.trim() || "/products?sort=bestsellers"}
-              className="storefront-motion-target inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl font-bold text-gray-800 text-[0.95rem] sm:text-base bg-white/90 backdrop-blur-sm border-2 border-gray-200 hover:border-orange-300 hover:text-orange-600 hover:shadow-lg transition-all"
+              className="storefront-motion-target inline-flex items-center justify-center gap-2 px-3 sm:px-8 py-3.5 sm:py-4 rounded-2xl font-bold text-gray-800 text-[0.95rem] sm:text-base bg-white/90 backdrop-blur-sm border-2 border-gray-200 hover:border-orange-300 hover:text-orange-600 hover:shadow-lg transition-all"
               data-testid="hero-cta-secondary"
             >
               <Sparkles className="w-4 h-4" aria-hidden="true" />
               {settings.heroCTAText?.trim() || "Shop Best Sellers"}
             </Link>
           </motion.div>
+        </div>
 
+        <div className="w-full min-w-0 md:col-start-2 md:row-span-2 md:row-start-1">
+          <HeroShowcase still={reduced || !inView || hidden} paused={paused} onPause={setPaused} />
+        </div>
+
+        <div className="flex w-full min-w-0 flex-col items-center md:items-start">
           {/* Trust chips */}
           <motion.div
             initial={reduced ? false : { opacity: 0, y: 10 }}
@@ -402,9 +441,31 @@ export function TypewriterHero() {
             ))}
           </motion.div>
 
+          {/* Animated stats row */}
+          <motion.div
+            initial={reduced ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.45 }}
+            className="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-2 sm:gap-5 w-full max-w-[280px] sm:max-w-none"
+          >
+            {HERO_STATS.map((s) => (
+              <div
+                key={s.label}
+                className="flex flex-col items-center md:items-start lg:px-5 lg:border-l lg:border-orange-200 first:lg:border-l-0 first:lg:pl-0 min-w-0"
+              >
+                <span
+                  className="font-black text-base sm:text-2xl lg:text-3xl leading-none text-center md:text-left whitespace-nowrap"
+                  style={{ color: "var(--color-primary)" }}
+                >
+                  {s.value}
+                </span>
+                <span className="text-[9px] sm:text-[11px] uppercase tracking-wide text-gray-500 font-semibold mt-1 text-center lg:text-left leading-tight">
+                  {s.label}
+                </span>
+              </div>
+            ))}
+          </motion.div>
         </div>
-
-        <HeroWall still={reduced || !inView || hidden} />
       </div>
 
     </section>

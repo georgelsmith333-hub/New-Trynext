@@ -1,17 +1,19 @@
 import { WATER_BOTTLE_PHOTO_FRONT } from "@/lib/legacy-mockup-url";
 import { Link, useLocation } from "wouter";
 import { prefetchDesignStudio } from "@/lib/prefetch";
+import { cutoutUrl } from "@/data/cutouts";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { ProductCard } from "@/components/ProductCard";
 import { SEOHead } from "@/components/SEOHead";
 import { ConnectWithUs } from "@/components/ConnectWithUs";
 import { RecentlyViewed } from "@/components/RecentlyViewed";
+import { ProductCardSkeleton } from "@/components/ui/skeleton";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import SpinWheel from "@/components/SpinWheel";
 import { useListProducts, useGetTestimonials } from "@workspace/api-client-react";
 import { useQuery } from "@tanstack/react-query";
 import { getApiUrl } from "@/lib/utils";
-import { resetSurface, trackSurface } from "@/lib/surfaceMotion";
 import { useSiteSettings } from "@/context/SiteSettingsContext";
 import {
   ArrowRight, Sparkles, Zap, Package, Star, Check, Truck,
@@ -21,20 +23,29 @@ import {
 import { motion, useInView } from "framer-motion";
 import React, { lazy, Suspense, useRef, useEffect, useState, useCallback, useMemo } from "react";
 import { HomeGuides } from "@/components/home/HomeGuides";
-import { GiftStories } from "@/components/home/GiftStories";
+import { HamperSlider } from "@/components/home/HamperSlider";
+import { ProductRing } from "@/components/home/ProductRing";
 import { useSiteTheme } from "@/themes/SiteTheme";
-import { LiveMaker } from "@/components/home/LiveMaker";
-import { ProductShowcase } from "@/components/home/ProductShowcase";
+import { joinNames, useAcceptedWallets, type PaymentName } from "@/lib/paymentNames";
 import { OccasionBento } from "@/components/home/OccasionBento";
 import { TypewriterHero } from "@/components/home/TypewriterHero";
 import {
   defaultHomeLayout, parseHomeLayout, HOME_SECTION_PADDING_CLASS,
   type HomeSectionSettings, type HomeSectionType,
 } from "@/lib/homepageLayout";
-import { joinNames, useAcceptedWallets, type PaymentName } from "@/lib/paymentNames";
 
 const Hero3D = lazy(() => import("@/themes/three-d/Hero3D"));
-const GiftRing = lazy(() => import("@/themes/three-d/GiftRing"));
+const StudioStage = lazy(() => import("@/themes/three-d/StudioStage"));
+/** The printed product that stands on each category card in the 3D theme. */
+const CATEGORY_CUTOUTS: Record<string, string> = {
+  tshirt: "draft-short-sleeve-t-shirt-sunset-over-bengal",
+  longsleeve: "draft-long-sleeve-shirt-rainy-day-club",
+  hoodie: "draft-hoodie-cloud-break",
+  cap: "draft-cap-bengal-wave",
+  mug: "draft-mug-morning-dhaka",
+  waterbottle: "draft-white-sublimation-water-bottle-city-hike",
+  watertumbler: "draft-white-sublimation-water-bottle-city-hike",
+};
 
 const MARQUEE_ITEMS = [
   "PREMIUM QUALITY", "CUSTOM DESIGNS", "FAST DELIVERY", "MADE IN BANGLADESH",
@@ -120,13 +131,109 @@ const PAYMENT_METHODS = [
   },
 ];
 
-/**
- * 24/7 rolling flash-sale countdown (Bangladesh Standard Time = UTC+6).
- * The day is split into two 12-hour windows:
- *   00:00–12:00 BST  → "Day Flash Sale"   (timer counts to 12:00 noon)
- *   12:00–24:00 BST  → "Night Flash Sale" (timer counts to midnight)
- * The timer ALWAYS has a positive value — it resets the instant it hits 0.
- */
+function FlipDigit({ value, prevValue }: { value: string; prevValue: string }) {
+  const [flipping, setFlipping] = useState(false);
+
+  useEffect(() => {
+    if (value !== prevValue) {
+      setFlipping(true);
+      const t = setTimeout(() => setFlipping(false), 500);
+      return () => clearTimeout(t);
+    }
+    return undefined;
+  }, [value, prevValue]);
+
+  return (
+    <div className="relative w-[2.2rem] sm:w-[3rem] h-[2.8rem] sm:h-[3.8rem]" style={{ perspective: '200px' }}>
+      <div className="absolute inset-0 rounded-xl sm:rounded-2xl overflow-hidden"
+        style={{
+          background: 'linear-gradient(180deg, #FF8C00 0%, var(--color-primary) 48%, #CC4E03 48.5%, var(--color-primary) 49%, #D45A04 100%)',
+          boxShadow: '0 8px 32px rgba(232,93,4,0.6), 0 2px 8px rgba(0,0,0,0.3), inset 0 1px 1px rgba(255,255,255,0.3), inset 0 -1px 1px rgba(0,0,0,0.2)',
+        }}>
+        <div className="absolute inset-x-0 top-0 h-[48%] rounded-t-xl sm:rounded-t-2xl"
+          style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0.05) 100%)' }} />
+        <div className="absolute inset-x-0 top-[48%] h-[1px]"
+          style={{ background: 'rgba(0,0,0,0.2)', boxShadow: '0 1px 0 rgba(255,255,255,0.1)' }} />
+        <div className="absolute inset-0 flex items-center justify-center">
+          <span className={`font-black text-white text-xl sm:text-3xl font-mono tabular-nums drop-shadow-lg transition-transform duration-300 ${flipping ? 'scale-110' : 'scale-100'}`}
+            style={{ textShadow: '0 2px 4px rgba(0,0,0,0.3), 0 0 20px rgba(255,140,0,0.3)' }}>
+            {value}
+          </span>
+        </div>
+      </div>
+      <div className="absolute -inset-[2px] rounded-xl sm:rounded-2xl pointer-events-none"
+        style={{
+          background: 'linear-gradient(180deg, rgba(255,200,100,0.3) 0%, transparent 30%, transparent 70%, rgba(0,0,0,0.2) 100%)',
+          borderRadius: 'inherit',
+        }} />
+    </div>
+  );
+}
+
+/** Counts down to the end date saved in Admin > Settings. Without one there is no clock. */
+function CountdownTimer({ until }: { until: string }) {
+  const end = new Date(until).getTime();
+  const left = () => Math.max(0, end - Date.now());
+  const [timeLeft, setTimeLeft] = useState({ h: 0, m: 0, s: 0 });
+  const prevRef = useRef({ h: 0, m: 0, s: 0 });
+  const [over, setOver] = useState(!(left() > 0));
+
+  useEffect(() => {
+    const tick = () => {
+      const diff = Math.max(0, end - Date.now());
+      setOver(!(diff > 0));
+      setTimeLeft(prev => {
+        prevRef.current = prev;
+        return {
+          h: Math.min(99, Math.floor(diff / 3600000)),
+          m: Math.floor((diff % 3600000) / 60000),
+          s: Math.floor((diff % 60000) / 1000),
+        };
+      });
+    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [end]);
+
+  if (over) return null;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const prev = prevRef.current;
+
+  return (
+    <div className="flex flex-col items-center gap-3 relative">
+      <div className="flex items-center gap-2">
+        <div className="h-px w-8 sm:w-12" style={{ background: 'linear-gradient(90deg, transparent, rgba(232,93,4,0.4))' }} />
+        <p className="text-gray-500 text-[10px] sm:text-xs font-bold uppercase tracking-[0.25em]">Offer ends in</p>
+        <div className="h-px w-8 sm:w-12" style={{ background: 'linear-gradient(90deg, rgba(232,93,4,0.4), transparent)' }} />
+      </div>
+      <div className="flex items-center gap-2 sm:gap-3">
+        {[
+          { v: timeLeft.h, p: prev.h, l: "HRS" },
+          { v: timeLeft.m, p: prev.m, l: "MIN" },
+          { v: timeLeft.s, p: prev.s, l: "SEC" },
+        ].map(({ v, p, l }, i) => (
+          <div key={l} className="flex items-center gap-2 sm:gap-3">
+            <div className="text-center">
+              <div className="flex gap-[3px] sm:gap-1">
+                <FlipDigit value={pad(v)[0]} prevValue={pad(p)[0]} />
+                <FlipDigit value={pad(v)[1]} prevValue={pad(p)[1]} />
+              </div>
+              <p className="text-[8px] sm:text-[10px] font-bold text-gray-400 mt-1.5 tracking-[0.2em] uppercase">{l}</p>
+            </div>
+            {i < 2 && (
+              <div className="flex flex-col gap-1.5 sm:gap-2 mb-5">
+                <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full animate-pulse" style={{ background: 'var(--color-primary)', boxShadow: '0 0 8px var(--color-primary-medium)' }} />
+                <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full animate-pulse" style={{ background: 'var(--color-primary)', boxShadow: '0 0 8px var(--color-primary-medium)', animationDelay: '0.3s' }} />
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function AnimatedCounter({ target, suffix = "", duration = 2200 }: { target: string; suffix?: string; duration?: number }) {
   const numTarget = parseFloat(target);
   const ref = useRef<HTMLSpanElement>(null);
@@ -473,11 +580,9 @@ export default function Home() {
       padding ? HOME_SECTION_PADDING_CLASS[padding] : "",
     ].filter(Boolean).join(" ");
     const style = bgColor ? ({ "--home-section-bg": bgColor } as React.CSSProperties) : undefined;
-    // The hero renders above the fold on first paint — it should be there
-    // immediately, not wait for a scroll-triggered reveal. Every other
-    // section gets a restrained fade-and-rise as it enters the viewport;
-    // MotionConfig reducedMotion="user" (App.tsx) makes this a no-op for
-    // anyone with prefers-reduced-motion set, with zero extra code here.
+    // The hero is there at once. The other sections rise a little as they come
+    // into view (index.css, .section-rise) but are always visible, so a fast
+    // scroll never shows an empty page.
     if (section.type === "hero") {
       return (
         <div key={section.id} className={className} data-home-section={section.type} style={style}>
@@ -486,18 +591,9 @@ export default function Home() {
       );
     }
     return (
-      <motion.div
-        key={section.id}
-        className={className}
-        data-home-section={section.type}
-        style={style}
-        initial={{ opacity: 0, y: 28 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15, margin: "0px 0px -80px 0px" }}
-        transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-      >
+      <div key={section.id} className={`${className} section-rise`} data-home-section={section.type} style={style}>
         {node}
-      </motion.div>
+      </div>
     );
   });
 
@@ -584,7 +680,7 @@ export default function Home() {
 
       {renderHomeSections({
         hero: () => is3D
-          ? <ErrorBoundary section="hero" fallback={<TypewriterHero />}><Suspense fallback={<div className="min-h-[100svh]" />}><Hero3D /></Suspense></ErrorBoundary>
+          ? <ErrorBoundary section="hero" fallback={<TypewriterHero />}><Suspense fallback={<div className="min-h-[100svh] bg-[#1a0d06]" />}><Hero3D /></Suspense></ErrorBoundary>
           : <TypewriterHero />,
         /* MARQUEE TICKER */
         announcement: () => (<section className="py-4 overflow-hidden border-y border-orange-100"
@@ -600,14 +696,64 @@ export default function Home() {
         </div>
       </section>
         ),
-        /* PRODUCT SHOWCASE */
-        "products": (c) => settings.sectionFeaturedEnabled !== false && (
-          <ErrorBoundary section="featured products">
-            <ProductShowcase
-              title={c.title}
-              featured={featuredProducts}
-              loading={isLoading}
-              error={isError ? (
+        /* PRODUCTS ON A ROUND TABLE */
+        "product-ring": (c) => !is3D && settings.sectionFeaturedEnabled !== false && <ErrorBoundary section="product ring" fallback={<span hidden />}><ProductRing products={allProducts} title={c.title} /></ErrorBoundary>,
+        /* SPECIAL OFFERS + FEATURED PRODUCTS (right after the marquee) */
+        "products": (c) => settings.sectionFeaturedEnabled !== false && (<section className="py-20 bg-white" data-testid="section-special-offers">
+        <div className="container-wide mx-auto">
+          {/* Promo banner */}
+          <motion.div
+            initial={{ y: 16 }}
+            whileInView={{ y: 0 }}
+            viewport={{ once: true }}
+            className="relative overflow-hidden rounded-3xl mb-10 px-6 py-8 sm:px-10 sm:py-10"
+            style={{
+              background: 'linear-gradient(135deg, #1a0a02 0%, #4a1a04 50%, #E85D04 100%)',
+              boxShadow: '0 20px 60px -20px rgba(232,93,4,0.45)',
+            }}
+          >
+            <div className="absolute -top-10 -right-10 w-48 h-48 rounded-full opacity-20" style={{ background: '#FB8500' }} />
+            <div className="absolute -bottom-12 -left-12 w-56 h-56 rounded-full opacity-10" style={{ background: '#FFB703' }} />
+            <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+              <div className="text-white">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-white/15 backdrop-blur-sm">
+                  <Sparkles className="w-3 h-3" /> Limited Time
+                </span>
+                <h2 className="font-display font-black text-2xl sm:text-3xl lg:text-4xl mt-3 leading-tight">
+                  {c.title || "Special Offers — Save Big Today"}
+                </h2>
+                <p className="text-white/80 text-sm sm:text-base mt-2 max-w-xl">
+                  Hand-picked best sellers at exclusive prices. Free design preview &amp; fast nationwide delivery.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <Link href="/products?tab=offers"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-sm bg-white text-orange-600 hover:bg-orange-50 transition-colors shadow-lg group focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-orange-700">
+                  Shop All Offers
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </Link>
+                {settings.spinWheelEnabled !== false && (
+                  <button
+                    type="button"
+                    onClick={() => setSpinWheelOpen(true)}
+                    data-testid="button-open-spin-wheel"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/50 bg-white/10 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-orange-700"
+                  >
+                    <Sparkles className="h-4 w-4" aria-hidden="true" />
+                    Spin &amp; Win
+                  </button>
+                )}
+              </div>
+            </div>
+          </motion.div>
+
+          {isLoading ? (
+            <div className="product-grid-responsive" aria-label="Loading products" aria-busy="true">
+              {Array.from({ length: 20 }).map((_, i) => (
+                <ProductCardSkeleton key={i} />
+              ))}
+            </div>
+          ) : isError ? (
             <div className="rounded-3xl border border-dashed border-orange-200 bg-orange-50/60 px-6 py-12 text-center" role="alert">
               <Package className="mx-auto mb-3 h-10 w-10 text-orange-400" aria-hidden="true" />
               <h3 className="font-display text-xl font-black text-gray-900">Featured products are taking a moment</h3>
@@ -621,22 +767,32 @@ export default function Home() {
                 </Link>
               </div>
             </div>
-              ) : null}
-              offers={(
-                <div className="flex flex-wrap gap-2">
-                  <Link href="/products?tab=offers" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-orange-100 px-5 text-sm font-bold text-orange-900 hover:bg-orange-200">Current offers <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-                  {settings.spinWheelEnabled !== false && <button type="button" onClick={() => setSpinWheelOpen(true)} data-testid="button-open-spin-wheel" className="inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-bold text-gray-800 ring-1 ring-gray-200 hover:bg-gray-50"><Sparkles className="h-4 w-4 text-orange-600" aria-hidden="true" /> Spin &amp; Win</button>}
-                </div>
-              )}
-            />
-          </ErrorBoundary>
-        ),
+          ) : featuredProducts.length === 0 ? null : (
+            <ErrorBoundary section="featured products">
+              <div className="product-grid-responsive">
+                {featuredProducts.map((product, i) => (
+                  <ProductCard key={product.id} product={product} index={i} eagerImage={i === 0} />
+                ))}
+              </div>
+              <div className="flex justify-center mt-10">
+                <Link href="/products"
+                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl font-bold text-sm text-white transition-transform hover:-translate-y-0.5 group"
+                  style={{ background: 'linear-gradient(135deg, #E85D04, #FB8500)', boxShadow: '0 10px 30px -10px rgba(232,93,4,0.5)' }}>
+                  Browse Full Catalogue
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </Link>
+              </div>
+            </ErrorBoundary>
+          )}
+        </div>
+      </section>)
+        ,
         /* PAYMENT TRUST RIBBON */
         "payment-ribbon": () => (<section className="py-6 px-4 bg-white border-b border-gray-100">
         <div className="max-w-4xl mx-auto">
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ y: 16 }}
+            whileInView={{ y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
             className="flex flex-col items-center gap-3"
@@ -645,12 +801,12 @@ export default function Home() {
               Accepted Payments
             </p>
             <div className="w-full overflow-x-auto no-scrollbar">
-              <div className="flex items-center justify-center gap-2 sm:gap-3 min-w-max mx-auto px-2">
+              <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mx-auto px-2">
                 {PAYMENT_METHODS.filter((pm) => pm.name === "Visa" || wallets.includes(pm.name as PaymentName)).map((pm, i) => (
                   <motion.div
                     key={pm.name}
-                    initial={{ opacity: 0, scale: 0.85 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
+                    initial={{ scale: 0.85 }}
+                    whileInView={{ scale: 1 }}
                     viewport={{ once: true }}
                     transition={{ delay: i * 0.05, duration: 0.3 }}
                     whileHover={{ y: -2, scale: 1.05 }}
@@ -686,8 +842,8 @@ export default function Home() {
         <div className="container-wide mx-auto px-4 md:px-8 lg:px-16">
           <div className="text-center mb-10 md:mb-16">
             <motion.span
-              initial={{ opacity: 0, scale: 0.9 }}
-              whileInView={{ opacity: 1, scale: 1 }}
+              initial={{ scale: 0.9 }}
+              whileInView={{ scale: 1 }}
               viewport={{ once: true }}
               className="section-eyebrow mb-4"
             >
@@ -697,8 +853,8 @@ export default function Home() {
               <SplitTextReveal text={c.title || "Shop by Category"} delay={0.05} />
             </h2>
             <motion.p
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ y: 12 }}
+              whileInView={{ y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: 0.2 }}
               className="text-gray-500 mt-4 max-w-xl mx-auto"
@@ -730,8 +886,8 @@ export default function Home() {
               return (
                 <motion.div
                   key={cat.name}
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                  initial={{ y: 24 }}
+                  whileInView={{ y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.08, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
                   className="min-w-[280px] md:min-w-0 snap-center"
@@ -759,6 +915,10 @@ export default function Home() {
                           </div>
                         </div>
                       ) : (
+                        is3D && CATEGORY_CUTOUTS[cat.icon as string] ? <>
+                          <span className="card-stage" aria-hidden="true" />
+                          <img src={cutoutUrl(CATEGORY_CUTOUTS[cat.icon as string], "small")} alt={cat.name} width={360} height={360} loading="lazy" decoding="async" className="card-solid" />
+                        </> :
                         <img
                           src={imageMap[cat.icon as string] || "/images/product-placeholder.svg"}
                           alt={cat.name}
@@ -793,33 +953,74 @@ export default function Home() {
         </div>
       </section>)
         ,
-        /* OFFER BANNER */
-        "flash-sale": () => settings.sectionFlashSaleEnabled !== false && (
-          <section className="bg-white px-4 pb-16 md:pb-24">
-            <div className="container-wide mx-auto md:px-8 lg:px-16">
-              <Link href="/products?tab=offers" onPointerMove={trackSurface} onPointerLeave={resetSurface} className="storefront-motion-target lit-surface bento-card relative grid overflow-hidden rounded-[2.25rem] bg-[linear-gradient(120deg,#c2410c,#f97316_60%,#ffb35c)] text-white md:grid-cols-[1.2fr_1fr]">
-                <span className="relative z-10 block p-7 sm:p-10 md:p-12">
-                  <span className="block font-display text-3xl font-black leading-[1.05] tracking-tight sm:text-5xl">{settings.promoBannerTitle || "Offers on custom clothing"}</span>
-                  {settings.promoBannerDiscount && !settings.promoBannerTitle?.toLowerCase().includes(settings.promoBannerDiscount.toLowerCase()) && <span className="mt-2 block font-display text-4xl font-black text-[#2a0f02] sm:text-6xl">{settings.promoBannerDiscount}</span>}
-                  <span className="mt-3 block max-w-md text-base font-medium text-white">{settings.promoBannerSubtitle || "See what is reduced today."}</span>
-                  <span className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-2xl bg-white px-6 text-sm font-black text-orange-800">{settings.promoBannerCTA || "See the offers"} <ArrowRight className="h-4 w-4" aria-hidden="true" /></span>
-                </span>
-                <span className="relative hidden min-h-[17rem] md:block" aria-hidden="true">
-                  {[["draft-hoodie-dhaka-transit", "6%", "-9deg"], ["draft-short-sleeve-t-shirt-sunset-over-bengal", "38%", "5deg"], ["draft-mug-bengal-sun", "68%", "12deg"]].map(([name, left, turn]) => (
-                    <img key={name} src={`/product-cards/${name}.webp`} alt="" width={320} height={320} loading="lazy" decoding="async" className="absolute top-1/2 w-[46%] rounded-3xl shadow-2xl" style={{ left, transform: `translateY(-50%) rotate(${turn})` }} />
-                  ))}
-                </span>
-              </Link>
+        /* FLASH SALE BANNER (12-hour rolling countdown: 06:00-18:00 BST Day Sale, 18:00-06:00 BST Night Sale) */
+        "flash-sale": () => settings.sectionFlashSaleEnabled !== false && (<section className="py-8 sm:py-12 px-4" style={{ background: 'white' }}>
+        <div className="max-w-4xl mx-auto">
+          <motion.div
+            initial={{ y: 30 }}
+            whileInView={{ y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            className="relative overflow-hidden rounded-3xl p-6 sm:p-10 flex flex-col items-center text-center gap-6"
+            style={{
+              background: 'linear-gradient(160deg, #1a1512 0%, #231c17 40%, #1C1917 100%)',
+              border: '1px solid rgba(232,93,4,0.15)',
+              boxShadow: '0 20px 60px rgba(0,0,0,0.4), 0 0 80px rgba(232,93,4,0.08)',
+            }}
+          >
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[500px] h-[200px] rounded-full blur-[100px] opacity-15"
+              style={{ background: 'radial-gradient(ellipse, var(--color-primary), transparent)' }} />
+            <div className="absolute bottom-0 right-0 w-[300px] h-[200px] rounded-full blur-[80px] opacity-10"
+              style={{ background: 'radial-gradient(circle, var(--color-primary), transparent)' }} />
+            <div className="absolute inset-0 opacity-[0.03]"
+              style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(255,255,255,0.5) 1px, transparent 0)', backgroundSize: '24px 24px' }} />
+
+            <div className="relative">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-4"
+                style={{ background: 'rgba(232,93,4,0.12)', border: '1px solid rgba(232,93,4,0.25)' }}>
+                <Flame className="w-4 h-4 text-orange-400 animate-pulse" />
+                <span className="text-orange-400 font-black text-xs uppercase tracking-[0.2em]">Flash Sale</span>
+                <Flame className="w-4 h-4 text-orange-400 animate-pulse" />
+              </div>
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-black font-display text-white mb-2 leading-tight">
+                {(() => {
+                  const title = settings.promoBannerTitle || "Up to";
+                  const discount = settings.promoBannerDiscount || "30% OFF";
+                  if (title.toLowerCase().includes(discount.toLowerCase())) {
+                    return <>{title.replace(new RegExp(discount.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '')} <span className="relative" style={{ color: 'var(--color-primary)' }}>{discount}<div className="absolute -inset-1 blur-lg opacity-30" style={{ background: 'var(--color-primary)' }} /></span></>;
+                  }
+                  return <>{title} <span className="relative" style={{ color: 'var(--color-primary)' }}>{discount}<div className="absolute -inset-1 blur-lg opacity-30" style={{ background: 'var(--color-primary)' }} /></span></>;
+                })()}
+              </h2>
+              <p className="text-gray-400 text-sm sm:text-base max-w-md mx-auto">
+                {settings.promoBannerSubtitle || "On selected T-shirts & Hoodies. Limited stock — don't miss out!"}
+              </p>
             </div>
-          </section>
-        ),
+
+            <CountdownTimer until={settings.flashSaleEndTime} />
+
+            <Link
+              href="/products?tab=offers"
+              className="relative group px-8 sm:px-10 py-3.5 sm:py-4 rounded-2xl font-black text-gray-900 text-sm sm:text-base flex items-center gap-2 transition-all duration-300 hover:-translate-y-1 hover:scale-105 shimmer-btn"
+              style={{
+                background: 'linear-gradient(135deg, #FFB347 0%, var(--color-primary) 40%, var(--color-primary) 100%)',
+                boxShadow: '0 8px 32px var(--color-primary-medium), 0 2px 8px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.3)',
+              }}
+            >
+              <Flame className="w-4 h-4 transition-transform group-hover:rotate-12" /> {settings.promoBannerCTA || "Shop the Sale"}
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+            </Link>
+          </motion.div>
+        </div>
+      </section>)
+        ,
         /* FEATURES / WHY CHOOSE US */
         "features": (c) => (<section className="py-20 px-4" style={{ background: 'linear-gradient(180deg, #FFF8F3 0%, #FFF4EC 100%)' }}>
         <div className="container-wide mx-auto px-4 md:px-8 lg:px-16">
           <div className="text-center mb-16">
             <motion.span
-              initial={{ opacity: 0, scale: 0.9 }}
-              whileInView={{ opacity: 1, scale: 1 }}
+              initial={{ scale: 0.9 }}
+              whileInView={{ scale: 1 }}
               viewport={{ once: true }}
               className="section-eyebrow mb-4"
             >
@@ -829,8 +1030,8 @@ export default function Home() {
               <SplitTextReveal text={c.title || "Built for Bangladesh"} delay={0.04} />
             </h2>
             <motion.p
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ y: 10 }}
+              whileInView={{ y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: 0.25 }}
               className="text-gray-500 mt-4 max-w-xl mx-auto"
@@ -845,8 +1046,8 @@ export default function Home() {
               return (
                 <motion.div
                   key={f.title}
-                  initial={{ opacity: 0, y: 32 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                  initial={{ y: 32 }}
+                  whileInView={{ y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.15, duration: 0.6 }}
                   whileHover={{ y: -8, boxShadow: `0 20px 60px ${f.color}18` }}
@@ -886,8 +1087,8 @@ export default function Home() {
         <div className="max-w-4xl mx-auto px-4 md:px-8 lg:px-16">
           <div className="text-center mb-16">
             <motion.span
-              initial={{ opacity: 0, scale: 0.9 }}
-              whileInView={{ opacity: 1, scale: 1 }}
+              initial={{ scale: 0.9 }}
+              whileInView={{ scale: 1 }}
               viewport={{ once: true }}
               className="section-eyebrow mb-4"
             >
@@ -904,8 +1105,8 @@ export default function Home() {
               return (
                 <motion.div
                   key={p.step}
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                  initial={{ y: 24 }}
+                  whileInView={{ y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.2, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                   className="text-center relative"
@@ -938,10 +1139,96 @@ export default function Home() {
       </section>
         ),
         /* DESIGN STUDIO CTA BANNER */
-        "studio-cta": (c) => <LiveMaker title={c.title} />,
-        gifts: () => is3D
-          ? <ErrorBoundary section="gift hampers" fallback={<GiftStories />}><Suspense fallback={<div className="min-h-[40rem]" />}><GiftRing /></Suspense></ErrorBoundary>
-          : <GiftStories />,
+        "studio-cta": () => (<section className="py-14 px-4 overflow-hidden relative" style={{ background: 'linear-gradient(135deg, #1C1917 0%, #2d2116 100%)' }}>
+        <div className="absolute inset-0 pointer-events-none" style={{ backgroundImage: 'radial-gradient(ellipse 60% 80% at 15% 50%, rgba(232,93,4,0.12) 0%, transparent 70%), radial-gradient(ellipse 40% 60% at 85% 50%, rgba(251,133,0,0.08) 0%, transparent 70%)' }} />
+        <div className="container-wide flex flex-col md:flex-row items-center gap-8 md:gap-12 relative">
+          <div className="flex-1 text-center md:text-left">
+            <motion.span
+              initial={{ y: 8 }}
+              whileInView={{ y: 0 }}
+              viewport={{ once: true }}
+              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-black tracking-widest uppercase mb-5"
+              style={{ background: 'var(--color-primary-light)', color: 'var(--color-primary)', border: '1px solid var(--color-primary-medium)' }}
+            >
+              🎨 New Feature
+            </motion.span>
+            <motion.h2
+              initial={{ y: 16 }}
+              whileInView={{ y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.1 }}
+              className="font-display font-black text-3xl md:text-4xl text-white mb-4 leading-tight"
+            >
+              Design Your Own<br />
+              <span style={{ color: 'var(--color-primary)' }}>T-Shirt or Mug</span> — Live
+            </motion.h2>
+            <motion.p
+              initial={{ y: 12 }}
+              whileInView={{ y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2 }}
+              className="text-gray-300 text-base mb-8 max-w-md mx-auto md:mx-0"
+            >
+              Upload your artwork, position it on the product, adjust size and rotation — then add to cart. No calls needed.
+            </motion.p>
+            <motion.div
+              initial={{ y: 12 }}
+              whileInView={{ y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.3 }}
+              className="flex flex-wrap gap-3 justify-center md:justify-start"
+            >
+              <a
+                href="/design-studio"
+                onMouseEnter={prefetchDesignStudio}
+                onTouchStart={prefetchDesignStudio}
+                className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl font-black text-white text-sm"
+                style={{ background: 'linear-gradient(135deg, var(--color-primary), var(--color-primary))', boxShadow: '0 8px 24px var(--color-primary-medium)' }}
+              >
+                🎨 Open Design Studio
+              </a>
+              <a
+                href="/products"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-bold text-sm"
+                style={{ background: 'rgba(255,255,255,0.08)', color: '#e5e7eb', border: '1px solid rgba(255,255,255,0.12)' }}
+              >
+                Browse Ready Products
+              </a>
+            </motion.div>
+          </div>
+          {is3D ? <ErrorBoundary section="studio stage" fallback={<span hidden />}><Suspense fallback={<div className="studio-stage" />}><StudioStage /></Suspense></ErrorBoundary> : (
+          <motion.div
+            initial={{ x: 24 }}
+            whileInView={{ x: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.2, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            className="shrink-0 flex gap-4 items-center"
+          >
+            {[
+              { label: "Upload Art", icon: "📤", desc: "Any JPG/PNG" },
+              { label: "Position", icon: "🎯", desc: "Drag & resize" },
+              { label: "Order", icon: "✅", desc: "Add to cart" },
+            ].map((step, i) => (
+              <motion.div
+                key={step.label}
+                initial={{ y: 12 }}
+                whileInView={{ y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.3 + i * 0.1 }}
+                className="text-center px-4 py-4 rounded-2xl w-24"
+                style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)' }}
+              >
+                <div className="text-2xl mb-2">{step.icon}</div>
+                <div className="text-xs font-black text-white mb-0.5">{step.label}</div>
+                <div className="text-[10px] text-gray-400">{step.desc}</div>
+              </motion.div>
+            ))}
+          </motion.div>)}
+        </div>
+      </section>
+        ),
+        /* GIFT HAMPERS, SLIDING IN DEPTH */
+        gifts: (c) => <ErrorBoundary section="gift hampers" fallback={<span hidden />}><HamperSlider title={c.title} /></ErrorBoundary>,
         /* KEYWORD LANDING PAGE CARDS - Most Popular Custom Products */
         "popular-products": (c) => <OccasionBento title={c.title} />,
         /* STATS BAR */
@@ -953,8 +1240,8 @@ export default function Home() {
               return (
                 <motion.div
                   key={stat.label}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                  initial={{ y: 20 }}
+                  whileInView={{ y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.1 }}
                   className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center text-center"
@@ -980,8 +1267,8 @@ export default function Home() {
         <div className="container-wide mx-auto px-4 md:px-8 lg:px-16">
           <div className="text-center mb-12">
             <motion.span
-              initial={{ opacity: 0, scale: 0.9 }}
-              whileInView={{ opacity: 1, scale: 1 }}
+              initial={{ scale: 0.9 }}
+              whileInView={{ scale: 1 }}
               viewport={{ once: true }}
               className="section-eyebrow mb-4"
             >
@@ -991,8 +1278,8 @@ export default function Home() {
               <SplitTextReveal text={c.title || "Feedback From Our Customers"} delay={0.025} />
             </h2>
             <motion.p
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ y: 10 }}
+              whileInView={{ y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: 0.2 }}
               className="text-gray-500 mt-4"
@@ -1012,8 +1299,8 @@ export default function Home() {
               return testimonials.map((t, i) => (
                 <motion.div
                   key={t.name}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                  initial={{ y: 30 }}
+                  whileInView={{ y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.12, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                   whileHover={{ y: -6 }}
@@ -1075,8 +1362,8 @@ export default function Home() {
               return (
               <motion.div
                 key={title}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={{ y: 16 }}
+                whileInView={{ y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.08 }}
                 whileHover={{ y: -4 }}
@@ -1119,8 +1406,8 @@ export default function Home() {
         </div>
 
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial={{ y: 24 }}
+          whileInView={{ y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.7 }}
           className="max-w-3xl mx-auto text-center relative z-10"

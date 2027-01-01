@@ -1,3 +1,4 @@
+import { GeneralOnly, PageIntro } from "@/themes/PageIntro";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useLocation } from "wouter";
 import { Navbar } from "@/components/layout/Navbar";
@@ -147,16 +148,17 @@ export default function Signup() {
       <SEOHead title="Create Account" description="Sign up for a Trynext Lifestyle account" noindex />
       <Navbar />
 
-      <main className="flex-1 flex items-center justify-center px-4 pt-header pb-12 sm:pb-20">
+      <PageIntro header stage="tee" slim title="Create your account" text="Faster checkout, and every order in one place." />
+      <main className="flex-1 flex items-center justify-center px-4 pt-header-lg pb-12 sm:pb-20">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           className="w-full max-w-md"
         >
-          <div className="text-center mb-8">
+          <GeneralOnly><div className="text-center mb-8">
             <h1 className="text-3xl font-black font-display text-gray-900">Create Account</h1>
             <p className="text-gray-500 mt-2">Join Trynext Lifestyle today</p>
-          </div>
+          </div></GeneralOnly>
 
           <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 sm:p-8">
             {error && (
@@ -284,7 +286,7 @@ export default function Signup() {
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                    className="absolute right-0 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center text-gray-500 hover:text-gray-700"
                   >
                     {showPassword ? <EyeOff className="w-4.5 h-4.5" /> : <Eye className="w-4.5 h-4.5" />}
                   </button>

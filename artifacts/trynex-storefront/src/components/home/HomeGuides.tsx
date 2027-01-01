@@ -25,8 +25,8 @@ export function HomeGuides({ title }: { title?: string }) {
           {HOME_GUIDES.map((guide, index) => (
             <motion.div
               key={guide.slug}
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ y: 18 }}
+              whileInView={{ y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.55, delay: index * 0.06, ease: [0.22, 1, 0.36, 1] }}
               className="w-[72%] shrink-0 snap-start sm:w-[44%] md:w-auto"
