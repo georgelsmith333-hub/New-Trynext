@@ -50,6 +50,7 @@ const ENTITY_OPTIONS = [
   { value: "review", label: "Reviews" },
   { value: "customer", label: "Customers" },
   { value: "contact_message", label: "Contact Messages" },
+  { value: "stock_request", label: "Back-in-stock Requests" },
   { value: "setting", label: "Settings" },
 ];
 

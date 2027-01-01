@@ -652,4 +652,4 @@ does not mean production was changed or verified.
 
 - [x] Audited customer and admin features that claimed to work but did not; list and owner-only items in section 0 of `claude/claude dec 31 updates.md`. No schema, settings, order or payment-rule change.
 - [ ] Owner: SMTP values on Render, a real code for the 35% banner, provable trust numbers, the "surprise-gifts" hamper text.
-- [ ] After deploy: read-only check that `/forgot-password`, `/sale`, `/products?tab=offers` and the WhatsApp links are right on trynext.shop.
+- [x] After deploy (#180): sale, offers and WhatsApp links are right live. `/forgot-password` and `/reset-password` answered "Page not found" because the root `functions/_middleware.ts` did not list them; fixed in the next pull request, with a test over every app route.
