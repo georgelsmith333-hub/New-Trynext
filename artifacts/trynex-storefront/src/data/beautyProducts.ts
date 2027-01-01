@@ -51,7 +51,7 @@ export interface BeautyProduct {
   oldPrice?: number;
   /** A photo of the real pack. Items without one are listed by name only, never with a made-up picture. */
   imageUrl?: string;
-  /** Barcode of the Open Beauty Facts entry the photo comes from (CC BY-SA). */
+  /** Where the photo comes from: an Open Beauty Facts barcode (CC BY-SA), or the brand's own product page. */
   photoSource?: string;
   soldOut?: boolean;
 }
@@ -390,7 +390,25 @@ const PACK_PHOTOS: Record<string, string> = {
   "vaseline-rosy-lips": "8801619052037",
 };
 
+/** Official photos from the brand's own site, with the product page to credit. The brand owns them: remove one if its brand asks. */
+const BRAND_PHOTOS: Record<string, string> = {
+  "cosrx-snail-96": "https://www.cosrx.com/products/advanced-snail-96-mucin-power-essence-new-original",
+  "cosrx-snail-92": "https://www.cosrx.com/products/advanced-snail-92-all-in-one-cream",
+  "cosrx-pimple-patch": "https://www.cosrx.com/products/acne-pimple-master-patch",
+  "anua-niacinamide-txa": "https://anua.com/products/niacinamide-10-txa-4-serum-2",
+  "somebymi-miracle-toner": "https://en.somebymi.com/product/aha-bha-pha-30-days-miracle-toner-150ml/73/",
+  "missha-sun-milk": "https://missha.com/en/skincare/product_detail?prdmCd=979",
+  "maybelline-colossal": "https://www.maybelline.co.in/all-products/eyes/kajal/colossal-kajal",
+  "lakme-eyeconic": "https://www.lakmeindia.com/products/lakme-9-to-5-eyeconic-kajal",
+  "rimmel-stay-matte": "https://www.rimmellondon.com/en-gb/face/powders/stay-matte-pressed-powder",
+  "lafz-onion-oil": "https://lafz.com/products/onion-seed-hair-oil-100ml",
+  "meril-jelly": "https://squaretoiletries.com/",
+  "gatsby-moving-rubber": "https://www.gatsbyglobal.com/en/product/moving-rubber/index.html",
+};
+
+const PHOTO_SOURCES = { ...PACK_PHOTOS, ...BRAND_PHOTOS };
+
 export const BEAUTY_PRODUCTS: BeautyProduct[] = ROWS.map(([slug, brand, name, size, category, needs, key, about, use, care]) => ({
   slug, brand, name, size, category, needs, key, about, use, care, price: MARKET_PRICES[slug],
-  ...(PACK_PHOTOS[slug] ? { imageUrl: `/images/beauty/${slug}.webp`, photoSource: PACK_PHOTOS[slug] } : {}),
+  ...(PHOTO_SOURCES[slug] ? { imageUrl: `/images/beauty/${slug}.webp`, photoSource: PHOTO_SOURCES[slug] } : {}),
 }));

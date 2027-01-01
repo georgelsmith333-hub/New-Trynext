@@ -150,7 +150,7 @@ export default function Beauty() {
                 </ul>
               </div>
             )}
-            <p className="mt-6 text-xs leading-5 text-gray-500">Pack photos: <a href="https://world.openbeautyfacts.org" target="_blank" rel="noopener noreferrer" className="underline">Open Beauty Facts</a> contributors, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer" className="underline">CC BY-SA</a>, cropped and cleaned. Pack design, size and shade can differ from the photo. Prices are confirmed on WhatsApp before you pay. Brand names belong to their owners. Trynext is an independent shop and does not represent these brands.</p>
+            <p className="mt-6 text-xs leading-5 text-gray-500">Pack photos: <a href="https://world.openbeautyfacts.org" target="_blank" rel="noopener noreferrer" className="underline">Open Beauty Facts</a> contributors, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer" className="underline">CC BY-SA</a>, and the brands' own product pages, cropped and cleaned. Pack design, size and shade can differ from the photo. Prices are confirmed on WhatsApp before you pay. Brand names belong to their owners. Trynext is an independent shop and does not represent these brands.</p>
           </div>
         </section>
 
