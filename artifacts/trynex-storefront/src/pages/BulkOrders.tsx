@@ -1,3 +1,4 @@
+import { GeneralOnly, PageIntro } from "@/themes/PageIntro";
 import { waNumber } from "@/lib/whatsapp";
 import { useMemo, useState, type CSSProperties } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -79,7 +80,8 @@ export default function BulkOrders() {
       />
       <Navbar />
       <main>
-        <section
+        <PageIntro header stage="team" title="Dress the whole group." text="Reunions, schools, offices, factories, teams and families. 15% off from 20 pieces, up to 25% from 100."><a href="#planner" className="press-button press-button-main">Plan your order <ArrowRight className="h-4 w-4" aria-hidden="true" /></a></PageIntro>
+        <GeneralOnly><section
           onPointerMove={trackSurface}
           onPointerLeave={resetSurface}
           className="lit-surface photo-fan overflow-hidden pt-header text-white"
@@ -99,13 +101,13 @@ export default function BulkOrders() {
               <div className="photo-fan-inner">
                 {FAN.map((card) => (
                   <div key={card.src} className="photo-fan-card" style={card.style}>
-                    <img src={PHOTO + card.src} alt="" width={480} height={480} decoding="async" className="aspect-square w-full object-cover" />
+                    <img src={PHOTO + card.src} alt="" width={480} height={480} className="aspect-square w-full object-cover" />
                   </div>
                 ))}
               </div>
             </motion.div>
           </div>
-        </section>
+        </section></GeneralOnly>
 
         <section id="planner" className="scroll-mt-24 px-4 py-14 sm:px-6 md:py-20">
           <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -127,7 +129,7 @@ export default function BulkOrders() {
                 <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
                   {BULK_PRODUCTS.map((item) => (
                     <button key={item.id} type="button" aria-pressed={productId === item.id} onClick={() => setProductId(item.id)} className={`${choice(productId === item.id)} overflow-hidden`}>
-                      <img src={PHOTO + item.photo} alt="" width={240} height={240} loading="lazy" decoding="async" className="aspect-square w-full object-cover mix-blend-multiply" />
+                      <img src={PHOTO + item.photo} alt="" width={240} height={240} loading="lazy" className="aspect-square w-full object-cover mix-blend-multiply" />
                       <span className="block px-3 pb-3 text-sm font-black text-gray-900">{item.label}</span>
                     </button>
                   ))}

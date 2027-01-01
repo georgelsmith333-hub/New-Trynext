@@ -1,3 +1,4 @@
+import { GeneralOnly, PageIntro } from "@/themes/PageIntro";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { SEOHead } from "@/components/SEOHead";
@@ -14,8 +15,9 @@ export default function PrivacyPolicy() {
       />
       <Navbar />
       <main className="flex-1 pt-header pb-20">
+        <PageIntro stage="mug" slim title="Privacy policy" text="How we collect, use and protect your information. Last updated: April 7, 2026." />
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <motion.div
+          <GeneralOnly><motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
@@ -29,7 +31,7 @@ export default function PrivacyPolicy() {
               Your privacy matters to us. This policy explains how Trynext Lifestyle collects, uses, and protects your information.
             </p>
             <p className="text-xs text-gray-400 mt-2">Last updated: April 7, 2026</p>
-          </motion.div>
+          </motion.div></GeneralOnly>
 
           <div className="prose prose-sm prose-gray max-w-none space-y-8">
             <section>

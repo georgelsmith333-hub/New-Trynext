@@ -34,7 +34,7 @@ export default function BeautyItem() {
       <main className="mx-auto max-w-6xl px-4 pb-20 pt-28 sm:px-6">
         <Link href="/beauty" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-gray-600 hover:text-orange-700"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> Beauty and personal care</Link>
         <div className="mt-3 grid gap-8 md:grid-cols-2 md:gap-12">
-          <div className="grid min-h-[20rem] place-items-center overflow-hidden rounded-[2rem]" style={{ background: BEAUTY_TONES[item.category] }}>
+          <div className="depth-card grid min-h-[20rem] place-items-center overflow-hidden rounded-[2rem]" style={{ background: BEAUTY_TONES[item.category] }}>
             {item.imageUrl ? <img src={item.imageUrl} alt={`${item.brand} ${item.name}`} width={900} height={900} fetchPriority="high" className="h-full max-h-[34rem] w-full object-contain p-3 mix-blend-multiply" /> : <p className="px-8 text-center font-display text-4xl font-black text-gray-900/70">{item.brand}<span className="mt-3 block font-sans text-sm font-semibold text-gray-700">Ask us for a photo of the real pack</span></p>}
           </div>
           <div>
@@ -54,7 +54,7 @@ export default function BeautyItem() {
         <section className="mt-16">
           <h2 className="font-display text-2xl font-black tracking-tight sm:text-3xl">More in {group.label.toLowerCase()}</h2>
           <ul className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
-            {related.map((other) => <li key={other.slug}><Link href={`/beauty/${other.slug}`} className="bento-card block h-full rounded-3xl bg-[#FFF9F6] p-4 ring-1 ring-black/5"><img src={other.imageUrl} alt="" width={900} height={900} loading="lazy" decoding="async" className="bento-photo h-36 w-full object-contain mix-blend-multiply" /><span className="mt-3 block text-xs font-bold text-[#8E2F45]">{other.brand}</span><span className="block text-sm font-black leading-snug text-gray-900">{other.name}</span></Link></li>)}
+            {related.map((other) => <li key={other.slug}><Link href={`/beauty/${other.slug}`} className="bento-card block h-full rounded-3xl bg-[#FFF9F6] p-4 ring-1 ring-black/5"><img src={other.imageUrl} alt="" width={900} height={900} loading="lazy" className="bento-photo h-36 w-full object-contain mix-blend-multiply" /><span className="mt-3 block text-xs font-bold text-[#8E2F45]">{other.brand}</span><span className="block text-sm font-black leading-snug text-gray-900">{other.name}</span></Link></li>)}
           </ul>
           <Link href="/beauty" className="mt-7 inline-flex min-h-11 items-center gap-1.5 font-bold text-orange-700">See all products <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
         </section>

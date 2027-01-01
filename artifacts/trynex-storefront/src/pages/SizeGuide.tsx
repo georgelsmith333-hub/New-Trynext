@@ -1,3 +1,4 @@
+import { GeneralOnly, PageIntro } from "@/themes/PageIntro";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { SEOHead } from "@/components/SEOHead";
@@ -77,7 +78,8 @@ export default function SizeGuide() {
       <Navbar />
 
       <main className="flex-1 pt-header">
-        <div
+        <PageIntro stage="longs" slim title="Size guide" text="Find your fit. All measurements are in inches and refer to body measurements, not garment measurements." />
+        <GeneralOnly><div
           className="py-16 px-4"
           style={{ background: "linear-gradient(135deg, #1a0a00 0%, #3d1500 50%, #5c2200 100%)" }}
         >
@@ -95,7 +97,7 @@ export default function SizeGuide() {
               Find your perfect fit. All measurements are in inches and refer to body measurements, not garment measurements.
             </p>
           </motion.div>
-        </div>
+        </div></GeneralOnly>
 
         <div className="max-w-4xl mx-auto px-4 py-12 space-y-8">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>

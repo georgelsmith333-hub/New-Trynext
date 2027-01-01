@@ -1,3 +1,4 @@
+import { GeneralOnly, PageIntro } from "@/themes/PageIntro";
 import { waNumber } from "@/lib/whatsapp";
 import { joinNames, useAcceptedWallets } from "@/lib/paymentNames";
 import { formatPrice } from "@/lib/utils";
@@ -186,7 +187,8 @@ export default function FAQ() {
       <Navbar />
 
       <main className="flex-1 pt-header">
-        <div
+        <PageIntro stage="mug" slim title="Questions, answered" text={<>Cannot find yours? {waNum ? <a href={`https://wa.me/${waNum}`} target="_blank" rel="noopener noreferrer">Chat with us on WhatsApp</a> : <a href="/contact">Contact us</a>}</>} />
+        <GeneralOnly><div
           className="py-16 px-4 text-center"
           style={{ background: "linear-gradient(135deg, #fff8f5 0%, #fff 100%)" }}
         >
@@ -220,7 +222,7 @@ export default function FAQ() {
               )}
             </p>
           </motion.div>
-        </div>
+        </div></GeneralOnly>
 
         <div className="max-w-3xl mx-auto px-4 pb-20">
           <div className="flex flex-wrap gap-2 mb-8 justify-center">

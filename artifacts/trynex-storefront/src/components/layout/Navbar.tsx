@@ -632,7 +632,7 @@ export function Navbar() {
                     className="absolute top-full right-0 mt-2 w-[22rem] max-w-[90vw] bg-white rounded-2xl shadow-xl shadow-gray-200/60 border border-gray-100 overflow-hidden z-50"
                   >
                     {!showAutocomplete ? (
-                      <div className="py-2 max-h-[26rem] overflow-y-auto" data-lenis-prevent>
+                      <div className="py-2 max-h-[26rem] overflow-y-auto">
                         {recentSearches.length > 0 && (
                           <div className="px-2 pb-1">
                             <div className="flex items-center justify-between px-2 py-1.5">
@@ -676,7 +676,7 @@ export function Navbar() {
                         </div>
                       </div>
                     ) : hasSuggestions ? (
-                      <div className="py-2 max-h-[26rem] overflow-y-auto" data-lenis-prevent>
+                      <div className="py-2 max-h-[26rem] overflow-y-auto">
                         {matchedCategories.length > 0 && (
                           <div className="px-2 pb-1">
                             <div className="text-[10px] font-black uppercase tracking-widest text-gray-400 px-2 py-1.5">Categories</div>
@@ -704,7 +704,7 @@ export function Navbar() {
                                 className="flex items-center gap-3 px-2.5 py-2 rounded-xl hover:bg-orange-50 transition-colors group"
                               >
                                 {p.imageUrl ? (
-                                  <img src={resolveCardImageUrl(p.imageUrl)} alt="" loading="lazy" decoding="async" className="w-9 h-9 rounded-lg object-cover bg-gray-100 shrink-0" onError={e => { e.currentTarget.style.display = "none"; }} />
+                                  <img src={resolveCardImageUrl(p.imageUrl)} alt="" loading="lazy" className="w-9 h-9 rounded-lg object-cover bg-gray-100 shrink-0" onError={e => { e.currentTarget.style.display = "none"; }} />
                                 ) : (
                                   <div className="w-9 h-9 rounded-lg bg-gray-100 shrink-0" />
                                 )}
@@ -817,7 +817,7 @@ export function Navbar() {
                           </button>
                         )}
                       </div>
-                      <div className="max-h-[360px] overflow-y-auto scrollbar-hide overscroll-contain" data-lenis-prevent>
+                      <div className="max-h-[360px] overflow-y-auto scrollbar-hide overscroll-contain">
                         {notifications.length > 0 ? (
                           <div className="divide-y divide-gray-50">
                             {notifications.map((n) => (
@@ -898,7 +898,7 @@ export function Navbar() {
                   title={customer?.name}
                 >
                   {customer?.avatar ? (
-                    <img src={customer.avatar} alt="" loading="lazy" decoding="async" className="w-7 h-7 rounded-full object-cover border-2 border-orange-200" />
+                    <img src={customer.avatar} alt="" loading="lazy" className="w-7 h-7 rounded-full object-cover border-2 border-orange-200" />
                   ) : (
                     <div className="w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-black" style={{ background: "linear-gradient(135deg,#E85D04,#FB8500)" }}>
                       {customer?.name?.[0]?.toUpperCase() || "U"}
@@ -989,7 +989,7 @@ export function Navbar() {
                 background: 'linear-gradient(135deg, #E85D04, #FB8500)',
                 boxShadow: '0 4px 16px rgba(232,93,4,0.3)'
               } : undefined}
-              aria-label={`Shopping cart with ${itemCount} items`}
+              aria-label={`Shopping cart with ${itemCount} ${itemCount === 1 ? "item" : "items"}`}
             >
               <ShoppingCart className="w-[1.05rem] h-[1.05rem]" />
               <span className="hidden sm:inline">
@@ -1018,7 +1018,7 @@ export function Navbar() {
             transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
             className="xl:hidden overflow-hidden bg-white border-t border-gray-100"
           >
-            <div className="px-5 py-5 space-y-1 max-h-[85dvh] overflow-y-auto" data-lenis-prevent>
+            <div className="px-5 py-5 space-y-1 max-h-[85dvh] overflow-y-auto">
               {/* Mobile search */}
               <form onSubmit={handleSearch} className="flex items-center gap-2 mb-3">
                 <div className="flex-1 flex items-center gap-2 px-3 py-2.5 rounded-2xl border border-gray-200 bg-gray-50">
@@ -1087,7 +1087,7 @@ export function Navbar() {
                   <>
                     <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-orange-50 mb-1">
                       {customer?.avatar ? (
-                        <img src={customer.avatar} alt={customer.name ? `${customer.name}'s avatar` : "User avatar"} loading="lazy" decoding="async" className="w-9 h-9 rounded-full object-cover border-2 border-orange-200 shrink-0" />
+                        <img src={customer.avatar} alt={customer.name ? `${customer.name}'s avatar` : "User avatar"} loading="lazy" className="w-9 h-9 rounded-full object-cover border-2 border-orange-200 shrink-0" />
                       ) : (
                         <div className="w-9 h-9 rounded-full flex items-center justify-center text-white font-black shrink-0" style={{ background: "linear-gradient(135deg,#E85D04,#FB8500)" }} aria-hidden="true">
                           {customer?.name?.[0]?.toUpperCase() || "U"}
@@ -1208,7 +1208,7 @@ export function Navbar() {
                             className="flex items-center gap-3 px-2.5 py-2 rounded-xl hover:bg-orange-50 transition-colors"
                           >
                             {p.imageUrl ? (
-                              <img src={resolveCardImageUrl(p.imageUrl)} alt="" loading="lazy" decoding="async" className="w-9 h-9 rounded-lg object-cover bg-gray-100 shrink-0" />
+                              <img src={resolveCardImageUrl(p.imageUrl)} alt="" loading="lazy" className="w-9 h-9 rounded-lg object-cover bg-gray-100 shrink-0" />
                             ) : (
                               <div className="w-9 h-9 rounded-lg bg-gray-100 shrink-0" />
                             )}

@@ -14,7 +14,7 @@ const TRUST_ITEMS = [
 ];
 
 const cardVariant = {
-  hidden: { opacity: 0, y: 28 },
+  hidden: { y: 28 },
   visible: (i: number) => ({
     opacity: 1,
     y: 0,
@@ -123,8 +123,8 @@ export function ProductOffersSection({ fullPage = false }: { fullPage?: boolean 
 
       <div className="max-w-7xl mx-auto relative z-10">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial={{ y: 20 }}
+          whileInView={{ y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
           className="text-center mb-12"
@@ -147,8 +147,8 @@ export function ProductOffersSection({ fullPage = false }: { fullPage?: boolean 
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial={{ y: 16 }}
+          whileInView={{ y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5, delay: 0.1 }}
           className="flex flex-wrap items-center justify-center gap-3 sm:gap-6 mb-12"
@@ -238,7 +238,6 @@ export function ProductOffersSection({ fullPage = false }: { fullPage?: boolean 
                           alt={product.name}
                           className="w-full h-full object-cover"
                           loading="lazy"
-                          decoding="async"
                         />
                       </div>
                     ) : (
@@ -321,8 +320,8 @@ export function ProductOffersSection({ fullPage = false }: { fullPage?: boolean 
         )}
 
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial={{ y: 16 }}
+          whileInView={{ y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5, delay: 0.2 }}
           className="mt-12 py-5 px-6 rounded-2xl flex flex-wrap items-center justify-center gap-4 sm:gap-8 text-sm font-semibold text-gray-600"

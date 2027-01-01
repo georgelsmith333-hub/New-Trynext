@@ -1,3 +1,4 @@
+import { GeneralOnly, PageIntro } from "@/themes/PageIntro";
 import { useState, useEffect } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -101,7 +102,8 @@ export default function Referral() {
       <SEOHead title="Refer & Earn 10% | Trynext Lifestyle" description="Refer friends to Trynext and earn 10% credit. They get 10% off their order!" />
       <Navbar />
 
-      <section className="pt-header py-10 sm:py-16 px-4" style={{ background: "linear-gradient(135deg, #1C1917, #292524)" }}>
+      <PageIntro header stage="tee" slim title={<>Refer friends, <span className="text-[#ffb070]">earn 10% credit</span></>} text="Your friends get 10% off their order. You earn 10% credit from every sale they make." />
+<GeneralOnly><section className="pt-header-lg py-10 sm:py-16 px-4" style={{ background: "linear-gradient(135deg, #1C1917, #292524)" }}>
         <div className="max-w-3xl mx-auto text-center">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
             <span className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-bold mb-4 sm:mb-6"
@@ -117,7 +119,7 @@ export default function Referral() {
             </p>
           </motion.div>
         </div>
-      </section>
+      </section></GeneralOnly>
 
       <section className="py-8 sm:py-12 px-4 -mt-6">
         <div className="max-w-lg mx-auto">
@@ -352,8 +354,8 @@ export default function Referral() {
               { icon: Wallet, title: "3. Collect 10% Credit", desc: "You earn 10% of every sale as store credit. Track your earnings above", color: "#16a34a" },
             ].map(({ icon: Icon, title, desc, color }, i) => (
               <motion.div key={title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={{ y: 20 }}
+                whileInView={{ y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
                 className="text-center p-5 sm:p-6 rounded-2xl bg-white border border-gray-100 shadow-sm">

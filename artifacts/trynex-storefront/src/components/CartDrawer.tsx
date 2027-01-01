@@ -283,7 +283,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                 <div
                   className="flex-1 overflow-y-auto px-5 py-3 space-y-3 overscroll-contain"
                   style={{ WebkitOverflowScrolling: 'touch' } as React.CSSProperties}
-                  data-lenis-prevent
+
                 >
                   <AnimatePresence initial={false}>
                     {items.map((item) => (

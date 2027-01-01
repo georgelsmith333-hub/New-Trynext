@@ -47,7 +47,6 @@ function ProductCardImage({ product }: { product: DesignProduct }) {
         alt=""
         aria-hidden="true"
         loading="lazy"
-        decoding="async"
         onError={(event) => {
           const image = event.currentTarget;
           if (fallbackSrc) {

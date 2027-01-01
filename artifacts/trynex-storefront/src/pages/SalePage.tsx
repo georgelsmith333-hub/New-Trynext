@@ -1,3 +1,4 @@
+import { GeneralOnly, PageIntro } from "@/themes/PageIntro";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Link, useLocation } from "wouter";
@@ -78,7 +79,6 @@ function ProductCard({ product }: { product: any }) {
             width={640}
             height={640}
             loading="lazy"
-            decoding="async"
             className="w-full h-full object-cover"
             onError={(e) => { (e.currentTarget as HTMLImageElement).src = "/images/product-placeholder.svg"; }}
           />
@@ -160,6 +160,11 @@ export default function SalePage() {
       />
       <Navbar />
       <main className="flex-1 pt-header">
+      <PageIntro stage="shop" title={salePageTitle || "Mega Sale — Up to 50% Off!"} text={salePageSubtitle || "Custom apparel at sale prices."}>
+        {hasCountdown && <div className="w-full"><SaleCountdown endTime={flashSaleEndTime} /></div>}
+        <a href="#products" className="press-button press-button-main">Shop the sale <ChevronRight className="h-4 w-4" aria-hidden="true" /></a>
+      </PageIntro>
+      <GeneralOnly>
       <div
         className="relative overflow-hidden text-white py-20 px-4"
         style={{ background: "linear-gradient(135deg, #c44b02 0%, #E85D04 45%, #FB8500 100%)" }}
@@ -207,7 +212,7 @@ export default function SalePage() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.35 }}
-            className="flex items-center justify-center gap-6 mt-6 text-sm text-white/80"
+            className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 mt-6 text-sm text-white/90"
           >
             <span className="flex items-center gap-1.5"><Shield className="w-4 h-4" /> 100% Secure</span>
             <span className="flex items-center gap-1.5"><Truck className="w-4 h-4" /> Free over ৳{freeShippingThreshold}</span>
@@ -230,6 +235,7 @@ export default function SalePage() {
           </motion.div>
         </div>
       </div>
+      </GeneralOnly>
 
       <div id="products" className="max-w-4xl mx-auto px-4 py-12">
         {products.length === 0 ? (

@@ -25,15 +25,15 @@ export function HomeGuides({ title }: { title?: string }) {
           {HOME_GUIDES.map((guide, index) => (
             <motion.div
               key={guide.slug}
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ y: 18 }}
+              whileInView={{ y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.55, delay: index * 0.06, ease: [0.22, 1, 0.36, 1] }}
               className="w-[72%] shrink-0 snap-start sm:w-[44%] md:w-auto"
             >
               <Link href={`/blog/${guide.slug}`} className="storefront-motion-target bento-card group block h-full">
                 <div className="overflow-hidden rounded-3xl bg-orange-50">
-                  <img src={guide.cover} alt="" width={480} height={480} loading="lazy" decoding="async" className="bento-photo aspect-[5/4] w-full object-cover mix-blend-multiply" />
+                  <img src={guide.cover} alt="" width={480} height={480} loading="lazy" className="bento-photo aspect-[5/4] w-full object-cover mix-blend-multiply" />
                 </div>
                 <p className="mt-4 text-xs font-bold text-orange-700">{guide.category}</p>
                 <h3 className="mt-1 text-base font-black leading-snug text-gray-900 group-hover:text-orange-700">{guide.title}</h3>

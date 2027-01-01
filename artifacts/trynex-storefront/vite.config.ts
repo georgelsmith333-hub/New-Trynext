@@ -226,7 +226,6 @@ export default defineConfig({
       "framer-motion",
       "@tanstack/react-query",
       "react-helmet-async",
-      "lenis",
       "lucide-react",
       "@use-gesture/react",
       "clsx",

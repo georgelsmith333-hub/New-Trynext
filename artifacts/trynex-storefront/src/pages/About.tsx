@@ -1,3 +1,4 @@
+import { GeneralOnly, PageIntro } from "@/themes/PageIntro";
 import { motion } from "framer-motion";
 import { Shirt, Heart, Award, Globe, Package, Layers } from "lucide-react";
 import { Link } from "wouter";
@@ -73,7 +74,8 @@ export default function About() {
       <Navbar />
 
       <main className="flex-1 pt-header">
-        <div
+        <PageIntro stage="shop" title={<>You imagine, <span className="text-[#ffa354]">we craft.</span></>} text="Trynext Lifestyle was born from a simple belief: everyone in Bangladesh deserves access to premium custom apparel, without compromising on quality, speed or service." />
+        <GeneralOnly><div
           className="relative overflow-hidden py-20 px-4"
           style={{ background: "linear-gradient(135deg, #1a0a00 0%, #3d1500 50%, #5c2200 100%)" }}
         >
@@ -101,7 +103,7 @@ export default function About() {
               Trynext Lifestyle was born from a simple belief: everyone in Bangladesh deserves access to premium custom apparel — without compromising on quality, speed, or service.
             </p>
           </motion.div>
-        </div>
+        </div></GeneralOnly>
 
         <div className="max-w-5xl mx-auto px-4 py-16">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-20">

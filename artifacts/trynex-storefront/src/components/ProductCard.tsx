@@ -1,3 +1,4 @@
+import { rise } from "@/lib/rise";
 import { waNumber } from "@/lib/whatsapp";
 import { WATER_BOTTLE_PHOTO_FRONT } from "@/lib/legacy-mockup-url";
 import { Link, useLocation } from "wouter";
@@ -5,6 +6,8 @@ import { ShoppingCart, Heart, Check, Eye, ArrowRight, MessageCircle, Flame, Load
 import { formatPrice, resolveCardImageUrl, resolveImageUrl, cn, getApiUrl } from "@/lib/utils";
 import { getCustomerProductColors, getCustomerProductImage } from "@/lib/product-options";
 import type { Product } from "@workspace/api-client-react";
+import { cutoutName, cutoutUrl } from "@/data/cutouts";
+import { useSiteTheme } from "@/themes/SiteTheme";
 import { motion, AnimatePresence } from "framer-motion";
 import { useCartActions } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
@@ -110,6 +113,10 @@ export function ProductCard({ product, index = 0, eagerImage = true }: ProductCa
     );
     const whatsappUrl = whatsapp ? `https://wa.me/${whatsapp}?text=${whatsappMsg}` : "";
 
+    // The 3D theme stands the product itself on the card, without its background.
+    const is3D = useSiteTheme() === "3d-dynamic";
+    const solid = is3D ? cutoutName(product.imageUrl) : null;
+
     const handleMouseLeave = useCallback(() => {
       setHovered(false);
     }, []);
@@ -205,14 +212,7 @@ export function ProductCard({ product, index = 0, eagerImage = true }: ProductCa
 
     return (
       <>
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.1, margin: "0px 0px -10% 0px" }}
-        transition={{ duration: 0.35, delay: Math.min(index, 6) * 0.04, ease: [0.22, 1, 0.36, 1] }}
-        style={{ perspective: '800px' }}
-        className="h-full"
-      >
+      <div ref={rise} className="h-full" style={{ perspective: "800px" }}>
         <div
           ref={cardRef}
           onMouseEnter={() => { setHovered(true); prefetchDetail(); }}
@@ -237,7 +237,13 @@ export function ProductCard({ product, index = 0, eagerImage = true }: ProductCa
 
           {/* Image */}
           <div className="relative aspect-[4/5] overflow-hidden" style={{ background: '#f9f5f2', aspectRatio: '4/5' }}>
-            <>
+            {solid && (
+              <>
+                <span className="card-stage" aria-hidden="true" />
+                <img src={shouldLoadImage ? cutoutUrl(solid, "small") : undefined} srcSet={shouldLoadImage ? `${cutoutUrl(solid, "small")} 360w, ${cutoutUrl(solid)} 800w` : undefined} sizes="(max-width: 640px) 46vw, 300px" alt={product.name} width={800} height={800} loading="lazy" className="card-solid" />
+              </>
+            )}
+            {!solid && <>
               {!imgLoaded && (
                 <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-gray-100 to-gray-200" aria-hidden="true" />
               )}
@@ -247,7 +253,6 @@ export function ProductCard({ product, index = 0, eagerImage = true }: ProductCa
                   width={400}
                   height={500}
                   loading={eagerImage && index === 0 ? "eager" : "lazy"}
-                  decoding="async"
                   fetchPriority={eagerImage && index === 0 ? "high" : "auto"}
                   onLoad={() => setImgLoaded(true)}
                   onError={e => {
@@ -262,7 +267,7 @@ export function ProductCard({ product, index = 0, eagerImage = true }: ProductCa
                     transition: 'transform 0.6s cubic-bezier(0.22,1,0.36,1), opacity 0.25s ease',
                   }}
                 />
-            </>
+            </>}
 
             {/* Discount / Stock Badges */}
             <div className="absolute top-3 left-3 z-20 flex flex-col gap-1.5 pointer-events-none">
@@ -453,7 +458,7 @@ export function ProductCard({ product, index = 0, eagerImage = true }: ProductCa
             )}
           </div>
         </div>
-      </motion.div>
+      </div>
 
       <QuickViewModal
         product={quickViewOpen ? product : null}

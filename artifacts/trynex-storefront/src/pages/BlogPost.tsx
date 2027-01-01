@@ -278,7 +278,7 @@ function AuthorCard({ author, bio, avatarUrl }: { author: string; bio?: string; 
     <div className="rounded-3xl p-6 sm:p-8 flex gap-6 items-start"
       style={{ background: "rgba(232,93,4,0.04)", border: "1px solid rgba(232,93,4,0.12)" }}>
       {avatarUrl ? (
-        <img src={avatarUrl} alt={author} width={64} height={64} loading="lazy" decoding="async" className="w-16 h-16 rounded-2xl object-cover flex-shrink-0" />
+        <img src={avatarUrl} alt={author} width={64} height={64} loading="lazy" className="w-16 h-16 rounded-2xl object-cover flex-shrink-0" />
       ) : (
         <div className="w-16 h-16 rounded-2xl flex items-center justify-center flex-shrink-0 text-2xl font-black text-white"
           style={{ background: "linear-gradient(135deg, var(--color-primary, #E85D04), var(--color-primary-medium, #FB8500))" }}>
@@ -380,13 +380,13 @@ export default function BlogPost() {
     <div className="min-h-screen flex flex-col bg-white">
       <SEOHead title="Post Not Found" noindex />
       <Navbar />
-      <div className="flex-1 flex flex-col items-center justify-center gap-6 px-4 py-20">
+      <div className="flex-1 flex flex-col items-center justify-center gap-6 px-4 pb-20 pt-header-lg">
         <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-center">
           <div className="w-20 h-20 rounded-3xl flex items-center justify-center text-4xl mx-auto mb-6"
             style={{ background: "rgba(232,93,4,0.06)", border: "1px solid rgba(232,93,4,0.15)" }}>
             📄
           </div>
-          <h2 className="text-4xl font-black font-display tracking-tighter mb-3 text-gray-900">Post Not Found</h2>
+          <h1 className="text-4xl font-black font-display tracking-tighter mb-3 text-gray-900">Post Not Found</h1>
           <p className="text-gray-400 mb-8">This blog post may have been removed or is not yet published.</p>
           <Link href="/blog"
             className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl font-bold text-white"
@@ -521,7 +521,7 @@ export default function BlogPost() {
               >
                 <div className="flex items-center gap-2">
                   {post.authorAvatarUrl ? (
-                    <img src={post.authorAvatarUrl} alt={post.author} width={32} height={32} loading="lazy" decoding="async" className="w-8 h-8 rounded-full object-cover" />
+                    <img src={post.authorAvatarUrl} alt={post.author} width={32} height={32} loading="lazy" className="w-8 h-8 rounded-full object-cover" />
                   ) : (
                     <div className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-black text-white"
                       style={{ background: "linear-gradient(135deg, var(--color-primary, #E85D04), var(--color-primary-medium, #FB8500))" }}>

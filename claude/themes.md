@@ -4,8 +4,8 @@ The look of the shop is chosen in **Admin > Content > Theme**. Two themes exist:
 
 | Id | Name | What it is |
 | --- | --- | --- |
-| `general` | General | The design that was live on 2026-12-31. The default. |
-| `3d-dynamic` | 3D Dynamic | Real-time 3D studio behind every page. **Never switched on by code; only the owner does that.** |
+| `general` | General | The homepage of 2026-12-30 (commit `c965313`) with better hero cards, a round product table and a sliding hamper row. The default. |
+| `3d-dynamic` | 3D Dynamic | A dark, lit 3D stage at the top of every page, drawn from our own product photos. **Never switched on by code; only the owner does that.** |
 
 ## How a saved theme reaches the site
 
@@ -16,19 +16,32 @@ The look of the shop is chosen in **Admin > Content > Theme**. Two themes exist:
 
 Preview without saving: open the site with `?preview_theme=3d-dynamic`. It stays in that one tab; `End preview` or `?preview_theme=off` ends it.
 
-## Backup of the General design
+## Backups (never delete)
 
-- Exact code before themes existed: commit `84c0d1400792f1ca7061fbf22fba0aaf6a41243a` (pull request 175) on `main`.
-- To go back to General: choose General in the admin panel. No deployment is needed.
-- To see or restore the old code: `git checkout 84c0d140 -- <path>` on a new branch.
-- Keep General's own components (`TypewriterHero`, `GiftStories`, `LiveMaker`) working; 3D Dynamic also uses them when 3D fails.
+| What | Where |
+| --- | --- |
+| The site before the homepage redesign ("yesterday") | commit `c9653131` on `main` (pull request 173) |
+| The redesigned homepage, before themes | commit `bc5feadf` (pull request 174) |
+| Last code before themes | commit `84c0d140` (pull request 175) |
+
+These commits are part of `main`, so they stay as long as nobody rewrites its history. (Claude may not push tags. The owner can add one on GitHub: Releases > Draft a new release > choose the commit.)
+
+To bring something back: new branch from `main`, then `git checkout <commit> -- <path>`, test, pull request. Never rewrite `main`.
+To switch the look only: Admin > Theme. No deployment is needed.
+
+## Shared parts (both themes)
+
+- `src/components/three/`: `wheel.ts` where a card stands, `useWheel.ts` drag, swipe, arrow keys and turning, `WheelControls.tsx` buttons. The component that calls `useWheel` must render its stage at once; wait for data in a parent.
+- `public/cutouts/`: products without background. `large` on top level, `small/` 360 px, `depth/` a depth map. Listed in `src/data/cutouts.ts`. A product without a cut-out simply shows its photo.
+- `src/lib/image-fallback.ts`: when a photo fails, our own small copy comes first and the placeholder last.
 
 ## Files of 3D Dynamic (`artifacts/trynex-storefront/src/themes/three-d/`)
 
-- `scenes.ts` which object stands where on which page; `objects.ts` the 3D objects, built from the real garment photos in `public/images/maker/`.
-- `world.ts` the canvas behind all pages. It animates on the homepage and otherwise draws only on scroll, pointer or page change. Slow devices get fewer pixels, then no shadows.
-- `Hero3D.tsx`, `MakerStage.tsx`, `GiftRing.tsx` homepage parts; `theme.css` cards, buttons, sections.
-- No 3D support or data-saver: a photo version. Reduced motion: one still frame. Checkout and the Design Studio have no objects.
+- `depth.ts` draws a product photo with its depth map in WebGL2. No model files and no 3D library.
+- `cast.ts` which products stand on which page. Every name needs a cut-out and a depth map; a test checks it.
+- `StageRing.tsx` a turning row of products, `Turntable.tsx` one product that turns under the finger, `Hero3D.tsx`, `PageStage.tsx`, `StudioStage.tsx`, `theme.css`.
+- `../PageIntro.tsx`: a page has `<PageIntro stage="…" title="…" />` for 3D Dynamic and its old heading inside `<GeneralOnly>`. `header` is for pages whose content starts under the menu; `slim` is the low version.
+- It draws only while it is on screen. Without WebGL2, in data-saver mode or after a lost context, the same photos stand there without 3D. Reduced motion stops all turning. Checkout and the Design Studio have no stage.
 
 ## Adding a theme
 

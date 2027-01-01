@@ -1,3 +1,4 @@
+import { GeneralOnly, PageIntro } from "@/themes/PageIntro";
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { Navbar } from "@/components/layout/Navbar";
@@ -202,17 +203,18 @@ export default function Wishlist() {
     <div className="min-h-screen flex flex-col bg-gray-50">
       <SEOHead title="My Wishlist" description="Your saved items at Trynext Lifestyle." noindex />
       <Navbar />
-      <main className="flex-1 pt-header pb-20">
+      <main className="flex-1 pt-header-lg pb-20">
+        <PageIntro stage="cap" slim title={`Saved items (${items.length})`} text="Everything you tapped the heart on." />
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
 
-          <div className="mb-10">
+          <GeneralOnly><div className="mb-10">
             <span className="section-eyebrow mb-4">
               <Heart className="w-3 h-3" /> My Wishlist
             </span>
             <h1 className="text-4xl font-black font-display tracking-tight text-gray-900 mt-3">
               Saved Items <span className="text-gray-400 font-normal">({items.length})</span>
             </h1>
-          </div>
+          </div></GeneralOnly>
 
           {items.length === 0 ? (
             <>
@@ -258,7 +260,7 @@ export default function Wishlist() {
                   >
                     <div className="relative aspect-[4/5] overflow-hidden bg-gray-50">
                       {item.imageUrl ? (
-                        <img src={resolveCardImageUrl(item.imageUrl)} alt={item.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async" width="300" height="300" onError={(e) => { (e.currentTarget as HTMLImageElement).src = "/images/product-placeholder.svg"; }} />
+                        <img src={resolveCardImageUrl(item.imageUrl)} alt={item.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" width="300" height="300" onError={(e) => { (e.currentTarget as HTMLImageElement).src = "/images/product-placeholder.svg"; }} />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-4xl">🛍️</div>
                       )}

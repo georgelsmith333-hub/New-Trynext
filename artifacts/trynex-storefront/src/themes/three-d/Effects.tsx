@@ -1,16 +1,29 @@
-import { useEffect, useRef } from "react";
-import { useLocation } from "wouter";
-import { sceneFor } from "./scenes";
-import { stage } from "./bus";
-import { canDraw3D, isLightDevice, wantsStill } from "./support";
+import { useEffect } from "react";
 import "./theme.css";
 
 const DEEP = ".product-card-3d, .bento-card, .depth-card";
 
-/** One listener tilts whichever card is under the mouse. */
-function useCardDepth() {
+/** Touch screens have no mouse, so products turn with the page: -1 at the bottom of the screen, 1 at the top. */
+function turnWithPage(): () => void {
+  let frame = 0;
+  const turn = () => {
+    frame = 0;
+    const height = window.innerHeight;
+    const seen = [...document.querySelectorAll<HTMLElement>(".card-solid")].map((photo) => ({ photo, rect: (photo.parentElement ?? photo).getBoundingClientRect() })).filter(({ rect }) => rect.bottom > -40 && rect.top < height + 40);
+    for (const { photo, rect } of seen) photo.style.setProperty("--turn", Math.max(-1, Math.min(1, 1 - (rect.top + rect.height / 2) / (height / 2))).toFixed(3));
+  };
+  const ask = () => { if (!frame) frame = requestAnimationFrame(turn); };
+  ask();
+  window.addEventListener("scroll", ask, { passive: true });
+  window.addEventListener("resize", ask);
+  return () => { window.removeEventListener("scroll", ask); window.removeEventListener("resize", ask); cancelAnimationFrame(frame); };
+}
+
+/** The 3D Dynamic theme's shared layer: one listener tilts whichever card is under the mouse. */
+export default function Effects() {
   useEffect(() => {
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches || wantsStill()) return;
+    if (window.matchMedia("(hover: none) and (prefers-reduced-motion: no-preference)").matches) return turnWithPage();
+    if (!window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return;
     let card: HTMLElement | null = null, frame = 0, x = 0, y = 0;
     const clear = () => { card?.style.setProperty("--rx", "0"); card?.style.setProperty("--ry", "0"); card?.removeAttribute("data-lifted"); card = null; };
     const apply = () => {
@@ -34,35 +47,5 @@ function useCardDepth() {
     document.addEventListener("pointerleave", clear);
     return () => { document.removeEventListener("pointermove", move); document.removeEventListener("pointerleave", clear); cancelAnimationFrame(frame); clear(); };
   }, []);
-}
-
-/** The 3D Dynamic theme's shared layer: the studio backdrop, its canvas and card depth. */
-export default function Effects() {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const [path] = useLocation();
-  const pathRef = useRef(path);
-  pathRef.current = path;
-  useCardDepth();
-
-  useEffect(() => {
-    let cancelled = false;
-    if (!canDraw3D()) { document.documentElement.dataset.stage = "flat"; return () => { delete document.documentElement.dataset.stage; }; }
-    // Text and pictures first; the 3D code follows.
-    void import("./world").then(({ createWorld }) => {
-      if (cancelled || !canvas.current) return;
-      stage.world = createWorld(canvas.current, { still: wantsStill(), light: isLightDevice() });
-      stage.world.setPaused(stage.paused);
-      stage.world.show(sceneFor(pathRef.current));
-      document.documentElement.dataset.stage = "live";
-    }).catch(() => { document.documentElement.dataset.stage = "flat"; });
-    return () => { cancelled = true; stage.world?.dispose(); stage.world = null; delete document.documentElement.dataset.stage; };
-  }, []);
-
-  useEffect(() => { stage.world?.show(sceneFor(path)); }, [path]);
-
-  return (
-    <div className="stage-backdrop" data-scene={sceneFor(path).id} aria-hidden="true">
-      <canvas ref={canvas} className="stage-canvas" />
-    </div>
-  );
+  return null;
 }

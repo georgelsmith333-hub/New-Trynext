@@ -98,7 +98,6 @@ export function StickyAddToCart({
             height={44}
             className="w-11 h-11 rounded-lg object-cover border border-gray-200 shrink-0"
             loading="lazy"
-            decoding="async"
             onError={e => { e.currentTarget.style.display = "none"; }}
           />
         ) : (

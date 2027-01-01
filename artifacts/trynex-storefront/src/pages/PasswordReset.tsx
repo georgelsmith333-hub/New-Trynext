@@ -1,3 +1,4 @@
+import { GeneralOnly, PageIntro } from "@/themes/PageIntro";
 import { waNumber } from "@/lib/whatsapp";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "wouter";
@@ -30,9 +31,10 @@ function Shell({ title, intro, children }: { title: string; intro?: string; chil
     <div className="flex min-h-screen flex-col bg-gray-50">
       <SEOHead title={title} description="Reset the password of your Trynext account" noindex />
       <Navbar />
-      <main className="flex flex-1 items-center justify-center px-4 pb-20 pt-header">
+      <PageIntro header stage="mug" slim title={title} text={intro} />
+      <main className="flex flex-1 items-center justify-center px-4 pb-20 pt-header-lg">
         <div className="w-full max-w-md rounded-2xl border border-gray-100 bg-white p-6 shadow-lg sm:p-8">
-          <h1 className="font-display text-3xl font-black text-gray-900">{title}</h1>
+          <GeneralOnly><h1 className="font-display text-3xl font-black text-gray-900">{title}</h1></GeneralOnly>
           {intro && <p className="mt-2 text-sm leading-6 text-gray-600">{intro}</p>}
           {children}
         </div>

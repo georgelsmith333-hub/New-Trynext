@@ -1,3 +1,4 @@
+import { GeneralOnly, PageIntro } from "@/themes/PageIntro";
 import { resolveImageUrl } from "@/lib/utils";
 import { Link } from "wouter";
 import { Navbar } from "@/components/layout/Navbar";
@@ -19,6 +20,7 @@ export default function NotFound() {
       <SEOHead title="Page Not Found | Trynext Lifestyle" noindex />
       <Navbar />
       <main className="flex-1 pt-header pb-24">
+        <PageIntro stage="hoodie" slim title="This page is not here" text="It was moved, or the link has a mistake in it. Your design is still waiting." />
         <div className="max-w-4xl mx-auto px-4 sm:px-6">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -28,10 +30,10 @@ export default function NotFound() {
             <div className="w-24 h-24 rounded-3xl bg-orange-50 flex items-center justify-center mx-auto mb-6 border border-orange-100">
               <Search className="w-12 h-12 text-orange-400" aria-hidden="true" />
             </div>
-            <h1 className="text-7xl font-black font-display tracking-tighter text-gray-900 mb-3">
+            <GeneralOnly><h1 className="text-7xl font-black font-display tracking-tighter text-gray-900 mb-3">
               404
-            </h1>
-            <p className="text-2xl font-bold text-gray-600 mb-2">Page Not Found</p>
+            </h1></GeneralOnly>
+            <GeneralOnly><p className="text-2xl font-bold text-gray-600 mb-2">Page Not Found</p></GeneralOnly>
             <p className="text-gray-400 mb-10 leading-relaxed max-w-sm mx-auto">
               The page you're looking for doesn't exist or has been moved. Let's get you back on track.
             </p>
@@ -76,7 +78,7 @@ export default function NotFound() {
               </div>
               <Link
                 href="/products"
-                className="flex items-center gap-2 text-sm font-bold text-orange-500 hover:text-orange-600 transition-colors group"
+                className="flex min-h-11 items-center gap-2 text-sm font-bold text-orange-700 hover:text-orange-600 transition-colors group"
               >
                 View All <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
               </Link>

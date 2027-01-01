@@ -9,14 +9,17 @@ import { ProductDetailSkeleton } from "@/components/ui/skeleton";
 import { useGetProduct, useListProducts, getListProductsQueryKey } from "@workspace/api-client-react";
 import { ProductCard } from "@/components/ProductCard";
 import { FACTS, RETURN_DAYS } from "@/content/businessFacts";
-import { formatPrice, cn, getApiUrl, resolveImageUrl } from "@/lib/utils";
+import { formatPrice, cn, getApiUrl, resolveCardImageUrl, resolveImageUrl } from "@/lib/utils";
 import {
   getCustomerProductColors,
   getCustomerProductImage,
   getCustomerProductVariants,
   isWaterBottleProduct,
 } from "@/lib/product-options";
-import { useState, useEffect, useMemo } from "react";
+import { lazy, Suspense, useState, useEffect, useMemo } from "react";
+import { cutoutName } from "@/data/cutouts";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { useSiteTheme } from "@/themes/SiteTheme";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCartActions } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
@@ -36,6 +39,8 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useRef, useCallback } from "react";
+
+const Turntable = lazy(() => import("@/themes/three-d/Turntable"));
 
 const COLOR_MAP: Record<string, string> = {
   'Black': '#1a1a1a', 'White': '#f0f0f0', 'Grey': '#6b7280', 'Gray': '#6b7280',
@@ -392,6 +397,8 @@ export default function ProductDetail() {
   const [uploadingImage, setUploadingImage] = useState(false);
   const [addedToBag, setAddedToBag] = useState(false);
   const [activeImage, setActiveImage] = useState<string>("");
+  const is3D = useSiteTheme() === "3d-dynamic";
+  const isWide = !useIsMobile();
   const [showSizeGuide, setShowSizeGuide] = useState(false);
   const [sizeShake, setSizeShake] = useState(0);
   const [colorShake, setColorShake] = useState(0);
@@ -478,12 +485,12 @@ export default function ProductDetail() {
   const NotFound = (
     <div className="min-h-screen flex flex-col bg-gray-50">
       <Navbar />
-      <div className="flex-1 flex flex-col items-center justify-center gap-6 px-4 py-20">
+      <div className="flex-1 flex flex-col items-center justify-center gap-6 px-4 pb-20 pt-header-lg">
           <div className="text-center">
           <div className="w-20 h-20 rounded-2xl bg-gray-100 flex items-center justify-center mx-auto mb-4">
             <Search className="w-10 h-10 text-gray-400" />
           </div>
-          <h2 className="text-4xl font-black font-display tracking-tight text-gray-900 mb-3">Product Not Found</h2>
+          <h1 className="text-4xl font-black font-display tracking-tight text-gray-900 mb-3">Product Not Found</h1>
           <p className="text-gray-500 mb-8 max-w-sm mx-auto">This product may have been removed or the link is incorrect.</p>
            <Link href="/products" className="btn-primary inline-flex" data-testid="link-browse-products">
             <ArrowLeft className="w-5 h-5" /> Browse All Products
@@ -643,6 +650,8 @@ export default function ProductDetail() {
     : 0;
 
   const displayImage = activeImage || customerProductImage || "";
+  // The 3D theme lets the product turn, as long as its own first photo is chosen.
+  const solid = is3D && (!activeImage || activeImage === customerProductImage) ? cutoutName(customerProductImage) : null;
   const wishlisted = isWishlisted(product.id);
   const itemPrice = selectedProductPrice + (customNote || customImages.length > 0 ? variantCustomizationFee : 0);
   const advanceAmount = Math.round(itemPrice * 0.25);
@@ -744,12 +753,12 @@ export default function ProductDetail() {
       />
       <Navbar />
 
-      <main className="flex-1 pt-header pb-20">
+      <main className="flex-1 pt-header-lg pb-20">
         <div className="container-wide mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
           <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-400 mb-4 sm:mb-8 font-medium">
-            <Link href="/" className="hover:text-orange-600 transition-colors">Home</Link>
+            <Link href="/" className="-my-3 inline-flex min-h-11 items-center hover:text-orange-600 transition-colors">Home</Link>
             <span>/</span>
-            <Link href="/products" className="hover:text-orange-600 transition-colors">Shop</Link>
+            <Link href="/products" className="-my-3 inline-flex min-h-11 items-center hover:text-orange-600 transition-colors">Shop</Link>
             <span>/</span>
             <span className="text-gray-700 line-clamp-1">{product.name}</span>
           </div>
@@ -763,6 +772,7 @@ export default function ProductDetail() {
                  className="relative aspect-square rounded-3xl overflow-hidden bg-white border border-gray-100 shadow-sm group cursor-zoom-in hidden md:block"
                  aria-label={`${product.name} product image`}
                 layoutId={`product-image-${product.id}`}
+                style={{ background: `#fff url("${resolveCardImageUrl(displayImage)}") center / cover` }}
                 onMouseEnter={() => setZoomActive(true)}
                 onMouseLeave={() => setZoomActive(false)}
                 onMouseMove={handleImageMouseMove}
@@ -771,15 +781,10 @@ export default function ProductDetail() {
                   <img
                     src={resolveImageUrl(displayImage)}
                     alt={`${product.name} — Trynext Lifestyle`}
-                    onError={(event) => {
-                      event.currentTarget.onerror = null;
-                      event.currentTarget.src = "/images/product-placeholder.svg";
-                    }}
                     className="w-full h-full object-cover transition-transform duration-300"
                     width={800}
                     height={800}
                     fetchPriority="high"
-                    decoding="async"
                     style={zoomActive ? {
                       transform: 'scale(2)',
                       transformOrigin: `${zoomPos.x}% ${zoomPos.y}%`,
@@ -790,8 +795,9 @@ export default function ProductDetail() {
                     <ShoppingBag className="w-24 h-24 text-orange-300" />
                   </div>
                 )}
+                {solid && isWide && <Suspense fallback={null}><Turntable photo={solid} name={product.name} /></Suspense>}
                 {discount > 0 && (
-                  <div className="absolute top-4 left-4 px-3 py-1.5 rounded-xl font-black text-white text-sm pointer-events-none"
+                  <div className="absolute top-4 left-4 z-10 px-3 py-1.5 rounded-xl font-black text-white text-sm pointer-events-none"
                     style={{ background: 'linear-gradient(135deg, #E85D04, #FB8500)' }}>
                     -{discount}% OFF
                   </div>
@@ -857,6 +863,7 @@ export default function ProductDetail() {
                   <motion.div
                     className="relative aspect-square rounded-3xl overflow-hidden bg-white border border-gray-100 shadow-sm md:hidden touch-pan-y select-none"
                     layoutId={`product-image-mobile-${product.id}`}
+                    style={{ background: `#fff url("${resolveCardImageUrl(displayImage)}") center / cover` }}
                     onTouchStart={onTouchStart}
                     onTouchEnd={onTouchEnd}
                   >
@@ -864,10 +871,6 @@ export default function ProductDetail() {
                       <img
                         src={resolveImageUrl(displayImage)}
                         alt={product.name}
-                        onError={(event) => {
-                          event.currentTarget.onerror = null;
-                          event.currentTarget.src = "/images/product-placeholder.svg";
-                        }}
                         className="w-full h-full object-cover pointer-events-none"
                         width="600"
                         height="600"
@@ -879,8 +882,9 @@ export default function ProductDetail() {
                         <ShoppingBag className="w-24 h-24 text-orange-300" />
                       </div>
                     )}
+                    {solid && !isWide && <Suspense fallback={null}><Turntable photo={solid} name={product.name} /></Suspense>}
                     {discount > 0 && (
-                      <div className="absolute top-4 left-4 px-3 py-1.5 rounded-xl font-black text-white text-sm"
+                      <div className="absolute top-4 left-4 z-10 px-3 py-1.5 rounded-xl font-black text-white text-sm"
                         style={{ background: 'linear-gradient(135deg, #E85D04, #FB8500)' }}>
                         -{discount}% OFF
                       </div>
@@ -937,10 +941,6 @@ export default function ProductDetail() {
                       <img
                         src={resolveImageUrl(img)}
                         alt={`${product.name} thumb ${i + 1}`}
-                        onError={(event) => {
-                          event.currentTarget.onerror = null;
-                          event.currentTarget.src = "/images/product-placeholder.svg";
-                        }}
                         className="w-full h-full object-cover"
                         loading="lazy"
                       />
@@ -1114,7 +1114,7 @@ export default function ProductDetail() {
                        aria-controls="size-guide-panel"
                        data-testid="button-size-guide"
                       onClick={() => setShowSizeGuide(!showSizeGuide)}
-                      className="flex items-center gap-1.5 text-xs font-bold text-orange-600 hover:text-orange-700 transition-colors"
+                      className="-my-3 flex min-h-11 items-center gap-1.5 text-xs font-bold text-orange-700 hover:text-orange-800 transition-colors"
                     >
                       <Ruler className="w-3.5 h-3.5" /> Size Guide
                     </button>
@@ -1614,7 +1614,7 @@ export default function ProductDetail() {
                 <div className="relative flex flex-col items-center gap-2 w-28">
                   <div className="w-28 h-28 rounded-2xl overflow-hidden border-2 border-orange-400 shadow-md">
                     {customerProductImage || product.imageUrl ? (
-                      <img src={resolveImageUrl(customerProductImage || product.imageUrl)} alt={product.name} className="w-full h-full object-cover" loading="eager" decoding="async" width={900} height={900} onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = "/images/product-placeholder.svg"; }} />
+                      <img src={resolveImageUrl(customerProductImage || product.imageUrl)} alt={product.name} className="w-full h-full object-cover" loading="eager" width={900} height={900} />
                     ) : (
                       <div className="w-full h-full bg-orange-50 flex items-center justify-center">
                         <ShoppingCart className="w-8 h-8 text-orange-300" />

@@ -1,4 +1,5 @@
-import { resolveImageUrl } from "@/lib/utils";
+import { GeneralOnly, PageIntro } from "@/themes/PageIntro";
+import { resolveCardImageUrl } from "@/lib/utils";
 import { useEffect, useState, useMemo } from "react";
 import { useLocation } from "wouter";
 import { Navbar } from "@/components/layout/Navbar";
@@ -109,8 +110,9 @@ export default function HamperBuilder() {
       <Navbar />
 
       <main className="flex-1 pt-header pb-32">
+        <PageIntro stage="gift" slim title="Build your own hamper" text={`Choose at least ${MIN_ITEMS} things. The 5% bundle discount comes off by itself.`} />
         <div className="container-wide mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center pt-6 pb-8">
+          <GeneralOnly><div className="text-center pt-6 pb-8">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full mb-4"
               style={{ background: 'rgba(232,93,4,0.08)', border: '1px solid rgba(232,93,4,0.2)' }}>
               <Package className="w-3.5 h-3.5 text-orange-500" />
@@ -120,7 +122,7 @@ export default function HamperBuilder() {
               Pick your perfect hamper
             </h1>
             <p className="text-gray-500">Choose at least {MIN_ITEMS} items — 5% bundle discount applied automatically.</p>
-          </div>
+          </div></GeneralOnly>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             {/* Products */}
@@ -145,7 +147,7 @@ export default function HamperBuilder() {
                       >
                         <div className="aspect-square bg-gray-50 overflow-hidden relative">
                           {p.imageUrl ? (
-                            <img src={resolveImageUrl(p.imageUrl)} alt={p.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                            <img src={resolveCardImageUrl(p.imageUrl)} alt={p.name} loading="lazy" className="w-full h-full object-cover" />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center"><Gift className="w-10 h-10 text-gray-300" /></div>
                           )}
@@ -162,14 +164,14 @@ export default function HamperBuilder() {
                             <button
                               onClick={() => change(p.id, -1)}
                               disabled={q === 0}
-                              className="w-7 h-7 rounded-lg bg-gray-100 hover:bg-gray-200 disabled:opacity-30 flex items-center justify-center"
+                              className="w-10 h-10 rounded-xl bg-gray-100 hover:bg-gray-200 disabled:opacity-30 flex items-center justify-center"
                             >
                               <Minus className="w-3.5 h-3.5" />
                             </button>
                             <span className="font-black text-sm text-gray-900 min-w-[1.5rem] text-center">{q}</span>
                             <button
                               onClick={() => change(p.id, 1)}
-                              className="w-7 h-7 rounded-lg bg-orange-500 hover:bg-orange-600 text-white flex items-center justify-center"
+                              className="w-10 h-10 rounded-xl bg-orange-500 hover:bg-orange-600 text-white flex items-center justify-center"
                             >
                               <Plus className="w-3.5 h-3.5" />
                             </button>
@@ -205,7 +207,7 @@ export default function HamperBuilder() {
                           className="flex items-center gap-3 p-2 rounded-xl bg-gray-50"
                         >
                           <div className="w-10 h-10 rounded-lg bg-white overflow-hidden shrink-0">
-                            {p.imageUrl && <img src={resolveImageUrl(p.imageUrl)} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />}
+                            {p.imageUrl && <img src={resolveCardImageUrl(p.imageUrl)} alt="" loading="lazy" className="w-full h-full object-cover" />}
                           </div>
                           <div className="flex-1 min-w-0">
                             <p className="text-xs font-bold text-gray-900 truncate">{p.name}</p>
