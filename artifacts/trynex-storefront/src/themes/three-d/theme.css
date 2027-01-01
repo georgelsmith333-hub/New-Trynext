@@ -17,7 +17,7 @@
 
   /* The menu stays readable on every backdrop. */
   header.fixed, nav.fixed { background: rgb(255 255 255 / 0.96) !important; }
-  main.pt-header > .bg-white:first-child, main.pt-header > .border-b { background: transparent !important; border-color: transparent !important; }
+  main.pt-header > .bg-white:first-child, main.pt-header > h1.sr-only + .bg-white, main.pt-header > .border-b { background: transparent !important; border-color: transparent !important; }
 
   /* Pale grey is too weak on the warm backdrop. */
   main.pt-header .text-gray-400:not([class*="bg-gray-9"] *) { color: #6f5a4c; }
