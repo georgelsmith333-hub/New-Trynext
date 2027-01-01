@@ -646,4 +646,4 @@ does not mean production was changed or verified.
 ## 2027-01-01 beauty pack photos
 
 - [x] 27 more real pack photos added from Open Beauty Facts (111 of 123 items); three names corrected to match the pack shown.
-- [ ] Twelve items still have no openly licensed photo (list in `claude/claude dec 31 updates.md`); owner to upload photos in Admin > Beauty & Hamper Prices. Never use another variant or a drawn pack.
+- [x] The last twelve use official photos from the brands' own sites, chosen by the owner (`BRAND_PHOTOS` in `beautyProducts.ts`, credited per item). Remove one if its brand asks. Never use another variant or a drawn pack.

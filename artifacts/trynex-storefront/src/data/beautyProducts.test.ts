@@ -34,12 +34,12 @@ describe("gift hamper ideas", () => {
 });
 
 describe("pictures", () => {
-  it("shows only real pack photos that exist, for at least fifty products", () => {
+  it("shows only real pack photos that exist, for every product", () => {
     const pictured = BEAUTY_PRODUCTS.filter((item) => item.imageUrl);
-    expect(pictured.length).toBeGreaterThanOrEqual(50);
+    expect(pictured.length).toBe(BEAUTY_PRODUCTS.length);
     for (const item of pictured) {
       expect(existsSync(`public${item.imageUrl}`), item.slug).toBe(true);
-      expect(item.photoSource, item.slug).toMatch(/^\d{8,14}$/);
+      expect(item.photoSource, item.slug).toMatch(/^(\d{8,14}|https:\/\/\S+)$/);
     }
   });
   it("has a photo for every hamper", () => {
