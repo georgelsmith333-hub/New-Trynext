@@ -23,6 +23,7 @@ import { ScrollProgressBar } from "@/components/ScrollProgressBar";
 import { SocialAuthLoader } from "@/components/SocialAuthLoader";
 import { FlashSaleBar } from "@/components/FlashSaleBar";
 import { ExitIntentPopup } from "@/components/ExitIntentPopup";
+import { SiteThemeLayer } from "@/themes/SiteTheme";
 import { useUtmCapture } from "@/hooks/useUtm";
 import { Loader } from "@/components/ui/Loader";
 import { AppErrorBoundary } from "@/components/AppErrorBoundary";
@@ -112,6 +113,7 @@ const AdminNewsletter         = lazyWithRetry(() => import("./pages/admin/AdminN
 const AdminDatabaseCluster    = lazyWithRetry(() => import("./pages/admin/AdminDatabaseCluster"));
 const AdminLiveHealth         = lazyWithRetry(() => import("./pages/admin/AdminLiveHealth"));
 const AdminPageBuilder      = lazyWithRetry(() => import("./pages/admin/AdminPageBuilder"));
+const AdminTheme          = lazyWithRetry(() => import("./pages/admin/AdminTheme"));
 const AdminMockups          = lazyWithRetry(() => import("./pages/admin/AdminMockups"));
 const AdminAIDeveloper      = lazyWithRetry(() => import("./pages/admin/AdminAIDeveloper"));
 const AdminRoles            = lazyWithRetry(() => import("./pages/admin/AdminRoles"));
@@ -249,6 +251,7 @@ function Router() {
             <Route path="/admin/db-cluster"    component={AdminDatabaseCluster} />
             <Route path="/admin/live-health"   component={AdminLiveHealth} />
             <Route path="/admin/page-builder"  component={AdminPageBuilder} />
+            <Route path="/admin/theme"         component={AdminTheme} />
             <Route path="/admin/mockups"       component={AdminMockups} />
             <Route path="/admin/ai-developer" component={AdminAIDeveloper} />
             <Route path="/admin/roles"        component={AdminRoles} />
@@ -375,6 +378,7 @@ function App() {
               <ScrollProvider>
                 <AppInner />
                 <StorefrontMotionScope />
+                <SiteThemeLayer />
                 <ScrollProgressBar />
                 <CaptureReferralCode />
                 <TrackingPixels />

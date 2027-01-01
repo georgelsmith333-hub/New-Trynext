@@ -19,9 +19,10 @@ import {
   Users, Flame, Shirt, Coffee, Crown, TrendingUp, Eye
 } from "lucide-react";
 import { motion, useInView } from "framer-motion";
-import React, { useRef, useEffect, useState, useCallback, useMemo } from "react";
+import React, { lazy, Suspense, useRef, useEffect, useState, useCallback, useMemo } from "react";
 import { HomeGuides } from "@/components/home/HomeGuides";
 import { GiftStories } from "@/components/home/GiftStories";
+import { useSiteTheme } from "@/themes/SiteTheme";
 import { LiveMaker } from "@/components/home/LiveMaker";
 import { ProductShowcase } from "@/components/home/ProductShowcase";
 import { OccasionBento } from "@/components/home/OccasionBento";
@@ -30,6 +31,9 @@ import {
   defaultHomeLayout, parseHomeLayout, HOME_SECTION_PADDING_CLASS,
   type HomeSectionSettings, type HomeSectionType,
 } from "@/lib/homepageLayout";
+
+const Hero3D = lazy(() => import("@/themes/three-d/Hero3D"));
+const GiftRing = lazy(() => import("@/themes/three-d/GiftRing"));
 
 const MARQUEE_ITEMS = [
   "PREMIUM QUALITY", "CUSTOM DESIGNS", "FAST DELIVERY", "MADE IN BANGLADESH",
@@ -434,6 +438,7 @@ export default function Home() {
   const howItWorksRef = useRef<HTMLDivElement>(null);
   const howItWorksInView = useInView(howItWorksRef, { once: true, margin: "-80px" });
   const settings = useSiteSettings();
+  const is3D = useSiteTheme() === "3d-dynamic";
 
   const testimonials = dynamicTestimonials.map(t => ({
     name: t.name,
@@ -571,7 +576,9 @@ export default function Home() {
       <SpinWheel autoOpen forceOpen={spinWheelOpen} onClose={() => setSpinWheelOpen(false)} />
 
       {renderHomeSections({
-        hero: () => <TypewriterHero />,
+        hero: () => is3D
+          ? <ErrorBoundary section="hero" fallback={<TypewriterHero />}><Suspense fallback={<div className="min-h-[100svh]" />}><Hero3D /></Suspense></ErrorBoundary>
+          : <TypewriterHero />,
         /* MARQUEE TICKER */
         announcement: () => (<section className="py-4 overflow-hidden border-y border-orange-100"
         style={{ background: 'linear-gradient(135deg, #FFF4EA, #FFF8F2)' }}>
@@ -925,7 +932,9 @@ export default function Home() {
         ),
         /* DESIGN STUDIO CTA BANNER */
         "studio-cta": (c) => <LiveMaker title={c.title} />,
-        gifts: () => <GiftStories />,
+        gifts: () => is3D
+          ? <ErrorBoundary section="gift hampers" fallback={<GiftStories />}><Suspense fallback={<div className="min-h-[40rem]" />}><GiftRing /></Suspense></ErrorBoundary>
+          : <GiftStories />,
         /* KEYWORD LANDING PAGE CARDS - Most Popular Custom Products */
         "popular-products": (c) => <OccasionBento title={c.title} />,
         /* STATS BAR */

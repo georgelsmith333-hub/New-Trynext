@@ -19,6 +19,7 @@
  * closed with a truthful JSON error instead of pinning traffic to a dead host.
  */
 
+import { settingsCacheKey } from "../_theme";
 import {
   REQUEST_TIMEOUT_MS,
   READ_TOTAL_BUDGET_MS,
@@ -117,6 +118,8 @@ const EDGE_FRESH_MS = 60_000;
  * United States. Checkout always re-checks price and stock on the server.
  */
 const EDGE_KEEP_SECONDS = 6 * 60 * 60;
+/** Settings hold the chosen theme and offers, so an old copy of them is dropped much sooner. */
+const SETTINGS_KEEP_MS = 10 * 60_000;
 const STORED_AT_HEADER = "x-trynext-stored-at";
 
 const PUBLIC_CACHE_QUERY_PARAMETERS = new Set([
@@ -279,9 +282,9 @@ async function handle(context: Parameters<PagesFunction<GatewayEnv>>[0], useCach
 
   if (useCache && cacheable && edgeCache) {
     const cached = await edgeCache.match(cacheKey);
-    if (cached) {
+    const age = Date.now() - Number(cached?.headers.get(STORED_AT_HEADER) ?? 0);
+    if (cached && !(path === "settings" && age > SETTINGS_KEEP_MS)) {
       const cachedHeaders = new Headers(cached.headers);
-      const age = Date.now() - Number(cached.headers.get(STORED_AT_HEADER) ?? 0);
       if (age > EDGE_FRESH_MS) context.waitUntil?.(handle(context, false).then(() => undefined, () => undefined));
       cachedHeaders.delete(STORED_AT_HEADER);
       cachedHeaders.set("Cache-Control", publicReadCacheControl(path));
@@ -372,6 +375,10 @@ async function handle(context: Parameters<PagesFunction<GatewayEnv>>[0], useCach
       if (canonicalizedSitemap.changed) {
         responseHeaders.delete("content-length");
         responseHeaders.set("X-Trynext-Sitemap-Canonical", CANONICAL_STOREFRONT_URL);
+      }
+      // Saved settings (theme, offers) show at once in the admin's own region.
+      if (method === "PUT" && path === "settings" && response.ok && edgeCache) {
+        await edgeCache.delete(settingsCacheKey(origin)).catch(() => false);
       }
       const cacheSafeResponse = isPublicCacheResponseSafe(response);
       if (safeRead && publicCacheInputSafe && cacheSafeResponse) {

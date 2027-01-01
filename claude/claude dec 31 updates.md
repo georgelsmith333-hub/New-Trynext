@@ -48,6 +48,10 @@ After an admin edit, the first visitor in a location can see the old data once.
 - Article check on 2026-12-31: 58 articles, 317 to 950 words, no stock AI phrases found, and only policy facts and links repeat between articles.
 - Articles were written for people, with facts checked against the business answers. No tool can prove "100% human", and Google does not ask for that. It asks for useful, honest pages.
 
+## Themes
+
+Admin > Content > Theme now switches the whole shop between General (the current design, still active) and 3D Dynamic. Nothing is switched on automatically. How it works, the backup commit and how to add themes: `claude/themes.md`.
+
 ## 6. Needs the owner
 
 1. Real photos of products and hampers: upload them in the new admin page.

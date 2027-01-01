@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { requireAdmin } from "../middlewares/adminAuth";
 import { logActivity, getAdminId } from "../lib/activityLog";
 import { testEmailConnection } from "../lib/email";
+import { isSiteThemeId, resolveSiteThemeId } from "../lib/siteThemes";
 import { redisCacheGet, redisCacheSet, redisCacheDel } from "../lib/redis";
 
 const router: IRouter = Router();
@@ -75,6 +76,8 @@ const SETTINGS_KEYS = [
   // Blog categories (JSON array stored as string)
   "blogCategories",
   "homepage_layout",
+  // Storefront theme chosen in Admin > Theme
+  "siteTheme",
   // AI Developer system prompt — editable in DB, fallback to hardcoded server default
   "aiSystemPrompt",
   // Per-account preferences
@@ -226,6 +229,7 @@ async function buildSettings(map: Record<string, string | null>) {
     // Hero typewriter phrases — newline-separated string; blank means use frontend defaults
     heroTypewriterPhrases: map["heroTypewriterPhrases"] ?? "",
     homepage_layout: map["homepage_layout"] ?? "[]",
+    siteTheme: resolveSiteThemeId(map["siteTheme"]),
     prodNoticeDismissed: map["prodNoticeDismissed"] ?? "0",
     // NOTE: removeBgApiKey is intentionally NOT included here — it is server-only secret
     // NOTE: metaCapiToken is intentionally NOT included — server-only
@@ -350,6 +354,10 @@ router.get("/admin/studio-settings", requireAdmin, async (req, res) => {
 
 router.put("/settings", requireAdmin, async (req, res) => {
   try {
+    if (req.body.siteTheme !== undefined && !isSiteThemeId(req.body.siteTheme)) {
+      res.status(400).json({ error: "invalid_theme", message: "This theme does not exist." });
+      return;
+    }
     const changedKeys = SETTINGS_KEYS.filter(k => req.body[k] !== undefined);
     const beforeRows = changedKeys.length > 0 ? await db.select().from(settingsTable) : [];
     const beforeMap: Record<string, string | null> = {};
