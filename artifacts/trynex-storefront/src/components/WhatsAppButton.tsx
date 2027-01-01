@@ -1,3 +1,4 @@
+import { waNumber } from "@/lib/whatsapp";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
@@ -39,7 +40,7 @@ export function WhatsAppButton() {
 
   const handleChat = () => {
     if (!whatsappNumber) return;
-    const num = whatsappNumber.startsWith('88') ? whatsappNumber : `88${whatsappNumber}`;
+    const num = waNumber(whatsappNumber);
     const url = `https://wa.me/${num}?text=${encodeURIComponent(DEFAULT_MESSAGE)}`;
     window.open(url, "_blank", "noopener,noreferrer");
   };

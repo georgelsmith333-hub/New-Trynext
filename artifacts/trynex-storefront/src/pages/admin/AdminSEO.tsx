@@ -64,23 +64,23 @@ export default function AdminSEO() {
     setTimeout(() => setError(""), 8000);
   };
 
-  const handlePingGoogle = async () => {
+  const handleSendPages = async () => {
     setPinging(true);
     setError("");
     setSuccessMsg("");
     try {
-      const r = await fetch(getApiUrl("/api/admin/seo/ping-google"), {
+      const r = await fetch(getApiUrl("/api/admin/seo/submit-indexnow"), {
         method: "POST",
         headers: { "Content-Type": "application/json", ...getAuthHeaders() },
       });
       const data = await r.json();
-      if (!r.ok) throw new Error(data.message || "Ping failed");
+      if (!r.ok) throw new Error(data.message || "Could not send the pages");
       flash(data.success
-        ? `Google notified successfully (HTTP ${data.httpCode}). Google will crawl your sitemap soon.`
-        : `Ping completed with a note: ${data.message}`);
+        ? `${data.message}.`
+        : `Not accepted: ${data.message}`);
       await fetchStatus();
     } catch (e: any) {
-      flashError(e.message || "Failed to ping Google");
+      flashError(e.message || "Could not send the pages");
     }
     setPinging(false);
   };
@@ -256,13 +256,13 @@ export default function AdminSEO() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                 <button
-                  onClick={handlePingGoogle}
+                  onClick={handleSendPages}
                   disabled={pinging}
                   className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-white text-sm shadow-md disabled:opacity-50"
                   style={{ background: "linear-gradient(135deg, #4285F4, #1a73e8)" }}
                 >
                   {pinging ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-                  Ping Google (Quick Notify)
+                  Send pages to Bing
                 </button>
 
                 <button
@@ -278,8 +278,8 @@ export default function AdminSEO() {
               </div>
 
               <p className="text-[11px] text-gray-400 leading-relaxed">
-                <strong>Ping Google</strong> sends a lightweight notification to Google's crawl queue. This endpoint is deprecated by Google and may return a non-200 response — that is normal and does not affect indexing.{" "}
-                <strong>Submit via API</strong> uses the official Google Search Console API and is the recommended method (requires a service account below).
+                <strong>Send pages to Bing</strong> gives every page in the sitemap to Bing, Yandex and other IndexNow search engines. Google closed its own quick ping in 2023.{" "}
+                <strong>Submit via API</strong> is for Google. It uses the official Google Search Console API and is the recommended method (requires a service account below).
               </p>
             </div>
           )}

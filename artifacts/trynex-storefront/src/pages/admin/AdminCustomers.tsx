@@ -1,12 +1,12 @@
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { Loader } from "@/components/ui/Loader";
-import { getAuthHeaders, formatPrice } from "@/lib/utils";
+import { getApiUrl, getAuthHeaders, formatPrice } from "@/lib/utils";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import {
   Users, Search, MapPin, Phone, Mail, ShoppingBag,
   TrendingUp, Calendar, ChevronDown, ChevronUp, Globe,
-  BarChart3, AlertCircle, Download
+  BarChart3, AlertCircle, Download, KeyRound
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
@@ -61,6 +61,23 @@ export default function AdminCustomers() {
   const convertGuest = useConvertGuestCustomer(authOpts);
   const deleteGuest = useDeleteGuestCustomer(authOpts);
   const { toast } = useToast();
+
+  // For a customer who forgot the password: send them this link on WhatsApp.
+  const copyPasswordLink = async (email: string) => {
+    try {
+      const res = await fetch(getApiUrl("/api/admin/customers/reset-link"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json().catch(() => ({})) as { link?: string; message?: string };
+      if (!res.ok || !data.link) throw new Error(data.message || "Please try again.");
+      try { await navigator.clipboard.writeText(data.link); } catch { window.prompt("Copy this link", data.link); }
+      toast({ title: "Link copied", description: "Send it to the customer. It works once, for one hour." });
+    } catch (e) {
+      toast({ title: "No link made", description: e instanceof Error ? e.message : "Please try again.", variant: "destructive" });
+    }
+  };
   const [deleteGuestConfirm, setDeleteGuestConfirm] = useState<{ id: number; label: string } | null>(null);
 
   if (isLoading) return <AdminLayout><Loader fullScreen /></AdminLayout>;
@@ -413,6 +430,12 @@ export default function AdminCustomers() {
                                 </p>
                               </div>
                             </div>
+                            {customer.email && (
+                              <button type="button" onClick={() => void copyPasswordLink(customer.email as string)}
+                                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-gray-200 px-3 text-xs font-bold text-gray-700 hover:bg-gray-50">
+                                <KeyRound className="h-3.5 w-3.5" /> Copy a password reset link
+                              </button>
+                            )}
                             <div className="flex flex-wrap gap-2">
                               <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mr-1">Payment methods:</span>
                               {(customer.paymentMethods || []).map(pm => (

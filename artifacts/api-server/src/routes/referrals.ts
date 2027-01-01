@@ -2,10 +2,19 @@ import { Router, type IRouter } from "express";
 import { db, referralsTable } from "@workspace/db";
 import { eq, sql, desc } from "drizzle-orm";
 import { requireAdmin } from "../middlewares/adminAuth";
+import { extractCustomerToken, verifyCustomerToken } from "../lib/customerAuth";
 
 const router: IRouter = Router();
 
 const REFERRAL_DISCOUNT_PCT = 10;
+
+// Older rows keep the email exactly as typed, so always compare in lower case.
+const ownedBy = (email: string) => sql`lower(${referralsTable.ownerEmail}) = ${email}`;
+
+const signedInEmail = (req: Parameters<typeof extractCustomerToken>[0]): string | null => {
+  const token = extractCustomerToken(req);
+  return (token && verifyCustomerToken(token)?.email?.toLowerCase().trim()) || null;
+};
 
 router.get("/referrals", requireAdmin, async (req, res) => {
   try {
@@ -19,20 +28,24 @@ router.get("/referrals", requireAdmin, async (req, res) => {
 
 router.post("/referrals", async (req, res) => {
   try {
-    const { ownerName, ownerEmail, ownerPhone } = req.body;
-    if (!ownerName || !ownerEmail) {
+    const ownerName = typeof req.body?.ownerName === "string" ? req.body.ownerName.trim().slice(0, 100) : "";
+    const ownerEmail = typeof req.body?.ownerEmail === "string" ? req.body.ownerEmail.toLowerCase().trim().slice(0, 254) : "";
+    const ownerPhone = typeof req.body?.ownerPhone === "string" ? req.body.ownerPhone.trim().slice(0, 30) : "";
+    if (!ownerName || !ownerEmail.includes("@")) {
       res.status(400).json({ error: "validation_error", message: "Name and email are required" });
       return;
     }
 
-    const existing = await db.select().from(referralsTable).where(eq(referralsTable.ownerEmail, ownerEmail));
+    const existing = await db.select().from(referralsTable).where(ownedBy(ownerEmail));
     if (existing.length > 0) {
       const r = existing[0];
-      res.json({ referral: { ...r, code: r.referralCode, totalUses: r.usedCount ?? 0, totalEarnings: r.totalEarnings ?? 0 }, message: "You already have a referral code!" });
+      // Anyone can type any email here, so give back the code (it is meant to
+      // be shared) but never the owner's name, phone or earnings.
+      res.json({ referral: { code: r.referralCode }, message: "You already have a referral code!" });
       return;
     }
 
-    const referralCode = "TRYNEXT" + ownerName.replace(/\s+/g, "").toUpperCase().slice(0, 6) + Math.random().toString(36).slice(2, 5).toUpperCase();
+    const referralCode = "TRYNEXT" + ownerName.replace(/[^\p{L}\p{N}]/gu, "").toUpperCase().slice(0, 6) + Math.random().toString(36).slice(2, 5).toUpperCase();
 
     const [referral] = await db.insert(referralsTable).values({
       referralCode,
@@ -107,7 +120,11 @@ router.put("/referrals/:code/use", requireAdmin, async (req, res) => {
 router.get("/referrals/my/:email", async (req, res) => {
   try {
     const email = req.params.email.toLowerCase().trim();
-    const [referral] = await db.select().from(referralsTable).where(eq(referralsTable.ownerEmail, email));
+    if (signedInEmail(req) !== email) {
+      res.status(401).json({ error: "unauthorized", message: "Sign in to see your referral earnings" });
+      return;
+    }
+    const [referral] = await db.select().from(referralsTable).where(ownedBy(email));
     if (!referral) {
       res.json({ referral: null });
       return;

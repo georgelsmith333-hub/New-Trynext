@@ -5,7 +5,8 @@ import { Pen, X, Cloud } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { getApiUrl } from "@/lib/utils";
 
-const DRAFT_KEY = "trynext-design-draft-v1";
+// Must be the name the Design Studio saves under (pages/studio/types.ts).
+const DRAFT_KEY = "trynext-design-draft-v2";
 const REMINDER_SESSION_KEY = "trynext-draft-reminder-shown";
 
 /**

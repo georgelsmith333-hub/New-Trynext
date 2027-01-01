@@ -1,3 +1,4 @@
+import { waNumber } from "@/lib/whatsapp";
 import { useMemo, useState, type CSSProperties } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
@@ -39,7 +40,7 @@ const choice = (active: boolean) =>
 
 export default function BulkOrders() {
   const settings = useSiteSettings();
-  const whatsapp = (settings.whatsappNumber || settings.phone || "").replace(/[^0-9]/g, "");
+  const whatsapp = waNumber(settings.whatsappNumber, settings.phone);
   const [occasion, setOccasion] = useState<BulkOccasionId>(() => occasionFromQuery(window.location.search));
   const [productId, setProductId] = useState<BulkProductId>(() => BULK_OCCASIONS.find((item) => item.id === occasion)!.startWith);
   const [pieces, setPieces] = useState(30);

@@ -1,3 +1,4 @@
+import { waNumber } from "@/lib/whatsapp";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { ArrowRight, CheckCircle2, Truck } from "lucide-react";
@@ -154,7 +155,7 @@ export default function CommerceCategoryLanding({ kind }: { kind: CategoryKind }
   const shippingText = settings.isLoaded
     ? `${Number.isFinite(shippingCost) && shippingCost >= 0 ? `The current standard shipping setting is ${formatPrice(shippingCost)}.` : "Shipping charges are shown at checkout."}${Number.isFinite(freeShippingThreshold) && freeShippingThreshold > 0 ? ` Free shipping is currently configured for eligible orders over ${formatPrice(freeShippingThreshold)}.` : ""}`
     : "Current delivery charges and any free-shipping eligibility are shown in checkout.";
-  const supportNumber = String(settings.whatsappNumber || settings.phone || "").replace(/[^0-9]/g, "");
+  const supportNumber = waNumber(settings.whatsappNumber, settings.phone);
   const supportHref = supportNumber ? `https://wa.me/${supportNumber}` : "/contact";
   const supportLabel = supportNumber ? "Ask Trynext on WhatsApp" : "Contact Trynext";
 

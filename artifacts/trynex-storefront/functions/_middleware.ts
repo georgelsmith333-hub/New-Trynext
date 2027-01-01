@@ -43,7 +43,7 @@ const KNOWN_APP_PATHS = new Set([
   "/custom-tshirt-bangladesh", "/custom-hoodie-bangladesh", "/custom-gift-bangladesh",
   "/corporate-gift-dhaka", "/custom-mug-bangladesh", "/custom-mugs-bangladesh",
   "/custom-drinkware-bangladesh", "/birthday-gift-bangladesh", "/custom-cap-bangladesh",
-  "/custom-long-sleeve-bangladesh", "/reunion-tshirt-bangladesh", "/bulk-orders", "/beauty", "/cosmetics", "/login", "/signup", "/account",
+  "/custom-long-sleeve-bangladesh", "/reunion-tshirt-bangladesh", "/bulk-orders", "/beauty", "/cosmetics", "/login", "/signup", "/forgot-password", "/reset-password", "/account",
   "/privacy", "/terms", "/shipping", "/returns", "/refund", "/customize", "/design",
   "/gift-hampers", "/gift-hamper", "/admin", "/admin/login", "/admin/products", "/admin/categories",
   "/admin/orders", "/admin/blog", "/admin/customers", "/admin/backup", "/admin/automation",

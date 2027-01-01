@@ -79,6 +79,8 @@ const ReturnPolicy   = lazyWithRetry(() => import("./pages/ReturnPolicy"));
 const PrivacyPolicy  = lazyWithRetry(() => import("./pages/PrivacyPolicy"));
 const TermsOfService = lazyWithRetry(() => import("./pages/TermsOfService"));
 const Login          = lazyWithRetry(() => import("./pages/Login"));
+const ForgotPassword = lazyWithRetry(() => import("./pages/PasswordReset").then((m) => ({ default: m.ForgotPassword })));
+const ResetPassword  = lazyWithRetry(() => import("./pages/PasswordReset").then((m) => ({ default: m.ResetPassword })));
 const Signup         = lazyWithRetry(() => import("./pages/Signup"));
 const Account        = lazyWithRetry(() => import("./pages/Account"));
 const CommerceCategoryLanding = lazyWithRetry(() => import("./pages/CommerceCategoryLanding"));
@@ -214,6 +216,8 @@ function Router() {
             <Route path="/cosmetics"><Redirect to="/beauty" /></Route>
             <Route path="/login" component={Login} />
             <Route path="/signup" component={Signup} />
+            <Route path="/forgot-password" component={ForgotPassword} />
+            <Route path="/reset-password" component={ResetPassword} />
             <Route path="/account" component={Account} />
 
             {/* ── Admin panel ──────────────────────────────────────────────

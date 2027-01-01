@@ -19,6 +19,7 @@ import {
   isSha256Hash,
 } from "../lib/passwordHash";
 import { generateTotpSecret, generateTotpQr, verifyTotp } from "../lib/totp";
+import { createPasswordResetLink } from "../lib/passwordReset";
 
 // ---------------------------------------------------------------------------
 // Zod schemas for request body validation
@@ -798,6 +799,25 @@ router.get("/admin/customers", requireAdmin, async (req, res) => {
   } catch (err) {
     req.log.error({ err }, "Failed to get customers");
     res.status(500).json({ error: "internal_error", message: "Failed to get customers" });
+  }
+});
+
+/** Makes a one-time password link the admin can send to a customer on WhatsApp. */
+router.post("/admin/customers/reset-link", requireAdmin, async (req, res) => {
+  try {
+    const email = typeof req.body?.email === "string" ? req.body.email.toLowerCase().trim() : "";
+    if (!email) { res.status(400).json({ error: "validation_error", message: "Email is required" }); return; }
+    const [customer] = await db.select().from(customersTable).where(eq(customersTable.email, email)).limit(1);
+    if (!customer || customer.isGuest) {
+      res.status(404).json({ error: "not_found", message: "This customer ordered as a guest and has no account password." });
+      return;
+    }
+    const link = await createPasswordResetLink(customer.id);
+    logActivity({ action: "update", entity: "customer_password_link", entityId: customer.id, entityName: customer.name, adminId: getAdminId(req) });
+    res.json({ link, expiresInMinutes: 60 });
+  } catch (err) {
+    req.log.error({ err }, "Failed to create password link");
+    res.status(500).json({ error: "internal_error", message: "Could not make the link" });
   }
 });
 

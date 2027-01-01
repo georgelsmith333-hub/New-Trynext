@@ -41,7 +41,7 @@ async function handleCustomerSupport(whatsappNum: string) {
     ]);
     return;
   }
-  const url = `https://wa.me/${whatsappNum}?text=${encodeURIComponent("Hi! I need help with my Trynex order.")}`;
+  const url = `https://wa.me/${whatsappNum.replace(/[^0-9]/g, "").replace(/^01(?=\d{9}$)/, "8801")}?text=${encodeURIComponent("Hi! I need help with my Trynex order.")}`;
   const canOpen = await Linking.canOpenURL(url);
   if (canOpen) {
     await Linking.openURL(url);

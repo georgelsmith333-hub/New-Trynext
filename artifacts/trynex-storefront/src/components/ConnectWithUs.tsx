@@ -1,3 +1,4 @@
+import { waNumber } from "@/lib/whatsapp";
 import { motion } from "framer-motion";
 import { Facebook, Instagram, Youtube, MessageCircle, Mail, Phone } from "lucide-react";
 import { useSiteSettings } from "@/context/SiteSettingsContext";
@@ -31,7 +32,7 @@ export function ConnectWithUs() {
     ...(whatsappRaw ? [{
       label: "WhatsApp",
       handle: "Chat with us",
-      href: `https://wa.me/${whatsappRaw.replace(/[^0-9]/g, "")}`,
+      href: `https://wa.me/${waNumber(whatsappRaw)}`,
       Icon: MessageCircle,
       gradient: "linear-gradient(135deg, #25D366, #128C7E)",
       shadow: "0 8px 24px rgba(37,211,102,0.25)",

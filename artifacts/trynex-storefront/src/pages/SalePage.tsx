@@ -130,10 +130,15 @@ export default function SalePage() {
   const [location] = useLocation();
   const params = new URLSearchParams(typeof window !== "undefined" ? window.location.search : "");
   const categoryParam = params.get("category") || "";
-  const limitParam = Math.min(parseInt(params.get("limit") || "3", 10), 6);
+  const limitParam = Math.min(Math.max(parseInt(params.get("limit") || "24", 10) || 24, 1), 24);
 
-  const { data } = useListProducts({ limit: limitParam, featured: true, ...(categoryParam ? { category: categoryParam } : {}) });
-  const products = (data?.products || []).slice(0, limitParam || 3);
+  const { data, isLoading } = useListProducts({ limit: 100, ...(categoryParam ? { category: categoryParam } : {}) });
+  // A sale page may only show things that really cost less, biggest cut first.
+  const saving = (p: { price: unknown; discountPrice?: unknown }) => 1 - Number(p.discountPrice) / Number(p.price);
+  const products = (data?.products || [])
+    .filter((p) => Number(p.discountPrice) > 0 && Number(p.discountPrice) < Number(p.price))
+    .sort((a, b) => saving(b) - saving(a))
+    .slice(0, limitParam);
 
   useEffect(() => {
     if (products.length > 0) {
@@ -230,7 +235,8 @@ export default function SalePage() {
         {products.length === 0 ? (
           <div className="text-center py-16 text-gray-400">
             <Zap className="w-12 h-12 mx-auto mb-3 opacity-30" />
-            <p className="font-semibold">Sale products coming soon</p>
+            <p className="font-semibold text-gray-600">{isLoading ? "Loading the offers…" : "Nothing is reduced today."}</p>
+            {!isLoading && <Link href="/products" className="mt-3 inline-flex min-h-11 items-center font-bold text-orange-700">See everything in the shop</Link>}
           </div>
         ) : (
           <div className={`grid gap-6 ${products.length === 1 ? "max-w-sm mx-auto" : products.length === 2 ? "grid-cols-1 sm:grid-cols-2 max-w-2xl mx-auto" : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"}`}>

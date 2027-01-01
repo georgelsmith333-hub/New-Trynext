@@ -7007,3 +7007,12 @@ Verification: `git fetch --all --prune` completed; `origin/main` is
 - **Blocker:** none for code. No free photos exist for 39 beauty items.
 - **Next safe action:** the owner uploads own photos and checks prices in Admin > Beauty & Hamper Prices.
 - **Verification:** storefront and API tests, type checks, build, source parity, mockup validation, browser checks at 1366 and 390 px. No real order, admin login or real device was used.
+
+## 2027-01-01 — Features that claimed to work but did not
+
+- **Status:** implemented on `claude/nice-carson-nxjq7q`; merge and deploy state is in the pull request.
+- **Last completed:** fixes for WhatsApp links, free-delivery codes, password reset, offers and sale pages, pop-ups, stock requests, referral privacy, payment names, IndexNow. Full table: section 0 of `claude/claude dec 31 updates.md`.
+- **Files/areas changed:** storefront pages and components, `lib/whatsapp.ts`, `lib/paymentNames.ts`; API auth, referrals, newsletter, products, reviews, seo, admin, `lib/passwordReset.ts`, `lib/stockRequests.ts`; two mobile WhatsApp links.
+- **Remaining work / blocker:** owner-only items in the same section (SMTP, 35% banner, trust numbers, one hamper).
+- **Next safe action:** read-only live check after deploy.
+- **Verification:** storefront and API tests, type checks, builds, mockup and deployment parity checks, browser run on desktop and phone sizes with all writes stubbed.

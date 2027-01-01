@@ -1,3 +1,4 @@
+import { joinNames, useAcceptedWallets } from "@/lib/paymentNames";
 import { FACTS } from "@/content/businessFacts";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -6,6 +7,7 @@ import { RotateCcw, ShieldCheck, AlertCircle, CheckCircle2, XCircle, Clock } fro
 import { motion } from "framer-motion";
 
 export default function ReturnPolicy() {
+  const wallets = joinNames(useAcceptedWallets(), "or");
   return (
     <div className="min-h-screen flex flex-col bg-white">
       <SEOHead
@@ -113,7 +115,7 @@ export default function ReturnPolicy() {
                 <AlertCircle className="w-5 h-5 text-amber-500" /> Refund Methods
               </h2>
               <p className="text-sm text-gray-600 leading-relaxed">
-                Refunds are processed via the original payment method (bKash, Nagad, or uPay). Refund processing takes 3-5 business days after the returned item is received and approved.
+                Refunds are processed via the original payment method ({wallets}). Refund processing takes 3-5 business days after the returned item is received and approved.
               </p>
             </section>
           </div>

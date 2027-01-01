@@ -647,3 +647,9 @@ does not mean production was changed or verified.
 
 - [x] 27 more real pack photos added from Open Beauty Facts (111 of 123 items); three names corrected to match the pack shown.
 - [x] The last twelve use official photos from the brands' own sites, chosen by the owner (`BRAND_PHOTOS` in `beautyProducts.ts`, credited per item). Remove one if its brand asks. Never use another variant or a drawn pack.
+
+## 2027-01-01 claims that did not work
+
+- [x] Audited customer and admin features that claimed to work but did not; list and owner-only items in section 0 of `claude/claude dec 31 updates.md`. No schema, settings, order or payment-rule change.
+- [ ] Owner: SMTP values on Render, a real code for the 35% banner, provable trust numbers, the "surprise-gifts" hamper text.
+- [ ] After deploy: read-only check that `/forgot-password`, `/sale`, `/products?tab=offers` and the WhatsApp links are right on trynext.shop.

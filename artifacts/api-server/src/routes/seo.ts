@@ -5,6 +5,7 @@ import { requireAdmin } from "../middlewares/adminAuth";
 import { logger } from "../lib/logger";
 import { logActivity, getAdminId } from "../lib/activityLog";
 import { getStorefrontUrl } from "../lib/storefrontUrl";
+import { readSitemapUrls, submitIndexNow } from "../lib/sitemapPing";
 
 const router: IRouter = Router();
 
@@ -47,50 +48,41 @@ router.get("/admin/seo/status", requireAdmin, async (_req, res) => {
   }
 });
 
-router.post("/admin/seo/ping-google", requireAdmin, async (req, res) => {
+/**
+ * Sends every page in the sitemap to IndexNow (Bing, Yandex, Seznam, Naver).
+ * It replaces the old Google ping, which Google switched off in 2023.
+ */
+router.post("/admin/seo/submit-indexnow", requireAdmin, async (req, res) => {
   try {
-    const pingUrl = `https://www.google.com/ping?sitemap=${encodeURIComponent(SITEMAP_URL)}`;
-
-    let pingStatus: "ok" | "error" = "ok";
-    let httpCode: number | null = null;
-    let message = "";
-
+    let ok = false;
+    let message: string;
     try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 10000);
-      const pingRes = await fetch(pingUrl, { signal: controller.signal });
-      clearTimeout(timeout);
-      httpCode = pingRes.status;
-      if (pingRes.ok) {
-        message = `Google ping successful (HTTP ${httpCode})`;
-      } else {
-        pingStatus = "error";
-        message = `Google ping returned HTTP ${httpCode}`;
-      }
-    } catch (fetchErr: any) {
-      pingStatus = "error";
-      message = fetchErr?.message?.includes("aborted")
-        ? "Request timed out after 10s"
-        : (fetchErr?.message ?? "Network error");
+      const urls = await readSitemapUrls();
+      if (urls.length === 0) throw new Error("The sitemap has no pages in it");
+      const result = await submitIndexNow(urls);
+      ok = result.ok;
+      message = ok
+        ? `${urls.length} pages sent to Bing and the other IndexNow search engines`
+        : result.status === null ? "IndexNow could not be reached" : `IndexNow answered HTTP ${result.status}`;
+    } catch (err) {
+      message = err instanceof Error ? err.message : "Could not read the sitemap";
     }
 
     const now = new Date().toISOString();
     await setSetting("seoLastGooglePingAt", now);
-    await setSetting("seoLastGooglePingStatus", pingStatus === "ok" ? `ok:${message}` : `error:${message}`);
-
+    await setSetting("seoLastGooglePingStatus", `${ok ? "ok" : "error"}:${message}`);
     await logActivity({
       adminId: getAdminId(req),
       action: "update",
       entity: "setting",
       entityId: "sitemap",
-      entityName: "Google Sitemap Ping",
-      after: { status: pingStatus, httpCode, message },
+      entityName: "IndexNow submission",
+      after: { status: ok ? "ok" : "error", message },
     });
-
-    res.json({ success: pingStatus === "ok", message, httpCode, pingUrl, pingAt: now });
+    res.json({ success: ok, message, pingAt: now });
   } catch (err) {
-    logger.error({ err }, "POST /api/admin/seo/ping-google failed");
-    res.status(500).json({ message: "Failed to ping Google" });
+    logger.error({ err }, "POST /api/admin/seo/submit-indexnow failed");
+    res.status(500).json({ message: "Failed to submit pages" });
   }
 });
 

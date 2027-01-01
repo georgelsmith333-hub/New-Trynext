@@ -5,6 +5,7 @@ import { eq, sql } from "drizzle-orm";
 import { requireAdmin } from "../middlewares/adminAuth";
 import { logger } from "../lib/logger";
 import { tgSend } from "../lib/telegram";
+import { saveStockRequest } from "../lib/stockRequests";
 
 const router: IRouter = Router();
 
@@ -46,6 +47,16 @@ router.post("/newsletter/subscribe", async (req, res) => {
       return;
     }
 
+    // "Tell me when it is back": keep the request with its product, because one
+    // newsletter row per email could not remember more than one of them.
+    const stockRequest = /^back-in-stock:(\d+)$/.exec(source);
+    if (stockRequest) {
+      await saveStockRequest(Number(stockRequest[1]), clean);
+      res.json({ ok: true, message: "Done. We will tell you when it is back in stock." });
+      tgSend(`🔔 <b>Customer waiting for stock</b>\n\n📩 ${clean.replace(/[<>&]/g, "")}\n📦 Product ID: ${stockRequest[1]}`).catch(() => {});
+      return;
+    }
+
     const existing = await db
       .select({ id: newsletterSubscribersTable.id })
       .from(newsletterSubscribersTable)
@@ -63,7 +74,7 @@ router.post("/newsletter/subscribe", async (req, res) => {
       ip,
     });
 
-    res.json({ ok: true, message: "Subscribed! Watch your inbox for exclusive deals." });
+    res.json({ ok: true, message: "Subscribed! You are on our list for new collections and offers." });
 
     const [countRow] = await db.select({ count: sql<number>`count(*)::int` }).from(newsletterSubscribersTable).catch(() => [{ count: 0 }]);
     tgSend(

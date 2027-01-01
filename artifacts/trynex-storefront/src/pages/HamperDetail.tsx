@@ -41,7 +41,8 @@ export default function HamperDetail() {
     setLoading(true);
     fetch(getApiUrl(`/api/hampers/${params.slug}`))
       .then(r => r.ok ? r.json() : null)
-      .then(d => setHamper(d))
+      // A picture address typed into the description box is not a description.
+      .then(d => setHamper(d && /^https?:\/\/\S+$/.test(d.description?.trim() || "") ? { ...d, description: undefined } : d))
       .catch(() => setHamper(null))
       .finally(() => setLoading(false));
     fetch(getApiUrl("/api/hampers"))

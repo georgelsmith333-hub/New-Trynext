@@ -1,71 +1,28 @@
-import { resolveImageUrl } from "@/lib/utils";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useCart } from "@/context/CartContext";
 import { useSiteSettings } from "@/context/SiteSettingsContext";
 import { Link, useLocation } from "wouter";
-import { ShoppingBag, X, ArrowRight, Tag, Truck, Clock } from "lucide-react";
-import { formatPrice } from "@/lib/utils";
+import { ShoppingBag, X, ArrowRight, Tag, Truck } from "lucide-react";
+import { formatPrice, getApiUrl, resolveImageUrl } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 
-const POPUP_DURATION_S = 10 * 60;
-
-interface CountdownResult {
-  display: string;
-  pct: number;
-  expired: boolean;
-}
-
-function useCartCountdown(active: boolean): CountdownResult {
-  const [remaining, setRemaining] = useState(POPUP_DURATION_S);
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-
-  useEffect(() => {
-    if (!active) return;
-    setRemaining(POPUP_DURATION_S);
-    intervalRef.current = setInterval(() => {
-      setRemaining(prev => {
-        if (prev <= 1) {
-          if (intervalRef.current) clearInterval(intervalRef.current);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-    };
-  }, [active]);
-
-  const m = Math.floor(remaining / 60);
-  const s = remaining % 60;
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return {
-    display: `${pad(m)}:${pad(s)}`,
-    pct: (remaining / POPUP_DURATION_S) * 100,
-    expired: remaining === 0,
-  };
-}
-
 /**
- * Parse promo discount string (e.g. "৳100", "10%", "15% off") and compute the
- * actual taka savings given the current cart subtotal.
- * Returns 0 if the string cannot be parsed or the discount is negligible.
+ * Asks the shop whether the code from Admin > Settings works for this bag and
+ * what it saves. A code nobody created in Admin > Promo Codes is not shown.
  */
-function calcSavings(discountStr: string | undefined, subtotal: number): number {
-  if (!discountStr || subtotal <= 0) return 0;
-  const trimmed = discountStr.trim();
-  // Percentage: "10%", "15% off", etc.
-  const pctMatch = trimmed.match(/(\d+(?:\.\d+)?)\s*%/);
-  if (pctMatch) {
-    return Math.round((subtotal * parseFloat(pctMatch[1])) / 100);
+async function checkOffer(code: string, subtotal: number): Promise<number> {
+  try {
+    const response = await fetch(getApiUrl("/api/promo-codes/validate"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" },
+      body: JSON.stringify({ code, orderTotal: subtotal }),
+    });
+    const data = await response.json();
+    return response.ok && data.valid ? Number(data.discount) || 0 : 0;
+  } catch {
+    return 0;
   }
-  // Fixed taka: "৳100", "100", "BDT 100"
-  const fixedMatch = trimmed.match(/(\d+(?:\.\d+)?)/);
-  if (fixedMatch) {
-    return parseFloat(fixedMatch[1]);
-  }
-  return 0;
 }
 
 export function AbandonedCartPopup() {
@@ -75,18 +32,20 @@ export function AbandonedCartPopup() {
   const [dismissed, setDismissed] = useState(false);
   const [location] = useLocation();
   const freeShippingThreshold = settings.freeShippingThreshold ?? 1500;
-  const promoCode = settings.exitIntentPromoCode || "WELCOME5";
-  const promoDiscount = settings.exitIntentPromoDiscount || "৳100";
+  const promoCode = settings.exitIntentPromoEnabled ? settings.exitIntentPromoCode?.trim() || "" : "";
+  const [savingsAmount, setSavingsAmount] = useState(0);
   const remainingForFreeShip = Math.max(0, freeShippingThreshold - subtotal);
   const showFreeShipNudge = subtotal > 0 && subtotal < freeShippingThreshold;
 
   const excludedPaths = ["/cart", "/checkout", "/admin"];
   const isExcluded = excludedPaths.some(p => location.startsWith(p));
 
-  const { display: countdownDisplay, pct: countdownPct, expired: countdownExpired } = useCartCountdown(show);
-
-  // Dynamically calculated savings in taka from active promo
-  const savingsAmount = calcSavings(promoDiscount, subtotal);
+  useEffect(() => {
+    if (!show || !promoCode || subtotal <= 0) { setSavingsAmount(0); return; }
+    let live = true;
+    void checkOffer(promoCode, subtotal).then((saving) => { if (live) setSavingsAmount(saving); });
+    return () => { live = false; };
+  }, [show, promoCode, subtotal]);
 
   useEffect(() => {
     if (items.length === 0 || isExcluded || dismissed) return;
@@ -110,13 +69,6 @@ export function AbandonedCartPopup() {
     document.addEventListener("mouseleave", handleExitIntent);
     return () => document.removeEventListener("mouseleave", handleExitIntent);
   }, [items.length, isExcluded, dismissed]);
-
-  useEffect(() => {
-    if (countdownExpired && show) {
-      handleDismiss();
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [countdownExpired, show]);
 
   const handleDismiss = () => {
     setShow(false);
@@ -144,16 +96,6 @@ export function AbandonedCartPopup() {
             transition={{ type: "spring", damping: 26, stiffness: 280 }}
             className="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden"
           >
-            {/* Countdown urgency bar — decreases as time runs out */}
-            <div className="h-1 bg-gray-100 relative overflow-hidden">
-              <motion.div
-                className="h-full absolute left-0 top-0"
-                style={{ background: "linear-gradient(90deg, #E85D04, #FB8500)" }}
-                animate={{ width: `${countdownPct}%` }}
-                transition={{ duration: 1, ease: "linear" }}
-              />
-            </div>
-
             <div className="relative p-6 text-center"
               style={{ background: "linear-gradient(135deg, #FFF4EE, #FFF8F0)" }}>
               <button onClick={handleDismiss}
@@ -176,12 +118,6 @@ export function AbandonedCartPopup() {
                   You save {formatPrice(savingsAmount)} with code {promoCode}!
                 </div>
               )}
-              {/* Countdown timer */}
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-black"
-                style={{ background: "rgba(232,93,4,0.08)", color: "#E85D04" }}>
-                <Clock className="w-3.5 h-3.5" />
-                Cart reserved for <span className="font-mono ml-1">{countdownDisplay}</span>
-              </div>
             </div>
 
             <div className="p-5 space-y-3">
@@ -207,16 +143,14 @@ export function AbandonedCartPopup() {
                 </div>
               </div>
 
-              {promoCode ? (
+              {savingsAmount > 0 ? (
                 <div className="flex items-start gap-2.5 p-3 rounded-xl"
                   style={{ background: "rgba(232,93,4,0.06)", border: "1px solid rgba(232,93,4,0.18)" }}>
                   <Tag className="w-4 h-4 text-orange-600 shrink-0 mt-0.5" />
                   <div>
                     <p className="text-xs font-bold text-orange-700 leading-tight">
                       Use code <span className="px-1.5 py-0.5 rounded bg-white text-orange-600 font-black border border-orange-100">{promoCode}</span>
-                      {savingsAmount > 0
-                        ? ` to save ${formatPrice(savingsAmount)} — one-time only!`
-                        : ` for ${promoDiscount} off — one-time only!`}
+                      {` to save ${formatPrice(savingsAmount)}`}
                     </p>
                     {showFreeShipNudge && (
                       <p className="text-[10px] text-orange-600 mt-1 opacity-80">

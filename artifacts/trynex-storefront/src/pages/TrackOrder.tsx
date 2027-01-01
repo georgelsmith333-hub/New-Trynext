@@ -1,3 +1,4 @@
+import { waNumber } from "@/lib/whatsapp";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -830,7 +831,7 @@ export default function TrackOrder() {
                     <p className="text-sm text-gray-500">
                       Questions? WhatsApp us at{' '}
                       <a
-                        href={`https://wa.me/${TRYNEXT_NUMBER.replace(/[^0-9]/g, '')}`}
+                        href={`https://wa.me/${waNumber(TRYNEXT_NUMBER)}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="font-black text-orange-600 hover:underline"

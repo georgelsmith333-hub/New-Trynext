@@ -200,7 +200,7 @@ const defaults: SiteSettings = {
   primaryColor: c("primaryColor") || "#E85D04",
   announcementColor: c("announcementColor") || "#E85D04",
   trustBadge1Title: c("trustBadge1Title") || "100% Secure Payments",
-  trustBadge1Desc: c("trustBadge1Desc") || "bKash, Nagad & uPay — 25% advance",
+  trustBadge1Desc: c("trustBadge1Desc") || "",
   trustBadge2Title: c("trustBadge2Title") || "Nationwide Delivery",
   trustBadge2Desc: c("trustBadge2Desc") || "All 64 districts of Bangladesh",
   trustBadge3Title: c("trustBadge3Title") || "Quality Guarantee",

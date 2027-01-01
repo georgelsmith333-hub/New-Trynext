@@ -292,6 +292,55 @@ export async function sendStatusUpdateEmail(order: { orderNumber: string; custom
   }
 }
 
+/* ── Account and stock emails ─────────────────────────────────────────────── */
+const escapeHtml = (value: string) =>
+  value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+export function emailIsConfigured(): boolean {
+  return Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
+}
+
+/** Sends one branded email with a single button. Returns true only if the mail server accepted it. */
+async function sendActionEmail(to: string, mail: { subject: string; title: string; text: string; button: string; url: string; note?: string }): Promise<boolean> {
+  const transporter = createTransporter();
+  if (!transporter) return false;
+  const body = `
+    <h2 style="margin:0 0 12px;font-size:22px;font-weight:800;color:#1e293b;">${escapeHtml(mail.title)}</h2>
+    <p style="margin:0 0 24px;font-size:15px;color:#475569;line-height:1.6;">${escapeHtml(mail.text)}</p>
+    <p style="text-align:center;margin:0 0 24px;">
+      <a href="${escapeHtml(mail.url)}" style="display:inline-block;background:${BRAND_ORANGE};color:#fff;text-decoration:none;padding:13px 28px;border-radius:10px;font-size:14px;font-weight:700;">${escapeHtml(mail.button)}</a>
+    </p>
+    ${mail.note ? `<p style="margin:0;font-size:13px;color:#94a3b8;">${escapeHtml(mail.note)}</p>` : ""}`;
+  try {
+    await transporter.sendMail({ from: fromAddress(), to, subject: mail.subject, html: layout(body) });
+    return true;
+  } catch (err) {
+    logger.warn({ err }, "[email] Could not send");
+    return false;
+  }
+}
+
+export function sendPasswordResetEmail(to: string, resetUrl: string): Promise<boolean> {
+  return sendActionEmail(to, {
+    subject: "Reset your Trynext password",
+    title: "Reset your password",
+    text: "Someone asked to reset the password for this Trynext account. Press the button to choose a new one.",
+    button: "Choose a new password",
+    url: resetUrl,
+    note: "The link works once and for one hour. If you did not ask for this, ignore this email and your password stays the same.",
+  });
+}
+
+export function sendBackInStockEmail(to: string, product: { name: string; url: string }): Promise<boolean> {
+  return sendActionEmail(to, {
+    subject: `${product.name} is back in stock`,
+    title: "It is back",
+    text: `You asked us to tell you when ${product.name} is available again. It is in the shop now.`,
+    button: "See the product",
+    url: product.url,
+  });
+}
+
 /* ── 3. Quick connection test (used by admin settings) ───────────────────── */
 export async function testEmailConnection(): Promise<{ ok: boolean; error?: string }> {
   const transporter = createTransporter();

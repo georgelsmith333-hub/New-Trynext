@@ -1,3 +1,4 @@
+import { waNumber } from "@/lib/whatsapp";
 import { WATER_BOTTLE_PHOTO_FRONT } from "@/lib/legacy-mockup-url";
 import { Link, useLocation } from "wouter";
 import { ShoppingCart, Heart, Check, Eye, ArrowRight, MessageCircle, Flame, Loader2 } from "lucide-react";
@@ -100,14 +101,14 @@ export function ProductCard({ product, index = 0, eagerImage = true }: ProductCa
     const isLowStock = product.stock > 0 && product.stock <= (scarcityThreshold || 10);
 
     // Build WhatsApp order URL
-    const waNumber = (whatsappNumber || phone || "").replace(/[^0-9]/g, "");
+    const whatsapp = waNumber(whatsappNumber, phone);
     const productLink = typeof window !== "undefined"
       ? new URL(`/product/${product.slug || product.id}`, window.location.origin).toString()
       : `/product/${product.slug || product.id}`;
     const whatsappMsg = encodeURIComponent(
       `Hello Trynext! I want to order:\n*${product.name}*\nPrice: ${formatPrice(discountPrice || price)}\nProduct link: ${productLink}`
     );
-    const whatsappUrl = waNumber ? `https://wa.me/${waNumber}?text=${whatsappMsg}` : "";
+    const whatsappUrl = whatsapp ? `https://wa.me/${whatsapp}?text=${whatsappMsg}` : "";
 
     const handleMouseLeave = useCallback(() => {
       setHovered(false);

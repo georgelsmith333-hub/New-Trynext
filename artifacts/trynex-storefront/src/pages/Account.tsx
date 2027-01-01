@@ -1,3 +1,4 @@
+import { waNumber } from "@/lib/whatsapp";
 import { resolveImageUrl } from "@/lib/utils";
 import { useState, useEffect } from "react";
 import { useLocation, Link } from "wouter";
@@ -16,6 +17,7 @@ import {
   MessageSquare, Send, ChevronLeft, Bell
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { ReferralQr } from "@/components/ReferralQr";
 import { OrderSkeleton } from "@/components/ui/skeleton";
 import { PreviewLightbox, type PreviewItem } from "@/components/ZoomableImage";
 
@@ -101,7 +103,7 @@ export default function Account() {
   const { customer, isLoading, isAuthenticated, updateProfile, logout } = useAuth();
   const { toast } = useToast();
   const siteSettings = useSiteSettings();
-  const waNum = (siteSettings.whatsappNumber || siteSettings.phone || "").replace(/[^0-9]/g, "");
+  const waNum = waNumber(siteSettings.whatsappNumber, siteSettings.phone);
   const [editing, setEditing] = useState(false);
   const [editName, setEditName] = useState("");
   const [editPhone, setEditPhone] = useState("");
@@ -146,7 +148,7 @@ export default function Account() {
 
   useEffect(() => {
     if (customer?.email) {
-      fetch(getApiUrl(`/api/referrals/my/${encodeURIComponent(customer.email)}`))
+      fetch(getApiUrl(`/api/referrals/my/${encodeURIComponent(customer.email)}`), { headers: { Authorization: `Bearer ${localStorage.getItem("trynext_customer_token") || ""}` } })
         .then(r => r.json())
         .then(data => { if (data.referral) setMyReferral(data.referral); })
         .catch(() => {});
@@ -983,15 +985,8 @@ export default function Account() {
                             >
                               <Share2 className="w-4 h-4" /> More Apps
                             </button>
-                            <a
-                              href={`https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(`${window.location.origin}?ref=${myReferral.code}`)}&color=E85D04`}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-sm border border-gray-200 text-gray-700 hover:bg-gray-50 transition-all"
-                            >
-                              <ExternalLink className="w-4 h-4" /> QR Code
-                            </a>
                           </div>
+                          <div className="mt-4"><ReferralQr url={`${window.location.origin}?ref=${myReferral.code}`} note="Scanning opens your link." /></div>
                         </div>
 
                         <div className="flex items-center justify-between text-xs text-gray-400 pt-1">

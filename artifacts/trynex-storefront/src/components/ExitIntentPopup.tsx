@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Tag, Copy, Check, ArrowRight, Loader2, Clock } from "lucide-react";
+import { X, Tag, Copy, Check, ArrowRight, Loader2 } from "lucide-react";
 import { useSiteSettings } from "@/context/SiteSettingsContext";
 import { useLocation } from "wouter";
 import { getApiUrl } from "@/lib/utils";
@@ -11,32 +11,6 @@ import { automaticPromoAllowed, markAutomaticPromo } from "@/lib/automaticPromo"
 
 const STORAGE_KEY = "trynext_exit_intent_ts";
 const THROTTLE_MS  = 24 * 60 * 60 * 1000; // 24 hours per browser
-const OFFER_DURATION_S = 15 * 60;
-
-function useOfferCountdown(active: boolean) {
-  const [remaining, setRemaining] = useState(OFFER_DURATION_S);
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-
-  useEffect(() => {
-    if (!active) return;
-    setRemaining(OFFER_DURATION_S);
-    intervalRef.current = setInterval(() => {
-      setRemaining(prev => {
-        if (prev <= 1) {
-          if (intervalRef.current) clearInterval(intervalRef.current);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
-  }, [active]);
-
-  const m = Math.floor(remaining / 60);
-  const s = remaining % 60;
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return { display: `${pad(m)}:${pad(s)}`, pct: (remaining / OFFER_DURATION_S) * 100, expired: remaining === 0 };
-}
 
 export function ExitIntentPopup() {
   const { exitIntentPromoEnabled, exitIntentPromoDiscount } = useSiteSettings();
@@ -53,8 +27,6 @@ export function ExitIntentPopup() {
 
   const excluded = ["/checkout", "/admin"].some(p => location.startsWith(p));
   const allowAutomaticEntry = exitIntentPromoEnabled && !isMobile;
-
-  const { display: countdownDisplay, pct: countdownPct, expired: offerExpired } = useOfferCountdown(show);
 
   useEffect(() => {
     if (!allowAutomaticEntry || excluded || shownRef.current) return;
@@ -103,10 +75,6 @@ export function ExitIntentPopup() {
     };
   }, [allowAutomaticEntry, excluded]);
 
-  useEffect(() => {
-    if (offerExpired && show) setShow(false);
-  }, [offerExpired, show]);
-
   const handleDismiss = () => setShow(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -131,7 +99,7 @@ export function ExitIntentPopup() {
         if (body.error === "not_available") {
           setError("No promo available right now — check back soon!");
         } else {
-          setError("Something went wrong. Please try again.");
+          setError(response.status === 400 || response.status === 429 ? body.message || "Please try again later." : "Something went wrong. Please try again.");
         }
         return;
       }
@@ -175,16 +143,6 @@ export function ExitIntentPopup() {
             transition={{ type: "spring", damping: 22, stiffness: 300 }}
             className="relative bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden"
           >
-            {/* Urgency timer bar */}
-            <div className="h-1 bg-gray-100">
-              <motion.div
-                className="h-full"
-                style={{ background: "linear-gradient(90deg, #E85D04, #FB8500)" }}
-                animate={{ width: `${countdownPct}%` }}
-                transition={{ duration: 1, ease: "linear" }}
-              />
-            </div>
-
             <button
               onClick={handleDismiss}
               aria-label="Close offer"
@@ -215,13 +173,7 @@ export function ExitIntentPopup() {
                     ? "Enter your phone or email to unlock your exclusive discount."
                     : "Your personal discount code is ready! Use it at checkout."}
                 </p>
-                {/* Countdown badge */}
-                {step === "capture" && (
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-white/20">
-                    <Clock className="w-3.5 h-3.5" />
-                    Offer expires in <span className="font-mono ml-1">{countdownDisplay}</span>
-                  </div>
-                )}
+                {step === "capture" && <p className="text-xs font-bold text-white/90">Your code works once, for 24 hours.</p>}
               </div>
             </div>
 
