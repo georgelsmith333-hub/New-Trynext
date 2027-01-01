@@ -31,6 +31,7 @@ import {
   defaultHomeLayout, parseHomeLayout, HOME_SECTION_PADDING_CLASS,
   type HomeSectionSettings, type HomeSectionType,
 } from "@/lib/homepageLayout";
+import { joinNames, useAcceptedWallets, type PaymentName } from "@/lib/paymentNames";
 
 const Hero3D = lazy(() => import("@/themes/three-d/Hero3D"));
 const GiftRing = lazy(() => import("@/themes/three-d/GiftRing"));
@@ -103,8 +104,13 @@ const PAYMENT_METHODS = [
     labelStyle: { fontWeight: 900, letterSpacing: "0.02em" },
   },
   {
+    name: "Rocket", shortName: "Rocket",
+    color: "#8c3494", textColor: "#fff", bg: "#8c3494",
+    labelStyle: { fontWeight: 900 },
+  },
+  {
     name: "uPay", shortName: "uPay",
-    color: "#8b2291", textColor: "#fff", bg: "#8b2291",
+    color: "#1d4ed8", textColor: "#fff", bg: "#1d4ed8",
     labelStyle: { fontWeight: 900 },
   },
   {
@@ -438,6 +444,7 @@ export default function Home() {
   const howItWorksRef = useRef<HTMLDivElement>(null);
   const howItWorksInView = useInView(howItWorksRef, { once: true, margin: "-80px" });
   const settings = useSiteSettings();
+  const wallets = useAcceptedWallets();
   const is3D = useSiteTheme() === "3d-dynamic";
 
   const testimonials = dynamicTestimonials.map(t => ({
@@ -522,7 +529,7 @@ export default function Home() {
             },
             "areaServed": { "@type": "Country", "name": "Bangladesh" },
             "currenciesAccepted": "BDT",
-            "paymentAccepted": "bKash, Nagad, uPay (25% advance or full payment; balance on delivery)",
+            "paymentAccepted": `${wallets.join(", ")} (25% advance or full payment; balance on delivery)`,
             "priceRange": "৳399 - ৳3,999",
             "openingHoursSpecification": [
               { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"], "opens": "00:00", "closes": "23:59" }
@@ -639,7 +646,7 @@ export default function Home() {
             </p>
             <div className="w-full overflow-x-auto no-scrollbar">
               <div className="flex items-center justify-center gap-2 sm:gap-3 min-w-max mx-auto px-2">
-                {PAYMENT_METHODS.map((pm, i) => (
+                {PAYMENT_METHODS.filter((pm) => pm.name === "Visa" || wallets.includes(pm.name as PaymentName)).map((pm, i) => (
                   <motion.div
                     key={pm.name}
                     initial={{ opacity: 0, scale: 0.85 }}
@@ -1055,7 +1062,7 @@ export default function Home() {
         <div className="container-wide">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
-              { iconKey: settings.trustBadge1Icon || "shield", title: settings.trustBadge1Title || "100% Secure Payments", desc: settings.trustBadge1Desc || "bKash, Nagad & uPay — 25% advance", color: "#16a34a", bg: "#f0fdf4" },
+              { iconKey: settings.trustBadge1Icon || "shield", title: settings.trustBadge1Title || "100% Secure Payments", desc: settings.trustBadge1Desc || `${joinNames(wallets)}, 25% advance`, color: "#16a34a", bg: "#f0fdf4" },
               { iconKey: settings.trustBadge2Icon || "truck", title: settings.trustBadge2Title || "Nationwide Delivery", desc: settings.trustBadge2Desc || "All 64 districts of Bangladesh", color: "#2563eb", bg: "#eff6ff" },
               { iconKey: settings.trustBadge3Icon || "award", title: settings.trustBadge3Title || "Quality Guarantee", desc: settings.trustBadge3Desc || "Cotton tees, 320 & 340 GSM hoodies", color: 'var(--color-primary)', bg: "#fff4ee" },
               { iconKey: settings.trustBadge4Icon || "layers", title: settings.trustBadge4Title || "Design Studio Ready", desc: settings.trustBadge4Desc || "Preview artwork before checkout", color: "#9333ea", bg: "#fdf4ff" },

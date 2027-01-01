@@ -1,3 +1,4 @@
+import { waNumber } from "@/lib/whatsapp";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Mail, Phone, MapPin, Clock, Send, MessageCircle, CheckCircle2, Facebook, Instagram } from "lucide-react";
@@ -61,10 +62,10 @@ export default function Contact() {
       icon: Phone,
       label: "Phone & WhatsApp",
       value: phone || whatsapp,
-      sub: "Available 10AM – 8PM (Sat–Thu)",
+      sub: "We try to be online day and night",
       color: "#16a34a",
       bg: "#f0fdf4",
-      href: `https://wa.me/${whatsapp.replace(/\D/g, "")}`,
+      href: `https://wa.me/${waNumber(whatsapp)}`,
     }] : []),
     ...(email ? [{
       icon: Mail,
@@ -86,9 +87,9 @@ export default function Contact() {
     }] : []),
     {
       icon: Clock,
-      label: "Business Hours",
-      value: "Sat – Thu: 10AM to 8PM",
-      sub: "Friday: Closed",
+      label: "When to write",
+      value: "Any time, every day",
+      sub: "WhatsApp is the fastest way to reach us",
       color: "#7c3aed",
       bg: "#f5f3ff",
       href: undefined,
@@ -238,7 +239,7 @@ export default function Contact() {
             <motion.div initial={{ opacity: 0, x: 24 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.6, delay: 0.1 }} className="space-y-5">
 
               {/* WhatsApp */}
-              {whatsapp && <a href={`https://wa.me/${whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noreferrer"
+              {whatsapp && <a href={`https://wa.me/${waNumber(whatsapp)}`} target="_blank" rel="noreferrer"
                 className="flex items-center gap-4 p-5 rounded-2xl border transition-all hover:shadow-lg hover:-translate-y-0.5 block"
                 style={{ background: "linear-gradient(135deg,#f0fdf4,#dcfce7)", borderColor: "#bbf7d0" }}>
                 <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0" style={{ background: "#16a34a" }}>

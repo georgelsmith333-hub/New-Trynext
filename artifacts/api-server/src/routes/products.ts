@@ -14,6 +14,7 @@ import { requireAdmin } from "../middlewares/adminAuth";
 import { logActivity, getAdminId } from "../lib/activityLog";
 import { redisCacheGet, redisCacheSet } from "../lib/redis";
 import { pingSitemaps, pushIndexNow } from "../lib/sitemapPing";
+import { notifyBackInStock } from "../lib/stockRequests";
 
 // ── Zod validation schemas ────────────────────────────────────────────────
 const moneyValue = z.union([z.string(), z.number()])
@@ -514,6 +515,7 @@ router.put("/products/:id", requireAdmin, async (req, res) => {
     pingSitemaps();
     pushIndexNow([`https://trynext.shop/product/${product.slug}`]);
     res.json(mapProduct(product));
+    if ((existing.stock ?? 0) <= 0 && (product.stock ?? 0) > 0) void notifyBackInStock(product);
   } catch (err: any) {
     req.log.error({ err }, "Failed to update product");
     if (err?.code === "23505") {

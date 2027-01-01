@@ -99,7 +99,7 @@ export default function ProductDetailScreen() {
   const onWhatsAppOrder = async () => {
     if (!product) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    const WHATSAPP_NUMBER = String(siteSettings?.whatsappNumber || siteSettings?.phone || "").replace(/[^0-9]/g, "");
+    const WHATSAPP_NUMBER = String(siteSettings?.whatsappNumber || siteSettings?.phone || "").replace(/[^0-9]/g, "").replace(/^01(?=\d{9}$)/, "8801");
     if (!WHATSAPP_NUMBER) {
       showToast("WhatsApp ordering is not configured. Please use Add to Cart instead.", "error");
       return;

@@ -24,9 +24,11 @@ const PRIZES: Prize[] = [
   { id: "off5",      label: "5% off your next order", short: "5%\nOFF",        emoji: "🎉", code: "SPIN5",     weight: 16, color: "#ea580c", textColor: "#ffffff" },
   { id: "miss2",     label: "Better luck next time", short: "TRY\nAGAIN",      emoji: "🌟", weight: 28, color: "#0f172a", textColor: "#ffffff" },
   { id: "off10",     label: "10% off your next order", short: "10%\nOFF",      emoji: "🔥", code: "SPIN10",    weight: 12, color: "#f97316", textColor: "#ffffff" },
-  { id: "freedeliv", label: "Free delivery on ৳1500+", short: "FREE\nDELIV",  emoji: "🚚", code: "FREEDELIV", weight:  6, color: "#16a34a", textColor: "#ffffff" },
+  // Every order above the free-delivery amount already ships free, so a "free
+  // delivery" prize gave the winner nothing. These two give real money off.
+  { id: "off5b",     label: "5% off your next order", short: "5%\nOFF",       emoji: "🎉", code: "SPIN5",     weight:  6, color: "#16a34a", textColor: "#ffffff" },
   { id: "off15",     label: "15% off your next order", short: "15%\nOFF",      emoji: "💎", code: "SPIN15",    weight:  6, color: "#dc2626", textColor: "#ffffff" },
-  { id: "super",     label: "SUPER DEAL: Free delivery + 10% off", short: "SUPER\nDEAL", emoji: "🏆", code: "SUPERDEAL", weight: 4, color: "#7c3aed", textColor: "#ffffff", message: "Jackpot! 🎊" },
+  { id: "super",     label: "10% off your next order", short: "10%\nOFF", emoji: "🏆", code: "SPIN10", weight: 4, color: "#7c3aed", textColor: "#ffffff", message: "Jackpot! 🎊" },
 ];
 
 const SLICES = PRIZES.length;
@@ -495,7 +497,7 @@ export default function SpinWheel({ autoOpen = true, forceOpen = false, onClose 
                         {copied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
                       </button>
                       <p className="text-[11px] text-gray-500">
-                        {copied ? "✓ Copied to clipboard!" : "Tap the code to copy it. Applies at checkout automatically."}
+                        {copied ? "✓ Copied to clipboard!" : "Added at checkout for you. One spin reward per customer."}
                       </p>
                       <button onClick={close} className="w-full py-3 rounded-xl font-bold text-white"
                         style={{ background: "linear-gradient(135deg, #1f2937, #374151)" }}>

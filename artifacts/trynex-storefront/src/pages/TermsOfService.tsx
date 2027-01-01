@@ -1,3 +1,4 @@
+import { joinNames, useAcceptedWallets } from "@/lib/paymentNames";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { SEOHead } from "@/components/SEOHead";
@@ -5,6 +6,7 @@ import { FileText } from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function TermsOfService() {
+  const wallets = joinNames(useAcceptedWallets(), "and");
   return (
     <div className="min-h-screen flex flex-col bg-white">
       <SEOHead
@@ -49,7 +51,7 @@ export default function TermsOfService() {
             <section>
               <h2 className="text-xl font-black text-gray-900 mb-3">3. Orders & Payment</h2>
               <p className="text-sm text-gray-600 leading-relaxed">
-                An order is confirmed once we verify the 25% advance payment. We reserve the right to cancel any order due to stock availability, pricing errors, or suspicious activity. Accepted payment methods include bKash, Nagad, and uPay. The remaining 75% balance is collected upon delivery.
+                An order is confirmed once we verify the 25% advance payment. We reserve the right to cancel any order due to stock availability, pricing errors, or suspicious activity. Accepted payment methods include {wallets}. The remaining 75% balance is collected upon delivery.
               </p>
             </section>
 

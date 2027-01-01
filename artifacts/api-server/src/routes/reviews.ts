@@ -60,7 +60,10 @@ router.get("/reviews/:productId", async (req, res) => {
 
 router.post("/reviews", async (req, res) => {
   try {
-    const { productId, customerName, customerEmail, rating, text } = req.body;
+    const { productId, customerName, rating, text } = req.body;
+    // Orders keep emails in lower case; match them or a real buyer never gets
+    // the "verified purchase" mark.
+    const customerEmail = typeof req.body.customerEmail === "string" ? req.body.customerEmail.toLowerCase().trim() : "";
 
     if (!productId || !customerName || !customerEmail || !rating) {
       res.status(400).json({ error: "validation_error", message: "productId, name, email, rating required" });

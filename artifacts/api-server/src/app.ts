@@ -308,6 +308,8 @@ const reviewSubmitLimiter = rateLimit({
 app.use("/api/auth/login", authLimiter);
 app.use("/api/auth/register", authLimiter);
 app.use("/api/auth/google", authLimiter);
+app.use("/api/auth/forgot-password", authLimiter);
+app.use("/api/auth/reset-password", authLimiter);
 app.use("/api/auth/facebook", authLimiter);
 app.use("/api/auth/guest", authLimiter);
 app.use("/api/admin/login", adminLoginLimiter);

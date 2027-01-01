@@ -7,6 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { getApiUrl, formatPrice } from "@/lib/utils";
 import { Gift, Copy, Check, Users, Share2, Sparkles, TrendingUp, Wallet, ShoppingBag, ArrowRight, BadgeCheck } from "lucide-react";
 import { motion } from "framer-motion";
+import { ReferralQr } from "@/components/ReferralQr";
 
 interface ReferralData {
   id: number;
@@ -36,7 +37,7 @@ export default function Referral() {
       setName(customer.name);
       setEmail(customer.email);
       setLoadingEarnings(true);
-      fetch(getApiUrl(`/api/referrals/my/${encodeURIComponent(customer.email)}`))
+      fetch(getApiUrl(`/api/referrals/my/${encodeURIComponent(customer.email)}`), { headers: { Authorization: `Bearer ${localStorage.getItem("trynext_customer_token") || ""}` } })
         .then(r => r.json())
         .then(data => {
           if (data.referral) {
@@ -87,7 +88,7 @@ export default function Referral() {
     try {
       await navigator.share({
         title: "Get 10% off at Trynext!",
-        text: `Use my referral link to get 10% off your first order at Trynext Lifestyle!`,
+        text: `Use my referral link to get 10% off your order at Trynext Lifestyle!`,
         url: shareUrl,
       });
     } catch {
@@ -97,7 +98,7 @@ export default function Referral() {
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
-      <SEOHead title="Refer & Earn 10% | Trynext Lifestyle" description="Refer friends to Trynext and earn 10% credit. They get 10% off their first order!" />
+      <SEOHead title="Refer & Earn 10% | Trynext Lifestyle" description="Refer friends to Trynext and earn 10% credit. They get 10% off their order!" />
       <Navbar />
 
       <section className="pt-header py-10 sm:py-16 px-4" style={{ background: "linear-gradient(135deg, #1C1917, #292524)" }}>
@@ -111,7 +112,7 @@ export default function Referral() {
               Refer Friends,<br /><span style={{ color: "#FB8500" }}>Earn 10% Credit</span>
             </h1>
             <p className="text-gray-400 text-sm sm:text-lg max-w-lg mx-auto">
-              Share your unique link. Your friends get <strong className="text-white">10% off</strong> their first order.
+              Share your unique link. Your friends get <strong className="text-white">10% off</strong> their order.
               You earn <strong className="text-white">10% credit</strong> from every sale they make.
             </p>
           </motion.div>
@@ -245,28 +246,7 @@ export default function Referral() {
                   </h3>
                   <span className="text-[10px] text-gray-400 font-medium">Scan to visit your link</span>
                 </div>
-                <div className="p-4 flex flex-col sm:flex-row items-center gap-4">
-                  <img
-                    src={`https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(shareUrl)}&color=E85D04&bgcolor=ffffff`}
-                    alt="Referral QR Code"
-                    loading="lazy"
-                    decoding="async"
-                    className="w-28 h-28 rounded-xl border border-gray-100 shrink-0"
-                  />
-                  <div className="text-center sm:text-left">
-                    <p className="text-sm font-bold text-gray-900 mb-1">Share your QR code</p>
-                    <p className="text-xs text-gray-500 mb-3">People can scan this at events, markets, or print it on flyers to use your referral link</p>
-                    <a
-                      href={`https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(shareUrl)}&color=E85D04&bgcolor=ffffff`}
-                      download="trynext-referral-qr.png"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-orange-600 hover:underline"
-                    >
-                      Download QR <ArrowRight className="w-3 h-3" />
-                    </a>
-                  </div>
-                </div>
+                <div className="p-4"><ReferralQr url={shareUrl} note="Print it on flyers or cards, or show it at a stall. Scanning opens your link." /></div>
               </div>
             </motion.div>
           )}
@@ -289,17 +269,17 @@ export default function Referral() {
                     {
                       lang: "বাংলা",
                       flag: "🇧🇩",
-                      text: `🎁 Trynext Lifestyle থেকে কাস্টম টি-শার্ট, হুডি, মগ ও ক্যাপ অর্ডার করুন!\n\n✅ প্রিমিয়াম কোয়ালিটি\n✅ ২৪ ঘণ্টায় প্রোডাকশন\n✅ বাংলাদেশের ৬৪ জেলায় ডেলিভারি\n\n🔗 আমার লিঙ্ক দিয়ে অর্ডার করলে পাবেন ১০% ছাড়:\n${referralCode ? `${window.location.origin}?ref=${referralCode}` : ''}`,
+                      text: `🎁 Trynext Lifestyle থেকে কাস্টম টি-শার্ট, হুডি, মগ ও ক্যাপ অর্ডার করুন!\n\n✅ প্রিমিয়াম কোয়ালিটি\n✅ ১ পিসও অর্ডার করা যায়\n✅ বাংলাদেশের ৬৪ জেলায় ডেলিভারি\n\n🔗 আমার লিঙ্ক দিয়ে অর্ডার করলে পাবেন ১০% ছাড়:\n${referralCode ? `${window.location.origin}?ref=${referralCode}` : ''}`,
                     },
                     {
                       lang: "English",
                       flag: "🇬🇧",
-                      text: `🎁 Get custom T-shirts, hoodies, mugs & caps from Trynext Lifestyle!\n\n✅ Premium quality\n✅ No minimum order\n✅ Delivery across Bangladesh\n\n🔗 Use my link and get 10% OFF your first order:\n${referralCode ? `${window.location.origin}?ref=${referralCode}` : ''}`,
+                      text: `🎁 Get custom T-shirts, hoodies, mugs & caps from Trynext Lifestyle!\n\n✅ Premium quality\n✅ No minimum order\n✅ Delivery across Bangladesh\n\n🔗 Use my link and get 10% OFF your order:\n${referralCode ? `${window.location.origin}?ref=${referralCode}` : ''}`,
                     },
                     {
                       lang: "ফেসবুক পোস্ট",
                       flag: "📘",
-                      text: `কাস্টম প্রিন্টেড টি-শার্ট বা হুডি চাই? 👕\n\nTrynext Lifestyle তোমার ডিজাইন প্রিন্ট করে দিচ্ছে মাত্র ২৪ ঘণ্টায়! বাংলাদেশের সেরা কাস্টম অ্যাপারেল ব্র্যান্ড 🔥\n\n👇 আমার লিঙ্ক দিয়ে অর্ডার করো, ১০% ছাড় পাবে!\n${referralCode ? `${window.location.origin}?ref=${referralCode}` : ''}\n\n#Trynext #CustomTshirt #Bangladesh #প্রিন্টেড_টিশার্ট`,
+                      text: `কাস্টম প্রিন্টেড টি-শার্ট বা হুডি চাই? 👕\n\nTrynext Lifestyle তোমার ডিজাইন প্রিন্ট করে দেয়, ১ পিস হলেও! বাংলাদেশের সেরা কাস্টম অ্যাপারেল ব্র্যান্ড 🔥\n\n👇 আমার লিঙ্ক দিয়ে অর্ডার করো, ১০% ছাড় পাবে!\n${referralCode ? `${window.location.origin}?ref=${referralCode}` : ''}\n\n#Trynext #CustomTshirt #Bangladesh #প্রিন্টেড_টিশার্ট`,
                     },
                   ].map(({ lang, flag, text }) => (
                     <div key={lang} className="border border-gray-100 rounded-xl overflow-hidden">
@@ -321,28 +301,6 @@ export default function Referral() {
                 </div>
               </div>
 
-              <div className="bg-white rounded-2xl border border-gray-100 shadow-lg p-5 flex flex-col sm:flex-row items-center gap-4">
-                <img
-                  src={`https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=${encodeURIComponent(`${window.location.origin}?ref=${referralCode}`)}&color=E85D04&bgcolor=ffffff`}
-                  alt="Referral QR Code"
-                  loading="lazy"
-                  decoding="async"
-                  className="w-28 h-28 rounded-xl border border-gray-100 shrink-0"
-                />
-                <div>
-                  <h4 className="font-bold text-gray-900 mb-1">Your QR Code</h4>
-                  <p className="text-xs text-gray-500 mb-3">Print on flyers, business cards, or display at events. Anyone who scans it goes straight to your referral link.</p>
-                  <a
-                    href={`https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(`${window.location.origin}?ref=${referralCode}`)}&color=E85D04&bgcolor=ffffff`}
-                    download="trynext-referral-qr.png"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-orange-50 text-orange-600 font-bold text-xs hover:bg-orange-100 transition-colors"
-                  >
-                    <ArrowRight className="w-3.5 h-3.5" /> Download QR (400×400)
-                  </a>
-                </div>
-              </div>
             </div>
           </section>
 
@@ -390,7 +348,7 @@ export default function Referral() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
             {[
               { icon: Gift, title: "1. Get Your Code", desc: "Sign up above to receive your unique referral link instantly", color: "#E85D04" },
-              { icon: Share2, title: "2. Share & Earn", desc: "Send the link to friends — they get 10% off their first order", color: "#2563eb" },
+              { icon: Share2, title: "2. Share & Earn", desc: "Send the link to friends — they get 10% off their order", color: "#2563eb" },
               { icon: Wallet, title: "3. Collect 10% Credit", desc: "You earn 10% of every sale as store credit. Track your earnings above", color: "#16a34a" },
             ].map(({ icon: Icon, title, desc, color }, i) => (
               <motion.div key={title}
@@ -416,7 +374,7 @@ export default function Referral() {
           <h2 className="text-xl font-black font-display text-gray-900 text-center mb-6">FAQ</h2>
           <div className="space-y-3">
             {[
-              { q: "How much do my friends save?", a: "They get 10% off their first order when they use your referral link." },
+              { q: "How much do my friends save?", a: "They get 10% off when they use your referral link." },
               { q: "How much do I earn?", a: "You earn 10% of every sale made through your referral link as store credit." },
               { q: "How do I redeem my earnings?", a: "Your earnings accumulate as store credit. Contact us via WhatsApp or visit your Account page to check your balance and request a payout or apply it to your next order." },
               { q: "Is there a limit to how many people I can refer?", a: "No! Refer as many friends as you want. There's no cap on your earnings." },

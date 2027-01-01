@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { SEOHead } from "@/components/SEOHead";
@@ -184,6 +184,7 @@ export default function Login() {
                     {showPassword ? <EyeOff className="w-4.5 h-4.5" /> : <Eye className="w-4.5 h-4.5" />}
                   </button>
                 </div>
+                <Link href="/forgot-password" className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-orange-700 hover:underline">Forgot password?</Link>
                 {fieldErrors.password && <p id="login-password-error" role="alert" className="text-red-500 text-xs mt-1.5">{fieldErrors.password}</p>}
               </div>
 
@@ -197,6 +198,7 @@ export default function Login() {
               </button>
             </form>
 
+            {(googleClientId || facebookAppId) && (
             <div className="relative my-6">
               <div className="absolute inset-0 flex items-center">
                 <div className="w-full border-t border-gray-200" />
@@ -205,28 +207,23 @@ export default function Login() {
                 <span className="bg-white px-3 text-gray-400 uppercase tracking-wider">or continue with</span>
               </div>
             </div>
-
-            {googleClientId ? (
-              <div ref={googleBtnRef} className="w-full mb-3 flex justify-center [&>div]:!w-full" />
-            ) : (
-              <div className="w-full mb-3 px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-xs text-gray-500 text-center">
-                Google sign-in is being set up — please use email login or continue as guest from the cart.
-              </div>
             )}
 
+            {googleClientId && <div ref={googleBtnRef} className="w-full mb-3 flex justify-center [&>div]:!w-full" />}
+
+            {/* Shown once a Facebook App ID is saved in Admin > Settings. */}
+            {facebookAppId && (
             <button
               onClick={handleFacebookLogin}
               disabled={loading}
-              aria-disabled={!facebookAppId}
-              title={!facebookAppId ? "Facebook sign-in is awaiting provider configuration" : undefined}
-              className={`w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl border transition-all text-sm font-medium disabled:opacity-50 ${facebookAppId ? "border-gray-200 text-gray-700 hover:bg-blue-50" : "border-gray-200 bg-gray-50 text-gray-500"}`}
+              className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-gray-200 text-gray-700 hover:bg-blue-50 transition-all text-sm font-medium disabled:opacity-50"
             >
               <svg className="w-5 h-5" viewBox="0 0 24 24" fill="#1877F2" aria-hidden="true">
                 <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
               </svg>
               Sign in with Facebook
             </button>
-            {!facebookAppId && <p className="mt-1 text-center text-[11px] text-gray-400">Facebook sign-in is awaiting provider setup.</p>}
+            )}
 
             <p className="text-center text-sm text-gray-500 mt-6">
               Don't have an account?{" "}

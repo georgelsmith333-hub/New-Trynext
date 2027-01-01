@@ -11,6 +11,8 @@ import {
   isArgon2Hash,
 } from "../lib/passwordHash";
 import { customerJwtSecret } from "../lib/customerJwtSecret";
+import { emailIsConfigured, sendPasswordResetEmail } from "../lib/email";
+import { createPasswordResetLink } from "../lib/passwordReset";
 
 // ---------------------------------------------------------------------------
 // Zod schemas
@@ -555,57 +557,38 @@ router.post("/auth/change-password", handleChangePassword);
 
 // ---------------------------------------------------------------------------
 // POST /api/auth/forgot-password
-// Issues a one-time reset token. In production, this would be emailed to the
-// user. Here we return the token in the response (admin integration pending).
+// Emails a one-time reset link. When the shop has no mail server set up, says
+// so for every address alike, so the page can point to WhatsApp instead of
+// promising an email that will never arrive.
 // Body: { email }
 // ---------------------------------------------------------------------------
+const resetRequests = new Map<string, number>();
 router.post("/auth/forgot-password", async (req, res) => {
   try {
     const parsed = parseBody(ForgotPasswordSchema, req.body);
     if (!parsed.ok) { res.status(400).json({ error: "validation_error", message: parsed.message }); return; }
-    const { email } = parsed.data;
-    const [customer] = await db.select().from(customersTable)
-      .where(eq(customersTable.email, email.toLowerCase().trim()))
-      .limit(1);
-
-    // Always respond success to avoid user enumeration
-    if (!customer || customer.isGuest || !customer.passwordHash) {
-      res.json({ success: true, message: "If this email is registered, a reset link has been sent." });
+    if (!emailIsConfigured()) {
+      res.status(503).json({ error: "email_unavailable", message: "We cannot send emails right now. Message us on WhatsApp and we will send you a reset link." });
       return;
     }
+    const email = parsed.data.email.toLowerCase().trim();
+    const done = { success: true, message: "If this email has an account, a reset link is on its way. Check your spam folder too." };
 
-    // Invalidate previous tokens for this customer
-    await db.update(customerPasswordResetTokensTable)
-      .set({ usedAt: new Date() })
-      .where(
-        and(
-          eq(customerPasswordResetTokensTable.customerId, customer.id),
-          isNull(customerPasswordResetTokensTable.usedAt)
-        )
-      );
+    // One email per address per minute; answers the same so nothing is revealed.
+    const now = Date.now();
+    if (now - (resetRequests.get(email) ?? 0) < 60_000) { res.json(done); return; }
+    if (resetRequests.size > 5000) resetRequests.clear();
+    resetRequests.set(email, now);
 
-    const rawToken = crypto.randomBytes(32).toString("hex");
-    const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex");
-    const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
-
-    await db.insert(customerPasswordResetTokensTable).values({
-      customerId: customer.id,
-      tokenHash,
-      expiresAt,
-    });
-
-    req.log.info({ customerId: customer.id }, "Password reset token issued");
-
-    // In production, email the token. For now, return it in response (for frontend/admin use).
-    res.json({
-      success: true,
-      message: "If this email is registered, a reset link has been sent.",
-      // Only expose in non-production; in production this would be emailed
-      ...(process.env.NODE_ENV !== "production" ? { resetToken: rawToken } : {}),
-    });
+    const [customer] = await db.select().from(customersTable).where(eq(customersTable.email, email)).limit(1);
+    // Always answer the same way, and before sending, to avoid user enumeration.
+    res.json(done);
+    if (!customer || customer.isGuest || !customer.passwordHash) return;
+    const sent = await sendPasswordResetEmail(email, await createPasswordResetLink(customer.id));
+    req.log.info({ customerId: customer.id, sent }, "Password reset requested");
   } catch (err) {
     req.log.error({ err }, "Forgot-password failed");
-    res.status(500).json({ error: "internal_error", message: "Could not process request" });
+    if (!res.headersSent) res.status(500).json({ error: "internal_error", message: "Could not process request" });
   }
 });
 

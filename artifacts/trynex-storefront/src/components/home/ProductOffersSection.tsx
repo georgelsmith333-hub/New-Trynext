@@ -1,6 +1,6 @@
 import { WATER_BOTTLE_PHOTO_FRONT } from "@/lib/legacy-mockup-url";
 import { motion } from "framer-motion";
-import { ShoppingCart, Zap, Star, Package, Shield, Paintbrush } from "lucide-react";
+import { Paintbrush, ShoppingCart, Zap, Star, Package, Shield } from "lucide-react";
 import { Link } from "wouter";
 import { useListProducts } from "@workspace/api-client-react";
 import { formatPrice } from "@/lib/utils";
@@ -36,78 +36,6 @@ interface DisplayProduct {
   href: string;
 }
 
-const SHOWCASE_PRODUCTS: DisplayProduct[] = [
-  {
-    id: "s1",
-    name: "General Mug",
-    imageUrl: "/images/cat-mug.png",
-    description: "Fully Customized Just for You",
-    price: 600,
-    href: "/design-studio",
-  },
-  {
-    id: "s2",
-    name: "Love Shape Mug",
-    imageUrl: "/images/cat-mug.png",
-    description: "Small Gift, Big Smiles 😊",
-    price: 690,
-    tag: "Romantic",
-    tagColor: "#e1306c",
-    href: "/design-studio",
-  },
-  {
-    id: "s3",
-    name: "Water Bottle",
-    imageUrl: WATER_BOTTLE_PHOTO_FRONT,
-    description: "Free Image Editing Included",
-    price: 650,
-    href: "/design-studio",
-  },
-  {
-    id: "s4",
-    name: "2 General Mugs",
-    imageUrl: "/images/cat-mug.png",
-    description: "Perfect for couples or gifting",
-    price: 1200,
-    discountPrice: 899,
-    tag: "Popular",
-    tagColor: "#2563eb",
-    href: "/design-studio",
-  },
-  {
-    id: "s5",
-    name: "1 General + 1 Love Mug",
-    imageUrl: "/images/cat-mug.png",
-    description: "We Accept Any Custom Request",
-    price: 1290,
-    discountPrice: 1170,
-    href: "/design-studio",
-  },
-  {
-    id: "s6",
-    name: "2 Water Bottles",
-    imageUrl: WATER_BOTTLE_PHOTO_FRONT,
-    description: "Auto discount applied",
-    price: 1300,
-    discountPrice: 1100,
-    tag: "Deal",
-    tagColor: "#16a34a",
-    href: "/design-studio",
-  },
-  {
-    id: "s7",
-    name: "Mega Combo Pack",
-    imageUrl: "/images/cat-tshirt.png",
-    description: "1 General Mug + 1 Love Mug + 1 Water Bottle",
-    price: 1940,
-    discountPrice: 1390,
-    tag: "BEST VALUE",
-    tagColor: "#E85D04",
-    highlight: true,
-    href: "/design-studio",
-  },
-];
-
 function SkeletonCard() {
   return (
     <div className="rounded-3xl border border-gray-100 bg-white overflow-hidden animate-pulse">
@@ -123,7 +51,7 @@ function SkeletonCard() {
 }
 
 export function ProductOffersSection({ fullPage = false }: { fullPage?: boolean }) {
-  const { data, isLoading } = useListProducts({ limit: 20 });
+  const { data, isLoading } = useListProducts({ limit: 100 });
 
   const liveProducts: DisplayProduct[] = (() => {
     const all = data?.products ?? [];
@@ -144,8 +72,9 @@ export function ProductOffersSection({ fullPage = false }: { fullPage?: boolean 
       const tags: string[] = Array.isArray(p.tags) ? (p.tags as unknown as string[]) : [];
       return !tags.includes("special-offer");
     })];
-    const source = merged.length >= 3 ? merged : (discounted.length >= 3 ? discounted : all);
-    return source.slice(0, 9).map((p, i) => {
+    // Only real reductions. Never fill the page with full-price items.
+    const source = merged;
+    return source.slice(0, 24).map((p, i) => {
       const price = parseFloat(String(p.price));
       const discountPrice = p.discountPrice ? parseFloat(String(p.discountPrice)) : null;
       return {
@@ -176,8 +105,7 @@ export function ProductOffersSection({ fullPage = false }: { fullPage?: boolean 
     });
   })();
 
-  const products: DisplayProduct[] =
-    !isLoading && liveProducts.length > 0 ? liveProducts : SHOWCASE_PRODUCTS;
+  const products = liveProducts;
 
   return (
     <section
@@ -211,10 +139,10 @@ export function ProductOffersSection({ fullPage = false }: { fullPage?: boolean 
             className="font-display font-black leading-tight text-gray-900 mb-3"
             style={{ fontSize: "clamp(1.8rem, 4vw, 2.8rem)", letterSpacing: "-0.03em" }}
           >
-            Choose Your Perfect Gift 🎁
+            Reduced right now
           </h2>
           <p className="text-gray-500 text-base max-w-xl mx-auto">
-            Fully customized, premium quality — delivered to your door. Every gift tells a story.
+            The crossed-out price is the normal price in our shop.
           </p>
         </motion.div>
 
@@ -241,6 +169,12 @@ export function ProductOffersSection({ fullPage = false }: { fullPage?: boolean 
             {Array.from({ length: 6 }).map((_, i) => (
               <SkeletonCard key={i} />
             ))}
+          </div>
+        ) : products.length === 0 ? (
+          <div className="rounded-3xl border border-dashed border-gray-300 bg-white px-6 py-14 text-center">
+            <p className="text-lg font-bold text-gray-900">Nothing is reduced today</p>
+            <p className="mt-1 text-sm text-gray-600">Groups of 15 or more always get a lower price.</p>
+            <Link href="/bulk-orders" className="mt-4 inline-flex min-h-12 items-center rounded-xl bg-orange-700 px-5 font-bold text-white">See group prices</Link>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -365,41 +299,19 @@ export function ProductOffersSection({ fullPage = false }: { fullPage?: boolean 
 
                       {discountPct > 0 && !isHighlight && (
                         <div className="text-[11px] text-green-700 font-bold mb-3 flex items-center gap-1">
-                          <Zap className="w-3 h-3" /> {discountPct}% off today
+                          <Zap className="w-3 h-3" /> {discountPct}% off
                         </div>
                       )}
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <Link
-                          href="/design-studio"
-                          className="flex items-center justify-center gap-2 min-h-11 py-3 px-3 rounded-xl font-black text-sm transition-all hover:scale-[1.02] active:scale-[0.98]"
-                          style={{
-                            background: isHighlight
-                              ? "linear-gradient(135deg,#E85D04,#FB8500)"
-                              : "#fff4ee",
-                            color: "#E85D04",
-                            border: "1px solid #fdd5b4",
-                            boxShadow: isHighlight ? "0 4px 14px rgba(232,93,4,0.22)" : "none",
-                          }}
-                          aria-label={`Customize ${product.name}`}
-                        >
-                          <Paintbrush className="w-4 h-4" /> Customize
-                        </Link>
-                        <Link
-                          href={product.href}
-                          className="flex items-center justify-center gap-2 min-h-11 py-3 px-3 rounded-xl font-black text-sm transition-all hover:scale-[1.02] active:scale-[0.98]"
-                          style={{
-                            background: isHighlight
-                              ? "rgba(255,255,255,0.96)"
-                              : "linear-gradient(135deg,#f3f4f6,#e9eaec)",
-                            color: isHighlight ? "#E85D04" : "#374151",
-                            border: isHighlight ? "1px solid #fdd5b4" : "1px solid #e5e7eb",
-                          }}
-                          aria-label={`Order ${product.name}`}
-                        >
-                          <ShoppingCart className="w-4 h-4" /> Order
-                        </Link>
-                      </div>
+                      {/* One button: the studio has its own prices, so sending people
+                          there from an offer lost them the reduced price. */}
+                      <Link
+                        href={product.href}
+                        aria-label={`Order ${product.name}`}
+                        className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-orange-700 px-4 text-sm font-black text-white transition-colors hover:bg-orange-800"
+                      >
+                        <ShoppingCart className="h-4 w-4" aria-hidden="true" /> Order at this price
+                      </Link>
                     </div>
                   </div>
                 </motion.div>

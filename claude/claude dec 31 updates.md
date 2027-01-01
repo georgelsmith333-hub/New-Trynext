@@ -2,6 +2,34 @@
 
 For the owner and Manus. Updated 2026-12-31 (UTC). "Live" means checked on trynext.shop. "In this update" means finished and tested, and live once the pull request with this version of the file is deployed. Nothing is only on a local computer.
 
+## 0. Things that looked working but were not (1 January 2027, in this update)
+
+| Was broken | Now |
+| --- | --- |
+| WhatsApp buttons on product cards, Beauty, Hampers, Bulk Orders, Contact, Checkout, FAQ, Account and Track Order (and in the mobile app code) used the number without the country code 88, so WhatsApp could not open the chat. | All use one helper that adds it. A test checks every link. |
+| A free-delivery code was accepted, but checkout still showed and charged the delivery fee in its total. | The total and the 25% advance include free delivery. The code is priced again if the bag changes. |
+| Two prizes on the spin wheel gave nothing, because orders of 1,500 taka already ship free. | They are now 5% and 10% off. |
+| No "Forgot password" link. The server said that it sent an email, but it never did. | New pages `/forgot-password` and `/reset-password`. If email is not set up, the page says so and offers WhatsApp. In Admin > Customers, open a customer and press "Copy a password reset link". |
+| The offers tab showed invented combos ("Mega Combo Pack") that could not be bought at that price. | Only products that are really reduced, with a button that orders at that price. |
+| The sale page showed three featured products at full price. | All really reduced products, biggest cut first. |
+| Two pop-ups had invented countdowns ("cart reserved for 10:00"). | Removed. A code is shown only if it works. |
+| "Tell me when it is back" always said yes and nothing happened. | The request is saved, you get a Telegram message, and customers get an email when stock returns (if email is set up; otherwise Telegram tells you how many to message). |
+| The reminder about an unfinished design never appeared. | It looks in the right place. |
+| Anyone could read the name, email and phone of a referral owner. | Only the signed-in owner sees them. |
+| Referral QR "download" did not download. | It does, and no outside service is used. |
+| The Facebook sign-in button did nothing. | Hidden until you save a Facebook App ID. |
+| uPay was advertised, but you have no uPay number. Rocket works and was missing. | Names come from the numbers in Admin > Settings. |
+| Admin "Ping Google" used an address that Google closed in 2023. | "Send pages to Bing" sends the whole sitemap through IndexNow. |
+| The Google Analytics ID field in Admin did nothing. | A different ID saved there also receives visits. |
+
+**Only the owner can do these:**
+
+1. Email: `SMTP_HOST`, `SMTP_USER` and `SMTP_PASS` in Render. Without them no order, reset or back-in-stock email is sent.
+2. The home banner "Claim Your Bonus, 35% OFF, 1st order only" has no discount behind it. Create that code in Admin > Promo Codes, or change the banner text.
+3. "5,000+ happy customers" and "98%": the shop database has about 79 orders. Use numbers that you can prove.
+4. The hamper "surprise-gifts" has a picture link as its description and items named 1, 2, 3. Edit it in Admin > Hampers.
+5. The newsletter collects emails, but the site has no tool to send them. Export the list in Admin > Newsletter.
+
 ## 1. Why products were slow, and the fix
 
 Before: every product, category and settings request took 0.4-1.4 seconds. **Live now:** repeat requests come from the nearby Cloudflare copy (`HIT`) in about 0.2-0.35 seconds, measured from the test computer.

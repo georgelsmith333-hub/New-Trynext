@@ -11,6 +11,8 @@ import {
 // before React mounts — ensuring Google sees it even on slow connections.
 // This component only handles FB Pixel, Google Ads, and SPA page-view events.
 
+const BUILT_IN_GA4 = "G-TF8CJ1DL75";
+
 export function TrackingPixels() {
   const settings = useSiteSettings();
   const [location] = useLocation();
@@ -20,13 +22,17 @@ export function TrackingPixels() {
     if (!settings.isLoaded || initialized.current) return;
     initialized.current = true;
 
+    // A different GA4 ID saved in Admin > Settings reports there as well.
+    if (settings.googleAnalyticsId && settings.googleAnalyticsId !== BUILT_IN_GA4) {
+      window.gtag?.("config", settings.googleAnalyticsId);
+    }
     if (settings.facebookPixelId) {
       initFacebookPixel(settings.facebookPixelId);
     }
     if (settings.googleAdsId) {
       initGoogleAds(settings.googleAdsId);
     }
-  }, [settings.isLoaded, settings.facebookPixelId, settings.googleAdsId]);
+  }, [settings.isLoaded, settings.facebookPixelId, settings.googleAdsId, settings.googleAnalyticsId]);
 
   // Fire a page_view on every client-side route change (SPA navigation).
   // GA4 already received the initial page_view from the hardcoded tag;

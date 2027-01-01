@@ -1,3 +1,4 @@
+import { waNumber } from "@/lib/whatsapp";
 import { useParams, Link, useLocation } from "wouter";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -560,13 +561,17 @@ export default function ProductDetail() {
     if (!notifyEmail || notifySubmitting) return;
     setNotifySubmitting(true);
     try {
-      await fetch(getApiUrl("/api/newsletter/subscribe"), {
+      const response = await fetch(getApiUrl("/api/newsletter/subscribe"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: notifyEmail, source: `back-in-stock:${product?.id}` }),
       });
-    } catch {}
-    setNotifySubmitted(true);
+      const data = await response.json().catch(() => ({})) as { message?: string };
+      if (response.ok) setNotifySubmitted(true);
+      else toast({ title: "Not saved yet", description: data.message || "Please try again.", variant: "destructive" });
+    } catch {
+      toast({ title: "No connection", description: "Your request was not saved. Please try again.", variant: "destructive" });
+    }
     setNotifySubmitting(false);
   };
 
@@ -676,9 +681,7 @@ export default function ProductDetail() {
     lines.push(``);
     lines.push(`Please confirm availability and delivery details. Thank you!`);
     const msg = lines.join('\n');
-    let waNum = whatsappNum.replace(/^(\+?88)+/, '');
-    waNum = '88' + waNum;
-    window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+    window.open(`https://wa.me/${waNumber(whatsappNum)}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
   };
 
   return (
@@ -1460,7 +1463,7 @@ export default function ProductDetail() {
                       </div>
                       <div>
                         <p className="font-bold text-green-700 text-sm">You're on the list!</p>
-                        <p className="text-xs text-gray-500">We'll email you when it's back in stock.</p>
+                        <p className="text-xs text-gray-500">We'll tell you when it's back in stock.</p>
                       </div>
                     </div>
                   ) : (

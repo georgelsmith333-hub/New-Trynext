@@ -1,3 +1,6 @@
+import { waNumber } from "@/lib/whatsapp";
+import { joinNames, useAcceptedWallets } from "@/lib/paymentNames";
+import { formatPrice } from "@/lib/utils";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, MessageCircle } from "lucide-react";
@@ -13,7 +16,8 @@ interface FAQItem {
   category: string;
 }
 
-const faqs: FAQItem[] = [
+/** {wallets}, {walletsOr}, {freeFrom} and {fee} are filled from Admin > Settings. */
+const FAQ_TEXT: FAQItem[] = [
   {
     category: "Shipping & Delivery",
     question: "How long does delivery take?",
@@ -22,7 +26,7 @@ const faqs: FAQItem[] = [
   {
     category: "Shipping & Delivery",
     question: "Is there free shipping?",
-    answer: "Yes! Orders above ৳1,500 qualify for free shipping. Orders below this amount have a flat ৳100 delivery fee regardless of location.",
+    answer: "Yes! Orders of {freeFrom} or more ship free. Smaller orders have a flat {fee} delivery fee anywhere in Bangladesh.",
   },
   {
     category: "Shipping & Delivery",
@@ -42,7 +46,7 @@ const faqs: FAQItem[] = [
   {
     category: "Returns & Refunds",
     question: "How do I get a refund?",
-    answer: "Refunds are processed within 3–5 business days after we receive and inspect the returned item. Refunds are issued via bKash, Nagad, or uPay — whichever you used to pay.",
+    answer: "Refunds are processed within 3–5 business days after we receive and inspect the returned item. Refunds go back to the {walletsOr} account you paid from.",
   },
   {
     category: "Returns & Refunds",
@@ -72,7 +76,7 @@ const faqs: FAQItem[] = [
   {
     category: "Custom Orders",
     question: "What file formats do you accept for custom designs?",
-    answer: "We accept PNG, JPG, PDF, and SVG files. For best print quality, use PNG or SVG at 300 DPI or higher. Our Design Studio will automatically optimize your upload.",
+    answer: "The Design Studio takes PNG, JPG and WebP files up to 10MB. Send PDF, SVG, AI or PSD files to us on WhatsApp and we will prepare them. A large PNG with a clear background prints best.",
   },
   {
     category: "Custom Orders",
@@ -82,22 +86,22 @@ const faqs: FAQItem[] = [
   {
     category: "Payments",
     question: "What payment methods do you accept?",
-    answer: "We accept bKash, Nagad, and uPay. A 25% advance payment is required to confirm your order, with the remaining 75% collected on delivery.",
+    answer: "We accept {wallets}. A 25% advance payment is required to confirm your order, with the remaining 75% collected on delivery.",
   },
   {
     category: "Payments",
     question: "Can I pay on delivery?",
-    answer: "We require a 25% advance payment via bKash, Nagad, or uPay to confirm your order. The remaining 75% is collected on delivery.",
+    answer: "We require a 25% advance payment via {walletsOr} to confirm your order. The remaining 75% is collected on delivery.",
   },
   {
     category: "Payments",
     question: "Is my payment information secure?",
-    answer: "We never store your mobile banking credentials. All payments are processed directly through the official bKash, Nagad, and uPay apps using Send Money. Your financial data stays safe.",
+    answer: "We never store your mobile banking credentials. All payments are processed directly through the official {wallets} apps using Send Money. Your financial data stays safe.",
   },
   {
     category: "Account & Orders",
     question: "Do I need an account to order?",
-    answer: "No, you can order as a guest using just your phone number. Creating an account lets you track orders, save your wishlist, and access exclusive member discounts.",
+    answer: "No, you can order as a guest using just your phone number. An account keeps your order history, messages and saved designs in one place.",
   },
   {
     category: "Account & Orders",
@@ -106,7 +110,7 @@ const faqs: FAQItem[] = [
   },
 ];
 
-const categories = [...new Set(faqs.map((f) => f.category))];
+const categories = [...new Set(FAQ_TEXT.map((f) => f.category))];
 
 function FAQAccordion({ item, index }: { item: FAQItem; index: number }) {
   const [open, setOpen] = useState(false);
@@ -148,23 +152,23 @@ function FAQAccordion({ item, index }: { item: FAQItem; index: number }) {
   );
 }
 
-const faqSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: faqs.map((f) => ({
-    "@type": "Question",
-    "name": f.question,
-    "acceptedAnswer": {
-      "@type": "Answer",
-      "text": f.answer,
-    },
-  })),
-};
-
 export default function FAQ() {
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const settings = useSiteSettings();
-  const waNum = (settings.whatsappNumber || settings.phone || "").replace(/[^0-9]/g, "");
+  const wallets = useAcceptedWallets();
+  const fill: Record<string, string> = {
+    wallets: joinNames(wallets),
+    walletsOr: joinNames(wallets, "or"),
+    freeFrom: formatPrice(settings.freeShippingThreshold || 1500),
+    fee: formatPrice(settings.shippingCost || 100),
+  };
+  const faqs = FAQ_TEXT.map((item) => ({ ...item, answer: item.answer.replace(/\{(\w+)\}/g, (whole, key: string) => fill[key] ?? whole) }));
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({ "@type": "Question", "name": f.question, "acceptedAnswer": { "@type": "Answer", "text": f.answer } })),
+  };
+  const waNum = waNumber(settings.whatsappNumber, settings.phone);
 
   const filtered = activeCategory
     ? faqs.filter((f) => f.category === activeCategory)

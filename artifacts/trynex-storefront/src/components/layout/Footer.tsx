@@ -5,11 +5,13 @@ import { motion } from "framer-motion";
 import { useSiteSettings } from "@/context/SiteSettingsContext";
 import { useToast } from "@/hooks/use-toast";
 import { getApiUrl } from "@/lib/utils";
+import { useAcceptedWallets, type PaymentName } from "@/lib/paymentNames";
 
 const PAYMENT_BADGES = [
   { name: "bKash", color: "#e2136e", bg: "#fde8f1" },
   { name: "Nagad", color: "#f7941d", bg: "#fff3e0" },
-  { name: "uPay", color: "#8b2291", bg: "#f3e5f5" },
+  { name: "Rocket", color: "#8c3494", bg: "#f6eafa" },
+  { name: "uPay", color: "#1d4ed8", bg: "#e8f0fe" },
 ];
 
 export function Footer() {
@@ -28,6 +30,7 @@ export function Footer() {
   const [subscribed, setSubscribed] = useState(false);
   const [subscribing, setSubscribing] = useState(false);
   const settings = useSiteSettings();
+  const wallets = useAcceptedWallets();
   const { toast } = useToast();
 
   const facebookUrl = settings.facebookUrl?.trim() || "";
@@ -72,9 +75,9 @@ export function Footer() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error((data as Record<string, string>).message || "Subscribe failed");
       setSubscribed(true);
-      toast({ title: "✓ Subscribed!", description: (data as Record<string, string>).message || "Watch your inbox for exclusive deals." });
+      toast({ title: "✓ Subscribed!", description: (data as Record<string, string>).message || "You are on our list for new collections and offers." });
     } catch (err) {
-      toast({ title: "Couldn't subscribe", description: "Please check your email and try again.", variant: "destructive" });
+      toast({ title: "Couldn't subscribe", description: err instanceof Error && err.message ? err.message : "Please check your email and try again.", variant: "destructive" });
     } finally {
       setSubscribing(false);
     }
@@ -123,7 +126,7 @@ export function Footer() {
             <p className="text-sm text-gray-500 mb-5">Be the first to know about new collections, flash sales, and special offers!</p>
             {subscribed ? (
               <div className="py-3 px-6 rounded-2xl text-sm font-bold" style={{ background: 'rgba(34,197,94,0.12)', color: '#4ade80', border: '1px solid rgba(34,197,94,0.25)' }}>
-                You're subscribed! Watch your inbox for great deals.
+                You're on our list for new collections and offers.
               </div>
             ) : (
               <form onSubmit={handleNewsletter} className="flex flex-col sm:flex-row gap-2 max-w-sm mx-auto">
@@ -216,7 +219,7 @@ export function Footer() {
 
             <p className="text-[10px] font-bold uppercase tracking-widest text-gray-600 mb-3">We Accept</p>
             <div className="flex flex-wrap gap-2 mb-6">
-              {PAYMENT_BADGES.map((p) => (
+              {PAYMENT_BADGES.filter((p) => wallets.includes(p.name as PaymentName)).map((p) => (
                 <span key={p.name}
                   className="px-3 py-1.5 rounded-lg text-xs font-black"
                   style={{ background: p.bg, color: p.color, border: `1px solid ${p.color}30` }}>

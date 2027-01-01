@@ -1,3 +1,4 @@
+import { waNumber } from "@/lib/whatsapp";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { SEOHead } from "@/components/SEOHead";
@@ -51,7 +52,7 @@ function FAQItem({ q, a }: { q: string; a: string }) {
 export default function KeywordLanding({ params }: { params: { slug: string } }) {
   const config = getLandingPage(params.slug);
   const settings = useSiteSettings();
-  const waNum = (settings.whatsappNumber || settings.phone || "").replace(/[^0-9]/g, "");
+  const waNum = waNumber(settings.whatsappNumber, settings.phone);
 
   const { data: productsData } = useQuery<{ products: Product[] }>({
     queryKey: ["keyword-landing-products", params.slug],

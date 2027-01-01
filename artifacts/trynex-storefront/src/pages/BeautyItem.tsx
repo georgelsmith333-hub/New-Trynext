@@ -1,3 +1,4 @@
+import { waNumber } from "@/lib/whatsapp";
 import { Link, useParams } from "wouter";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
@@ -14,7 +15,7 @@ export default function BeautyItem() {
   const { beauty } = useCatalog();
   const settings = useSiteSettings();
   const item = beauty.find((product) => product.slug === slug);
-  const number = (settings.whatsappNumber || settings.phone || "").replace(/[^0-9]/g, "");
+  const number = waNumber(settings.whatsappNumber, settings.phone);
 
   if (!item) {
     return <div className="min-h-screen bg-white"><SEOHead title="Product not available" description="This product is not available now." noindex /><Navbar /><main className="mx-auto max-w-2xl px-5 pb-24 pt-32 text-center"><h1 className="text-3xl font-black">This product is not available now</h1><Link href="/beauty" className="mt-6 inline-flex min-h-12 items-center rounded-2xl bg-gray-950 px-6 font-bold text-white">See all beauty products</Link></main><Footer /></div>;

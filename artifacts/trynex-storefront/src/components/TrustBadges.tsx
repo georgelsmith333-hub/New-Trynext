@@ -1,6 +1,15 @@
 import { Shield, RotateCcw, Truck, BadgeCheck } from "lucide-react";
+import { useAcceptedWallets } from "@/lib/paymentNames";
+
+const WALLET_STYLE = {
+  bKash: { background: "rgba(226,19,110,0.08)", color: "#be0f5c" },
+  Nagad: { background: "rgba(247,148,29,0.1)", color: "#b45309" },
+  Rocket: { background: "rgba(140,52,148,0.1)", color: "#7b2b83" },
+  uPay: { background: "rgba(29,78,216,0.1)", color: "#1d4ed8" },
+};
 
 export function TrustBadges() {
+  const wallets = useAcceptedWallets();
   const badges = [
     { icon: Shield, label: "SSL Secure", sub: "256-bit encrypted" },
     { icon: RotateCcw, label: "7-Day Returns", sub: "Faulty or wrong items" },
@@ -32,9 +41,7 @@ export function TrustBadges() {
       </div>
       <div className="mt-2 flex items-center justify-center gap-2 flex-wrap">
         <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">We accept:</span>
-        <span className="text-[11px] font-black px-2 py-0.5 rounded" style={{ background: "rgba(226,19,110,0.08)", color: "#e2136e" }}>bKash</span>
-        <span className="text-[11px] font-black px-2 py-0.5 rounded" style={{ background: "rgba(247,148,29,0.1)", color: "#f7941d" }}>Nagad</span>
-        <span className="text-[11px] font-black px-2 py-0.5 rounded" style={{ background: "rgba(124,58,237,0.1)", color: "#7c3aed" }}>uPay</span>
+        {wallets.map((name) => <span key={name} className="text-[11px] font-black px-2 py-0.5 rounded" style={WALLET_STYLE[name]}>{name}</span>)}
       </div>
     </div>
   );

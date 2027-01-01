@@ -1,3 +1,4 @@
+import { waNumber } from "@/lib/whatsapp";
 import { AnimatePresence, motion } from "framer-motion";
 import { MessageCircle } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
@@ -6,7 +7,7 @@ import { useSiteSettings } from "@/context/SiteSettingsContext";
 /** Sticky bar that sends the whole list in one message. */
 export function EnquiryBar({ count, message, onClear, noun, total }: { total?: number; count: number; message: string; onClear: () => void; noun: [one: string, many: string] }) {
   const settings = useSiteSettings();
-  const number = (settings.whatsappNumber || settings.phone || "").replace(/[^0-9]/g, "");
+  const number = waNumber(settings.whatsappNumber, settings.phone);
   return (
     <AnimatePresence>
       {count > 0 && (

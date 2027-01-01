@@ -1,3 +1,4 @@
+import { waNumber } from "@/lib/whatsapp";
 import { useState, useRef, useMemo, useEffect, useCallback } from "react";
 import { useLocation } from "wouter";
 import { Navbar } from "@/components/layout/Navbar";
@@ -131,6 +132,8 @@ export default function Checkout() {
   const [promoInput, setPromoInput] = useState("");
   const [promoDiscount, setPromoDiscount] = useState(0);
   const [promoApplied, setPromoApplied] = useState<string | null>(null);
+  const [promoFreeShipping, setPromoFreeShipping] = useState(false);
+  const promoPricedForRef = useRef<number | null>(null);
   const [promoLoading, setPromoLoading] = useState(false);
   const [promoError, setPromoError] = useState<string | null>(null);
   const [isReferralCode, setIsReferralCode] = useState(false);
@@ -347,23 +350,7 @@ export default function Checkout() {
       refAppliedRef.current = true;
       setPromoInput(refCode);
       setTimeout(() => {
-        const liveTotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-        const emailForSelfCheck = watch("customerEmail") || undefined;
-        fetch(getApiUrl("/api/promo-codes/validate"), {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" },
-          body: JSON.stringify({ code: refCode, orderTotal: liveTotal, customerEmail: emailForSelfCheck }),
-        })
-          .then(r => r.json())
-          .then(data => {
-            if (data.valid) {
-              setPromoDiscount(data.discount || 0);
-              setPromoApplied(data.code);
-              setIsReferralCode(!!data.isReferral);
-              toast({ title: data.message });
-            }
-          })
-          .catch(() => {});
+        void validatePromo(refCode);
       }, 500);
     }
   }, [items, promoApplied]);
@@ -388,7 +375,7 @@ export default function Checkout() {
     ...(settings.codEnabled ? ['cod' as const] : []),
     'card',
   ];
-  const validatePromo = async (codeOverride?: string) => {
+  const validatePromo = async (codeOverride?: string, quiet = false) => {
     const codeToValidate = codeOverride?.trim() ?? promoInput.trim();
     if (!codeToValidate) return;
     setPromoLoading(true);
@@ -405,14 +392,18 @@ export default function Checkout() {
       if (!res.ok) {
         setPromoError(data.message || "Invalid code");
         setPromoDiscount(0);
+        setPromoFreeShipping(false);
         setPromoApplied(null);
         return;
       }
+      promoPricedForRef.current = liveTotal;
       setPromoDiscount(data.discount || 0);
+      setPromoFreeShipping(!!data.freeShipping);
       setPromoApplied(data.code);
       setIsReferralCode(!!data.isReferral);
-      toast({ title: data.message });
+      if (!quiet) toast({ title: data.message });
     } catch {
+      if (quiet) { setPromoDiscount(0); setPromoFreeShipping(false); setPromoApplied(null); }
       setPromoError("Failed to validate. Try again.");
     } finally {
       setPromoLoading(false);
@@ -421,6 +412,7 @@ export default function Checkout() {
 
   const removePromo = () => {
     setPromoDiscount(0);
+    setPromoFreeShipping(false);
     setPromoApplied(null);
     setPromoInput("");
     setPromoError(null);
@@ -431,7 +423,17 @@ export default function Checkout() {
   // Shipping is charged unless either: shipping is free (fee=0), no items in cart,
   // or admin has set a free-shipping threshold and the order qualifies.
   const qualifiesForFreeShipping = freeShippingThreshold > 0 && liveSubtotal >= freeShippingThreshold;
-  const shippingCost = liveSubtotal > 0 && !qualifiesForFreeShipping ? shippingFee : 0;
+  const shippingCost = liveSubtotal > 0 && !qualifiesForFreeShipping && !promoFreeShipping ? shippingFee : 0;
+
+  // The bag can change while a code is applied (cart drawer). Price the code
+  // again so the total shown here is always the total the order will have.
+  useEffect(() => {
+    if (!promoApplied || liveSubtotal <= 0 || promoPricedForRef.current === liveSubtotal) return;
+    promoPricedForRef.current = liveSubtotal;
+    void validatePromo(promoApplied, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [liveSubtotal, promoApplied]);
+
   const total = Math.max(0, liveSubtotal + shippingCost - promoDiscount);
   // COD is a payment method, not a separate payment mode. Every non-full
   // order therefore has the same 25% amount due now; this prevents a COD
@@ -481,7 +483,7 @@ export default function Checkout() {
   const onSubmit = async (data: CheckoutFormData) => {
     const snapSubtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
     const snapQualifies = freeShippingThreshold > 0 && snapSubtotal >= freeShippingThreshold;
-    const snapShipping = snapSubtotal > 0 && !snapQualifies ? shippingFee : 0;
+    const snapShipping = snapSubtotal > 0 && !snapQualifies && !promoFreeShipping ? shippingFee : 0;
     const snapTotal = Math.max(0, snapSubtotal + snapShipping - promoDiscount);
     const snapAdvance = Math.ceil(snapTotal * 0.25);
 
@@ -1149,7 +1151,7 @@ export default function Checkout() {
 
           {WHATSAPP_NUMBER_INTL && (
             <a
-              href={`https://wa.me/${WHATSAPP_NUMBER_INTL.replace('+', '')}?text=Hi Trynext! My order number is ${createdOrder?.orderNumber}. I need help.`}
+              href={`https://wa.me/${waNumber(WHATSAPP_NUMBER_INTL)}?text=Hi Trynext! My order number is ${createdOrder?.orderNumber}. I need help.`}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl font-bold text-white text-sm mb-2"
@@ -1417,7 +1419,7 @@ export default function Checkout() {
               {WHATSAPP_NUMBER_INTL && (
                 <div className="grid grid-cols-2 gap-2">
                   <a
-                    href={`https://wa.me/${WHATSAPP_NUMBER_INTL.replace('+', '')}?text=Hi! I need help with my ${theme.name} payment for order ${createdOrder?.orderNumber}`}
+                    href={`https://wa.me/${waNumber(WHATSAPP_NUMBER_INTL)}?text=Hi! I need help with my ${theme.name} payment for order ${createdOrder?.orderNumber}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center justify-center gap-2 py-3.5 rounded-xl font-bold text-white text-sm"
@@ -2189,7 +2191,7 @@ export default function Checkout() {
                   ) : (
                     <div className="flex items-center justify-between p-3 rounded-xl" style={{ background: "rgba(22,163,74,0.06)", border: "1px solid rgba(22,163,74,0.15)" }}>
                       <span className="text-sm font-bold text-green-600 flex items-center gap-1.5">
-                        <Tag className="w-3.5 h-3.5" /> {promoApplied} — {formatPrice(promoDiscount)} off
+                        <Tag className="w-3.5 h-3.5" /> {promoApplied} — {[promoDiscount > 0 && `${formatPrice(promoDiscount)} off`, promoFreeShipping && "free delivery"].filter(Boolean).join(" + ")}
                       </span>
                       <button type="button" onClick={removePromo} className="text-xs font-semibold text-red-500 hover:text-red-700">Remove</button>
                     </div>
@@ -2266,7 +2268,7 @@ export default function Checkout() {
                 </div>
 
                 <a
-                  href={`https://wa.me/${WHATSAPP_NUMBER_INTL.replace('+', '')}?text=Hi Trynext! I need help with my order.`}
+                  href={`https://wa.me/${waNumber(WHATSAPP_NUMBER_INTL)}?text=Hi Trynext! I need help with my order.`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-3 flex items-center justify-center gap-1.5 w-full py-2.5 rounded-xl font-semibold text-xs transition-all"
