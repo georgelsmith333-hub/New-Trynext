@@ -3,7 +3,7 @@ import {
   LayoutDashboard, Package, ShoppingCart, Settings, LogOut, Menu, X,
   FileText, Users, HardDrive, Sparkles, Star, Code2, BookOpen, Paintbrush,
   GitBranch, Gift, Layers, History, Shield, Search, Tag, Share2, Mail,
-  ChevronRight, DatabaseZap, Images, Bot, KeyRound, Store, CircleUserRound, Zap, Activity,
+  ChevronRight, Palette, DatabaseZap, Images, Bot, KeyRound, Store, CircleUserRound, Zap, Activity,
 } from "lucide-react";
 import { useAdminLogout, useAdminMe } from "@workspace/api-client-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -41,6 +41,7 @@ const MENU_GROUPS: MenuGroup[] = [
   {
     label: "Content",
     items: [
+      { name: "Theme", href: "/admin/theme", icon: Palette, badge: "NEW" },
       { name: "Mockup Gallery", href: "/admin/mockups", icon: Images },
       { name: "Page Designer", href: "/admin/designer", icon: Paintbrush },
       { name: "Layout Builder", href: "/admin/page-builder", icon: LayoutDashboard },

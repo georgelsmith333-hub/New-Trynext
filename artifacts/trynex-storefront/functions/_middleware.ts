@@ -50,7 +50,7 @@ const KNOWN_APP_PATHS = new Set([
   "/admin/settings", "/admin/facebook-import", "/admin/reviews", "/admin/tech-stack",
   "/admin/facebook-guide", "/admin/designer", "/admin/deployment", "/admin/hampers", "/admin/catalog-prices", "/admin/logs",
   "/admin/security", "/admin/seo", "/admin/promo-codes", "/admin/referrals", "/admin/newsletter",
-  "/admin/db-cluster", "/admin/live-health", "/admin/page-builder", "/admin/mockups",
+  "/admin/db-cluster", "/admin/live-health", "/admin/page-builder", "/admin/theme", "/admin/mockups",
   "/admin/ai-developer", "/admin/roles", "/admin/secrets",
 ]);
 

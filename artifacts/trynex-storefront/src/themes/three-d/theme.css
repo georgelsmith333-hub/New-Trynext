@@ -1,0 +1,107 @@
+/* 3D Dynamic theme. Loaded only when the theme is on; every rule is scoped to it. */
+[data-site-theme="3d-dynamic"] {
+  --stage-ink: #1d0f07;
+
+  & { background: #fbe9dc; }
+  body { background: transparent; }
+
+  /* The studio: a lit backdrop and one canvas behind every page. */
+  .stage-backdrop { position: fixed; inset: 0; height: 100lvh; z-index: -2; pointer-events: none; background: radial-gradient(120% 90% at 82% 18%, #fffaf5 0%, #fdeee2 42%, #f6d9c4 100%); }
+  .stage-backdrop::before { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity 0.7s ease; background: radial-gradient(75% 80% at 72% 44%, #ff8f45 0%, #f06a14 46%, #dd5503 100%); }
+  .stage-backdrop[data-scene="home"]::before { opacity: 1; }
+  .stage-backdrop[data-scene="gift"] { background: radial-gradient(120% 90% at 80% 15%, #fffaf8 0%, #fde8e2 45%, #f5cdc3 100%); }
+  .stage-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  /* Pages stand in front of the studio instead of on flat white. */
+  #root .min-h-screen { background: transparent !important; }
+
+  /* The menu stays readable on every backdrop. */
+  header.fixed, nav.fixed { background: rgb(255 255 255 / 0.96) !important; }
+  main.pt-header > .bg-white:first-child, main.pt-header > .border-b { background: transparent !important; border-color: transparent !important; }
+
+  /* Pale grey is too weak on the warm backdrop. */
+  main.pt-header .text-gray-400:not([class*="bg-gray-9"] *) { color: #6f5a4c; }
+
+  /* Homepage */
+  .hero-3d { min-height: 100svh; padding-top: calc(var(--announcement-space, 0px) + 4.25rem); display: grid; color: var(--stage-ink); }
+  .hero-3d h1 { font-size: clamp(2.9rem, 7.2vw, 6.6rem); line-height: 0.98; letter-spacing: -0.04em; text-shadow: 0 3px 0 rgb(122 40 0 / 0.35), 0 18px 34px rgb(94 28 0 / 0.28); }
+  .hero-3d-copy { padding-block: 2rem 4rem; }
+  .hero-3d-word { display: block; height: 1.14em; perspective: 700px; color: var(--stage-ink); text-shadow: none; }
+  .hero-3d-word-in { display: inline-block; white-space: nowrap; transform-origin: 50% 50% -0.55em; animation: word-turn 0.7s cubic-bezier(0.2, 0.9, 0.25, 1) both; }
+  .hero-3d-grab { align-self: stretch; min-height: 20rem; cursor: grab; touch-action: pan-y; }
+  .hero-3d-grab:active { cursor: grabbing; }
+  .hero-3d-flat { display: none; }
+  &[data-stage="flat"] .hero-3d-flat { display: grid; height: 100%; place-items: center; perspective: 1100px; }
+  &[data-stage="flat"] .hero-3d-flat img { grid-area: 1 / 1; width: 72%; filter: drop-shadow(0 34px 34px rgb(80 24 0 / 0.4)); transform: rotateY(-18deg) rotateZ(2deg); }
+  &[data-stage="flat"] .hero-3d-flat img:nth-child(2) { width: 44%; order: -1; transform: translate(62%, -44%) rotateY(-26deg) rotateZ(-8deg); }
+  &[data-stage="flat"] .hero-3d-flat img:nth-child(3) { width: 30%; transform: translate(98%, 96%) rotateY(-20deg); }
+  .hero-3d-bar { margin-top: 2rem; display: flex; align-items: center; gap: 0.75rem; }
+  .hero-3d-hint { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.7rem 1.1rem; border-radius: 999px; font-size: 0.875rem; font-weight: 700; color: var(--stage-ink); padding-inline: 0; }
+  &[data-stage="flat"] .hero-3d-hint { display: none; }
+  @media (max-width: 767px) {
+    .hero-3d > div { align-content: start; }
+    .hero-3d-copy { padding-block: 1.5rem 0; }
+    .hero-3d-grab { min-height: 46svh; }
+    .hero-3d-bar { position: absolute; right: 1rem; bottom: 3.6rem; margin: 0; }
+    .hero-3d-hint { display: none !important; }
+  }
+
+  /* Sections are thick sheets that slide up over the studio. */
+  .home-section:not([data-home-section="hero"]) { position: relative; margin-top: -2.5rem; }
+  .home-section:not([data-home-section="hero"]) > section { border-radius: 2.5rem 2.5rem 0 0; padding-bottom: calc(4rem + 2.5rem); box-shadow: 0 -22px 50px -18px rgb(70 24 2 / 0.3), inset 0 2px 0 rgb(255 255 255 / 0.55); }
+
+  /* Buttons have a side you can press. */
+  .solid-button, .storefront-motion-target.inline-flex {
+    box-shadow: 0 5px 0 0 var(--edge, color-mix(in srgb, currentColor 18%, #5b2508)), 0 14px 22px -8px rgb(70 24 2 / 0.45) !important;
+    transition: translate 0.14s ease, box-shadow 0.14s ease, background-color 0.2s ease !important;
+  }
+  .solid-button { display: inline-flex; min-height: 3.5rem; align-items: center; justify-content: center; gap: 0.6rem; border-radius: 1.1rem; font-weight: 900; }
+  .solid-button:active, .storefront-motion-target.inline-flex:active { translate: 0 4px; box-shadow: 0 1px 0 0 var(--edge, #5b2508), 0 4px 8px -4px rgb(70 24 2 / 0.45) !important; }
+
+  /* Cards: real thickness, layers that lift off, light that follows the mouse. */
+  .product-grid-responsive, .gift-ring-stage { perspective: 1400px; }
+  .product-card-3d, .bento-card, .depth-card {
+    transform: rotateX(calc(var(--rx, 0) * 9deg)) rotateY(calc(var(--ry, 0) * 11deg));
+    transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1), box-shadow 0.3s ease !important;
+    box-shadow: 0 1px 0 #fff inset, 0 4px 0 #ecd6c5, 0 22px 34px -18px rgb(82 32 8 / 0.42) !important;
+    border-color: #f3dfd0 !important;
+  }
+  .product-card-3d[data-lifted], .bento-card[data-lifted], .depth-card[data-lifted] {
+    transition-duration: 0.12s, 0.3s !important;
+    box-shadow: 0 1px 0 #fff inset, 0 6px 0 #ecd6c5, calc(var(--ry, 0) * -16px) 40px 46px -22px rgb(82 32 8 / 0.5) !important;
+  }
+  .product-card-3d { overflow: visible; transform-style: preserve-3d; border-radius: 1.25rem; }
+  .product-card-3d > div:first-of-type { border-radius: 1.15rem 1.15rem 0 0; }
+  .product-card-3d::after, .bento-card::after {
+    content: ""; position: absolute; inset: 0; z-index: 12; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.3s ease;
+    background: radial-gradient(22rem circle at var(--gx, 50%) var(--gy, 0%), rgb(255 255 255 / 0.5), transparent 55%);
+  }
+  .bento-card { position: relative; }
+  .product-card-3d[data-lifted]::after, .bento-card[data-lifted]::after { opacity: 1; }
+  .product-card-3d > div:last-child { transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.25, 1); }
+  .product-card-3d[data-lifted] > div:last-child { transform: translateZ(34px); }
+
+  /* Photo fans spread wider in depth. */
+  .photo-fan { perspective: 760px; }
+
+  /* Gift turntable */
+  .gift-ring-stage { height: clamp(19rem, 38vw, 33rem); margin-top: 2rem; display: grid; place-items: center; cursor: grab; touch-action: pan-y; user-select: none; }
+  .gift-ring-items { --w: clamp(12.5rem, 27vw, 24rem); position: relative; width: var(--w); aspect-ratio: 1.02; transform-style: preserve-3d; transform: translateZ(calc(var(--w) * -1.72)) rotateX(-7deg) rotateY(var(--spin, 0deg)); }
+  .gift-ring-items li { position: absolute; inset: 0; transform: rotateY(var(--at)) translateZ(calc(var(--w) * 1.72)); filter: brightness(calc(0.72 + 0.28 * max(0, var(--facing, 1)))); }
+  .gift-ring-items li a { box-shadow: 0 4px 0 #ecd6c5, 0 34px 40px -22px rgb(82 32 8 / 0.5); }
+  .stage-3d { cursor: grab; touch-action: pan-y; background: radial-gradient(circle at 50% 38%, #ff9a52, #ee6512 55%, #b94204); }
+
+  .footer, footer { position: relative; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .product-grid-responsive > *, .reveal-in, .home-section:not([data-home-section="hero"]) h2 { animation: rise-3d linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-3d-word-in { animation: none; }
+    .stage-backdrop::before, .product-card-3d, .bento-card, .depth-card { transition: none !important; transform: none; }
+  }
+}
+@keyframes word-turn { from { opacity: 0; transform: rotateX(-88deg); } }
+@keyframes rise-3d { from { opacity: 0.2; rotate: x 34deg; translate: 0 46px -120px; } }

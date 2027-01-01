@@ -9,6 +9,8 @@ open work, project-wide audit checklist, and stale-tracker warnings, also read
 `CLAUDE_HANDOFF_CHECKLIST.md`. The newest dated section in this file remains the
 primary checkpoint; the checklist does not authorize production changes.
 
+> Themes (2026-12-31): the shop look is the `siteTheme` setting, chosen in Admin > Theme. Read `claude/themes.md` before changing the homepage, cards or settings cache. General must stay the default and unchanged; only the owner switches the live theme.
+
 ## Project identity
 
 Trynext Lifestyle is a Bangladesh-focused print-on-demand commerce platform for

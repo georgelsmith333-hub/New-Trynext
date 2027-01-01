@@ -21,6 +21,7 @@
    serving the unmodified SPA. No user is ever broken.
 ═══════════════════════════════════════════════════════════════════════════ */
 
+import { withSavedTheme } from "./_theme";
 import { isMediaPath, serveMedia } from "./_media";
 import { onRequest as apiGatewayOnRequest } from "./api/[[catchall]]";
 import { resolveOrigins } from "./gateway-config";
@@ -52,7 +53,7 @@ const KNOWN_APP_PATHS = new Set([
   "/admin/settings", "/admin/facebook-import", "/admin/reviews", "/admin/tech-stack",
   "/admin/facebook-guide", "/admin/designer", "/admin/deployment", "/admin/hampers", "/admin/catalog-prices", "/admin/logs",
   "/admin/security", "/admin/seo", "/admin/promo-codes", "/admin/referrals", "/admin/newsletter",
-  "/admin/db-cluster", "/admin/live-health", "/admin/page-builder", "/admin/mockups",
+  "/admin/db-cluster", "/admin/live-health", "/admin/page-builder", "/admin/theme", "/admin/mockups",
   "/admin/ai-developer", "/admin/roles", "/admin/secrets",
 ]);
 
@@ -381,7 +382,7 @@ export const onRequest: PagesFunction<{ API_URL: string }> = async (context) => 
         },
       });
     }
-    return env.ASSETS.fetch(request);
+    return withSavedTheme(request, await env.ASSETS.fetch(request));
   }
 
   if (staticPage) {

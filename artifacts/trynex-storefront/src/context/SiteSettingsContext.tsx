@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, type ReactNode } from "react";
 import { useGetSettings } from "@workspace/api-client-react";
 
+declare global { interface Window { __TRYNEXT_THEME__?: string } }
+
 interface SiteSettings {
   siteName: string;
   tagline: string;
@@ -113,6 +115,8 @@ interface SiteSettings {
   heroTypewriterPhrases: string;
   /** Page Builder layout JSON (see lib/homepageLayout.ts). */
   homepage_layout: string;
+  /** Storefront theme id (see themes/registry.ts). */
+  siteTheme: string;
   isLoaded: boolean;
 }
 
@@ -243,6 +247,8 @@ const defaults: SiteSettings = {
   metaCapiTokenConfigured: c("metaCapiTokenConfigured") ?? false,
   heroTypewriterPhrases: c("heroTypewriterPhrases") || "",
   homepage_layout: c("homepage_layout") || "",
+  // The edge writes the saved theme into the page, so a first visit starts in the right design.
+  siteTheme: (typeof window !== "undefined" && window.__TRYNEXT_THEME__) || c("siteTheme") || "general",
   isLoaded: false,
 };
 

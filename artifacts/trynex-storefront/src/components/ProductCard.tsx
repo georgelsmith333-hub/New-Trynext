@@ -218,7 +218,7 @@ export function ProductCard({ product, index = 0, eagerImage = true }: ProductCa
           onMouseLeave={handleMouseLeave}
           onFocus={prefetchDetail}
           onTouchStart={prefetchDetail}
-          className="rounded-2xl overflow-hidden group cursor-pointer select-none bg-white relative h-full flex flex-col focus-within:ring-2 focus-within:ring-orange-400 focus-within:ring-offset-2"
+          className="product-card-3d rounded-2xl overflow-hidden group cursor-pointer select-none bg-white relative h-full flex flex-col focus-within:ring-2 focus-within:ring-orange-400 focus-within:ring-offset-2"
           style={{
             border: hovered ? '1.5px solid #fbd5b4' : '1.5px solid #f0e8e0',
             boxShadow: hovered

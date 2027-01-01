@@ -2,6 +2,8 @@
 
 > 2026-12-31: latest state and open owner items are in `claude/claude dec 31 updates.md`.
 
+> 2026-12-31: site themes are described in `claude/themes.md`. Open: owner tries 3D Dynamic on real phones with the preview link, then decides.
+
 **Prepared:** 2026-10-04
 **Purpose:** A self-contained starting point for Claude or another agent taking
 over this project. This document records the latest known checkpoint, safe next

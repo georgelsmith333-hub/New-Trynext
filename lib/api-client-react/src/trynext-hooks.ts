@@ -115,6 +115,7 @@ export interface SiteSettings {
   metaTitle?: string | null;
   metaDescription?: string | null;
   homepage_layout?: string | null;
+  siteTheme?: string | null;
   spinWheelEnabled?: boolean;
 }
 
