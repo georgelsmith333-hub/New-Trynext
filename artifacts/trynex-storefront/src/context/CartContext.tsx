@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import React, { createContext, useContext, useMemo, useCallback } from 'react';
+import { useSavedList } from '@/lib/saved-list';
 import { trackAddToCart } from '@/lib/tracking';
 
 export interface HamperLineItem {
@@ -97,41 +98,8 @@ function normalizePersistedCartItems(value: unknown): CartItem[] {
 }
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      return saved ? normalizePersistedCartItems(JSON.parse(saved)) : [];
-    } catch {
-      return [];
-    }
-  });
-
-  // Debounced localStorage persistence — coalesces rapid +/- clicks into a
-  // single write. A best-effort sync flush also runs on tab hide/unload so
-  // we don't lose recent edits when the user navigates away.
-  const itemsRef = useRef(items);
-  itemsRef.current = items;
-
-  useEffect(() => {
-    const flush = () => {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(itemsRef.current));
-      } catch {
-        /* quota exceeded or storage disabled — ignore */
-      }
-    };
-
-    const handle = window.setTimeout(flush, FLUSH_DELAY_MS);
-    const onHide = () => flush();
-    window.addEventListener('beforeunload', onHide);
-    document.addEventListener('visibilitychange', onHide);
-
-    return () => {
-      window.clearTimeout(handle);
-      window.removeEventListener('beforeunload', onHide);
-      document.removeEventListener('visibilitychange', onHide);
-    };
-  }, [items]);
+  // Kept in this browser and shared by every open tab (lib/saved-list.ts).
+  const [items, setItems] = useSavedList<CartItem>(STORAGE_KEY, { tidy: normalizePersistedCartItems, delay: FLUSH_DELAY_MS });
 
   // Stable actions — functional setState removes the need for item deps,
   // so these callbacks keep referential equality across renders.

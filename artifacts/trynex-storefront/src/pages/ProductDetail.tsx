@@ -785,7 +785,6 @@ export default function ProductDetail() {
                     width={800}
                     height={800}
                     fetchPriority="high"
-                    decoding="async"
                     style={zoomActive ? {
                       transform: 'scale(2)',
                       transformOrigin: `${zoomPos.x}% ${zoomPos.y}%`,
@@ -1615,7 +1614,7 @@ export default function ProductDetail() {
                 <div className="relative flex flex-col items-center gap-2 w-28">
                   <div className="w-28 h-28 rounded-2xl overflow-hidden border-2 border-orange-400 shadow-md">
                     {customerProductImage || product.imageUrl ? (
-                      <img src={resolveImageUrl(customerProductImage || product.imageUrl)} alt={product.name} className="w-full h-full object-cover" loading="eager" decoding="async" width={900} height={900} />
+                      <img src={resolveImageUrl(customerProductImage || product.imageUrl)} alt={product.name} className="w-full h-full object-cover" loading="eager" width={900} height={900} />
                     ) : (
                       <div className="w-full h-full bg-orange-50 flex items-center justify-center">
                         <ShoppingCart className="w-8 h-8 text-orange-300" />

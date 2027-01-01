@@ -42,7 +42,7 @@ export function HeroShowcase({ still, paused, onPause }: { still: boolean; pause
                 {(["plain", "printed"] as const).map((side) => (
                   <span key={side} className="hero-card-face" data-side={side} style={{ "--tint": family.tint } as React.CSSProperties}>
                     <span className="hero-card-badge" style={{ background: family.badgeColor }}>{family.badge}</span>
-                    <img src={cutoutUrl(family[side], "small")} alt="" width={360} height={360} decoding="async" fetchPriority={index < 3 ? "high" : "auto"} draggable={false} className="hero-card-photo" />
+                    <img src={cutoutUrl(family[side], "small")} alt="" width={360} height={360} fetchPriority={index < 3 ? "high" : "auto"} draggable={false} className="hero-card-photo" />
                     <span className="hero-card-label">{family.label}</span>
                   </span>
                 ))}

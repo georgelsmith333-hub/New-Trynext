@@ -1,3 +1,4 @@
+import { rise } from "@/lib/rise";
 import { WATER_BOTTLE_PHOTO_FRONT } from "@/lib/legacy-mockup-url";
 import { Link, useLocation } from "wouter";
 import { prefetchDesignStudio } from "@/lib/prefetch";
@@ -581,7 +582,7 @@ export default function Home() {
     ].filter(Boolean).join(" ");
     const style = bgColor ? ({ "--home-section-bg": bgColor } as React.CSSProperties) : undefined;
     // The hero is there at once. The other sections rise a little as they come
-    // into view (index.css, .section-rise) but are always visible, so a fast
+    // into view (lib/rise.ts) but are always visible, so a fast
     // scroll never shows an empty page.
     if (section.type === "hero") {
       return (
@@ -591,7 +592,7 @@ export default function Home() {
       );
     }
     return (
-      <div key={section.id} className={`${className} section-rise`} data-home-section={section.type} style={style}>
+      <div key={section.id} ref={rise} className={className} data-home-section={section.type} style={style}>
         {node}
       </div>
     );
@@ -771,7 +772,7 @@ export default function Home() {
             <ErrorBoundary section="featured products">
               <div className="product-grid-responsive">
                 {featuredProducts.map((product, i) => (
-                  <ProductCard key={product.id} product={product} index={i} eagerImage={i === 0} />
+                  <ProductCard key={product.id} product={product} index={i} />
                 ))}
               </div>
               <div className="flex justify-center mt-10">
@@ -904,7 +905,6 @@ export default function Home() {
                             width={400}
                             height={500}
                             loading={i < 2 ? "eager" : "lazy"}
-                            decoding="async"
                             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-orange-500/15 to-transparent pointer-events-none" />
@@ -917,7 +917,7 @@ export default function Home() {
                       ) : (
                         is3D && CATEGORY_CUTOUTS[cat.icon as string] ? <>
                           <span className="card-stage" aria-hidden="true" />
-                          <img src={cutoutUrl(CATEGORY_CUTOUTS[cat.icon as string], "small")} alt={cat.name} width={360} height={360} loading="lazy" decoding="async" className="card-solid" />
+                          <img src={cutoutUrl(CATEGORY_CUTOUTS[cat.icon as string], "small")} alt={cat.name} width={360} height={360} loading="lazy" className="card-solid" />
                         </> :
                         <img
                           src={imageMap[cat.icon as string] || "/images/product-placeholder.svg"}
@@ -925,7 +925,6 @@ export default function Home() {
                           width={400}
                           height={500}
                           loading={i < 2 ? "eager" : "lazy"}
-                          decoding="async"
                           className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105 p-4"
                         />
                       )}

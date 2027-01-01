@@ -147,7 +147,7 @@ export default function HamperBuilder() {
                       >
                         <div className="aspect-square bg-gray-50 overflow-hidden relative">
                           {p.imageUrl ? (
-                            <img src={resolveCardImageUrl(p.imageUrl)} alt={p.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                            <img src={resolveCardImageUrl(p.imageUrl)} alt={p.name} loading="lazy" className="w-full h-full object-cover" />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center"><Gift className="w-10 h-10 text-gray-300" /></div>
                           )}
@@ -207,7 +207,7 @@ export default function HamperBuilder() {
                           className="flex items-center gap-3 p-2 rounded-xl bg-gray-50"
                         >
                           <div className="w-10 h-10 rounded-lg bg-white overflow-hidden shrink-0">
-                            {p.imageUrl && <img src={resolveCardImageUrl(p.imageUrl)} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />}
+                            {p.imageUrl && <img src={resolveCardImageUrl(p.imageUrl)} alt="" loading="lazy" className="w-full h-full object-cover" />}
                           </div>
                           <div className="flex-1 min-w-0">
                             <p className="text-xs font-bold text-gray-900 truncate">{p.name}</p>

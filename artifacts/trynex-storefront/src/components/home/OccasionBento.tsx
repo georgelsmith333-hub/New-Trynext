@@ -60,7 +60,7 @@ export function OccasionBento({ title }: { title?: string }) {
                     { src: "tshirt_retro.webp", style: { left: "36%", top: "4%", "--r": "7deg", "--z": "46px" } },
                   ].map((card) => (
                     <div key={card.src} className="photo-fan-card w-[56%]" style={card.style as CSSProperties}>
-                      <img src={PHOTO + card.src} alt="" width={480} height={480} loading="lazy" decoding="async" className="aspect-square w-full object-cover" />
+                      <img src={PHOTO + card.src} alt="" width={480} height={480} loading="lazy" className="aspect-square w-full object-cover" />
                     </div>
                   ))}
                 </div>
@@ -87,7 +87,6 @@ export function OccasionBento({ title }: { title?: string }) {
                   width={320}
                   height={320}
                   loading="lazy"
-                  decoding="async"
                   className={`bento-photo pointer-events-none absolute mix-blend-multiply ${card.wide ? "-right-2 top-1/2 h-[94%] w-auto -translate-y-1/2 sm:right-3" : "-bottom-2 right-0 w-[64%] sm:w-[62%]"}`}
                 />
               </Link>
@@ -99,7 +98,7 @@ export function OccasionBento({ title }: { title?: string }) {
           ].map((card, index) => (
             <motion.div key={card.href} {...rise(0.1 + index * 0.05)} className="col-span-2">
               <Link href={card.href} className="storefront-motion-target bento-card relative flex h-full items-end overflow-hidden rounded-[1.75rem] bg-[#3A1420] p-5 text-white">
-                <img src={card.photo} alt="" width={960} height={600} loading="lazy" decoding="async" className="bento-photo absolute inset-0 h-full w-full object-cover" />
+                <img src={card.photo} alt="" width={960} height={600} loading="lazy" className="bento-photo absolute inset-0 h-full w-full object-cover" />
                 <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" aria-hidden="true" />
                 <span className="relative">
                   <span className="block font-display text-xl font-black leading-tight sm:text-2xl">{card.title}</span>

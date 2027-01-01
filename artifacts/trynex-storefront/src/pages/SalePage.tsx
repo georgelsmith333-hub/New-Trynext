@@ -79,7 +79,6 @@ function ProductCard({ product }: { product: any }) {
             width={640}
             height={640}
             loading="lazy"
-            decoding="async"
             className="w-full h-full object-cover"
             onError={(e) => { (e.currentTarget as HTMLImageElement).src = "/images/product-placeholder.svg"; }}
           />

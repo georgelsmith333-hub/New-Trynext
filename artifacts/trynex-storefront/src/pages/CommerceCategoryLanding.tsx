@@ -189,7 +189,7 @@ export default function CommerceCategoryLanding({ kind }: { kind: CategoryKind }
           <div className="order-1 md:order-2">
             <div className="relative mx-auto flex aspect-[4/3] w-full max-w-xl items-center justify-center overflow-hidden rounded-[2rem] border border-orange-100 bg-white shadow-xl shadow-orange-100/70">
               {featuredProduct && featuredImage ? <>
-                <img src={resolveCardImageUrl(getCustomerProductImage(featuredProduct))} alt={featuredProduct.name} width={640} height={480} loading="eager" decoding="async" fetchPriority="high" className="h-full w-full object-contain p-5 sm:p-8" onError={(event) => { event.currentTarget.style.display = "none"; }} />
+                <img src={resolveCardImageUrl(getCustomerProductImage(featuredProduct))} alt={featuredProduct.name} width={640} height={480} loading="eager" fetchPriority="high" className="h-full w-full object-contain p-5 sm:p-8" onError={(event) => { event.currentTarget.style.display = "none"; }} />
                 <span className="absolute bottom-3 left-3 rounded-full bg-white/90 px-3 py-1.5 text-xs font-bold text-neutral-700 shadow">From the live catalog</span>
               </> : <div className="px-6 text-center">
                 <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-50 text-orange-700"><CheckCircle2 className="h-7 w-7" /></div>

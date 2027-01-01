@@ -33,7 +33,7 @@ export function HomeGuides({ title }: { title?: string }) {
             >
               <Link href={`/blog/${guide.slug}`} className="storefront-motion-target bento-card group block h-full">
                 <div className="overflow-hidden rounded-3xl bg-orange-50">
-                  <img src={guide.cover} alt="" width={480} height={480} loading="lazy" decoding="async" className="bento-photo aspect-[5/4] w-full object-cover mix-blend-multiply" />
+                  <img src={guide.cover} alt="" width={480} height={480} loading="lazy" className="bento-photo aspect-[5/4] w-full object-cover mix-blend-multiply" />
                 </div>
                 <p className="mt-4 text-xs font-bold text-orange-700">{guide.category}</p>
                 <h3 className="mt-1 text-base font-black leading-snug text-gray-900 group-hover:text-orange-700">{guide.title}</h3>

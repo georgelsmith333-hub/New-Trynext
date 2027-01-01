@@ -29,7 +29,7 @@ export function HamperSlider({ items = HOME_HAMPERS, title = "Gift hampers, read
           <li key={hamper.slug} data-wheel-card className="cover-card">
             <Link href="/hampers#ideas" draggable={false} tabIndex={index === wheel.front ? 0 : -1} aria-hidden={index !== wheel.front} aria-label={`${hamper.name}, from ৳${hamper.price?.toLocaleString("en-US")}`}
               onClick={(event) => { if (index !== wheel.front) { event.preventDefault(); wheel.show(index); } }}>
-              <img src={wheel.near ? hamper.imageUrl : undefined} alt="" width={1000} height={753} decoding="async" draggable={false} />
+              <img src={wheel.near ? hamper.imageUrl : undefined} alt="" width={1000} height={753} draggable={false} />
             </Link>
           </li>
         ))}

@@ -34,7 +34,6 @@ export const CartItemThumbnail = memo(function CartItemThumbnail({
           alt={item.name}
           className="w-full h-full object-cover"
           loading="lazy"
-          decoding="async"
           width={px}
           height={px}
         />

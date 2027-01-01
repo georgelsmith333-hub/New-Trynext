@@ -3,9 +3,26 @@ import "./theme.css";
 
 const DEEP = ".product-card-3d, .bento-card, .depth-card";
 
+/** Touch screens have no mouse, so products turn with the page: -1 at the bottom of the screen, 1 at the top. */
+function turnWithPage(): () => void {
+  let frame = 0;
+  const turn = () => {
+    frame = 0;
+    const height = window.innerHeight;
+    const seen = [...document.querySelectorAll<HTMLElement>(".card-solid")].map((photo) => ({ photo, rect: (photo.parentElement ?? photo).getBoundingClientRect() })).filter(({ rect }) => rect.bottom > -40 && rect.top < height + 40);
+    for (const { photo, rect } of seen) photo.style.setProperty("--turn", Math.max(-1, Math.min(1, 1 - (rect.top + rect.height / 2) / (height / 2))).toFixed(3));
+  };
+  const ask = () => { if (!frame) frame = requestAnimationFrame(turn); };
+  ask();
+  window.addEventListener("scroll", ask, { passive: true });
+  window.addEventListener("resize", ask);
+  return () => { window.removeEventListener("scroll", ask); window.removeEventListener("resize", ask); cancelAnimationFrame(frame); };
+}
+
 /** The 3D Dynamic theme's shared layer: one listener tilts whichever card is under the mouse. */
 export default function Effects() {
   useEffect(() => {
+    if (window.matchMedia("(hover: none) and (prefers-reduced-motion: no-preference)").matches) return turnWithPage();
     if (!window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return;
     let card: HTMLElement | null = null, frame = 0, x = 0, y = 0;
     const clear = () => { card?.style.setProperty("--rx", "0"); card?.style.setProperty("--ry", "0"); card?.removeAttribute("data-lifted"); card = null; };

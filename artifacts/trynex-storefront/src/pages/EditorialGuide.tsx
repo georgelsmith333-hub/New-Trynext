@@ -134,7 +134,7 @@ export default function EditorialGuide({ slug }: { slug: string }) {
         <p className="mt-5 text-lg leading-8 text-neutral-600">{guide.excerpt}</p>
         <p className="mt-4 text-sm text-neutral-500">Trynext Lifestyle Editorial Team · {readingMinutes(guide.contentMarkdown)} min read</p>
         </div>
-        {guide.cover && <div className="depth-card order-first overflow-hidden rounded-[2rem] bg-orange-50 md:order-none"><img src={guide.cover} alt="" width={640} height={640} decoding="async" className="aspect-[16/10] w-full object-cover mix-blend-multiply md:aspect-square" /></div>}
+        {guide.cover && <div className="depth-card order-first overflow-hidden rounded-[2rem] bg-orange-50 md:order-none"><img src={guide.cover} alt="" width={640} height={640} className="aspect-[16/10] w-full object-cover mix-blend-multiply md:aspect-square" /></div>}
       </motion.header>
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_280px]">

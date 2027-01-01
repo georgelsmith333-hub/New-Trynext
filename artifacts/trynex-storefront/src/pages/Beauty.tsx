@@ -1,3 +1,4 @@
+import { rise } from "@/lib/rise";
 import { GeneralOnly, PageIntro } from "@/themes/PageIntro";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -80,7 +81,7 @@ export default function Beauty() {
               <a href="#range" className="storefront-motion-target mt-7 inline-flex min-h-12 items-center gap-2 rounded-2xl bg-[#3A1420] px-6 py-3.5 font-black text-white">Find my products <ArrowRight className="h-4 w-4" aria-hidden="true" /></a>
             </motion.div>
             <motion.div initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }} className="mx-auto aspect-square w-full max-w-[20rem] md:max-w-[27rem]" aria-hidden="true">
-              <div className="photo-fan-inner">{FAN.map((item, index) => <img key={item.slug} src={item.imageUrl} alt="" width={900} height={900} decoding="async" fetchPriority={index === 1 ? "high" : "auto"} className={`absolute aspect-square rounded-[1.75rem] bg-white p-2 shadow-2xl ${FAN_STYLE[index]}`} />)}</div>
+              <div className="photo-fan-inner">{FAN.map((item, index) => <img key={item.slug} src={item.imageUrl} alt="" width={900} height={900} fetchPriority={index === 1 ? "high" : "auto"} className={`absolute aspect-square rounded-[1.75rem] bg-white p-2 shadow-2xl ${FAN_STYLE[index]}`} />)}</div>
             </motion.div>
           </div>
         </section></GeneralOnly>
@@ -119,7 +120,7 @@ export default function Beauty() {
                 {visible.map((item) => {
                   const quantity = enquiry.quantityOf(item.slug);
                   return (
-                    <li key={item.slug} className="bento-card reveal-in flex flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-black/5">
+                    <li key={item.slug} ref={rise} className="bento-card flex flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-black/5">
                       <button type="button" onClick={() => setOpen(item)} className="flex flex-1 flex-col text-left" aria-label={`Details: ${item.brand} ${item.name}`}>
                         <span className="block w-full" style={{ background: BEAUTY_TONES[item.category] }}>
                           <ProductPicture item={item} className="bento-photo h-44 sm:h-52" />
@@ -193,7 +194,7 @@ export default function Beauty() {
 }
 
 function ProductPicture({ item, className }: { item: BeautyProduct; className: string }) {
-  if (item.imageUrl) return <img src={item.imageUrl} alt={`${item.brand} ${item.name}`} width={900} height={900} loading="lazy" decoding="async" className={`w-full object-contain p-2 mix-blend-multiply ${className}`} />;
+  if (item.imageUrl) return <img src={item.imageUrl} alt={`${item.brand} ${item.name}`} width={900} height={900} loading="lazy" className={`w-full object-contain p-2 mix-blend-multiply ${className}`} />;
   return <span className={`grid w-full place-items-center px-5 text-center font-display text-2xl font-black text-gray-900/70 ${className}`}>{item.brand}</span>;
 }
 

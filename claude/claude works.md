@@ -17,6 +17,8 @@ What Claude did, what is live, and what is waiting for the owner. Newest first.
 - Works with a finger and never blocks scrolling. Old phones get the same photos without 3D.
 
 ### Faults fixed on the whole site
+- Photos that had loaded were sometimes never drawn, so the customer saw an empty card. Worst on the beauty page: this is very likely why its photos "were not there". Cause: a photo setting (`decoding="async"`) on 49 photos. Removed, and a test keeps it out.
+- With the shop open in two tabs, going back to the first tab emptied the saved cart. Now all tabs share one cart. Same for the wishlist and the beauty and hamper lists.
 - Google landing pages (custom T-shirt, hoodie, mug, corporate gift…) had no menu, cart or footer. Now they have.
 - "Ask on WhatsApp" on the mug and drinkware pages did nothing. Now it opens WhatsApp.
 - A slow product photo turned into "Photo coming soon". Now our own copy of the photo appears.
@@ -26,6 +28,8 @@ What Claude did, what is live, and what is waiting for the owner. Newest first.
 
 ### How it was checked
 - All 34 kinds of pages at 320, 390, 768 and 1280 px in both themes in a test browser: nothing wider than the screen, no broken photo, no page error.
+- Every product photo on the main pages was checked in screenshots, to see that it is really drawn and not only loaded.
+- Two tabs: items added in both stay in the cart.
 - Real clicks in that browser: menu, search, product, cart, checkout page (no order was sent), drag, arrows, pause, WhatsApp link.
 - Not checked: real phones. Please try both themes on yours.
 

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
+import { useSavedList } from "@/lib/saved-list";
 
 // A short list of things the customer wants a price for. It is not a cart: no
 // price, order or payment is involved until the team replies.
@@ -32,15 +33,12 @@ export function enquiryMessage(intro: string, lines: EnquiryLine[], details: str
   return [intro, ...lines.map((line) => `- ${line.name} x ${line.quantity}`), ...details.filter(Boolean)].join("\n");
 }
 
+const tidyLines = (lines: EnquiryLine[]) => readLines(JSON.stringify(lines));
+
 export function useEnquiry(storageKey: string) {
-  const [lines, setLines] = useState<EnquiryLine[]>(() => {
-    try { return readLines(localStorage.getItem(storageKey)); } catch { return []; }
-  });
-  useEffect(() => {
-    try { localStorage.setItem(storageKey, JSON.stringify(lines)); } catch { /* storage blocked */ }
-  }, [lines, storageKey]);
-  const change = useCallback((item: { slug: string; name: string }, delta: number) => setLines((current) => changeLine(current, item, delta)), []);
-  const clear = useCallback(() => setLines([]), []);
+  const [lines, setLines] = useSavedList<EnquiryLine>(storageKey, { tidy: tidyLines });
+  const change = useCallback((item: { slug: string; name: string }, delta: number) => setLines((current) => changeLine(current, item, delta)), [setLines]);
+  const clear = useCallback(() => setLines([]), [setLines]);
   const quantityOf = (slug: string) => lines.find((line) => line.slug === slug)?.quantity ?? 0;
   return { lines, change, clear, quantityOf, count: lines.reduce((sum, line) => sum + line.quantity, 0) };
 }

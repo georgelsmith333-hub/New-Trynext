@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
+import { useSavedList } from "@/lib/saved-list";
 import { useToast } from "@/hooks/use-toast";
 
 interface WishlistItem {
@@ -23,18 +24,7 @@ const WishlistContext = createContext<WishlistContextType | null>(null);
 
 export function WishlistProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
-  const [items, setItems] = useState<WishlistItem[]>(() => {
-    try {
-      const stored = localStorage.getItem("trynext_wishlist");
-      return stored ? JSON.parse(stored) : [];
-    } catch {
-      return [];
-    }
-  });
-
-  useEffect(() => {
-    localStorage.setItem("trynext_wishlist", JSON.stringify(items));
-  }, [items]);
+  const [items, setItems] = useSavedList<WishlistItem>("trynext_wishlist");
 
   const addToWishlist = (item: WishlistItem) => {
     setItems(prev => {

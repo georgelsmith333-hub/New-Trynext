@@ -48,7 +48,7 @@ export function HamperIdeas() {
           return (
             <motion.li key={idea.slug} id={idea.slug} initial={{ y: 20 }} whileInView={{ y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={{ duration: 0.5, delay: (index % 3) * 0.06, ease: [0.22, 1, 0.36, 1] }}
               className={`bento-card flex flex-col overflow-hidden rounded-[2rem] bg-white transition-shadow ${chosen ? "ring-2 ring-orange-600" : "ring-1 ring-black/10"}`}>
-              <div className="overflow-hidden">{idea.imageUrl ? <img src={idea.imageUrl} alt={idea.name} width={1000} height={753} loading="lazy" decoding="async" className="bento-photo block aspect-[11/9] w-full object-cover" /> : <span className="grid aspect-[11/9] w-full place-items-center px-6 text-center font-display text-2xl font-black text-white" style={{ background: idea.colors[0] }}>{idea.name}</span>}</div>
+              <div className="overflow-hidden">{idea.imageUrl ? <img src={idea.imageUrl} alt={idea.name} width={1000} height={753} loading="lazy" className="bento-photo block aspect-[11/9] w-full object-cover" /> : <span className="grid aspect-[11/9] w-full place-items-center px-6 text-center font-display text-2xl font-black text-white" style={{ background: idea.colors[0] }}>{idea.name}</span>}</div>
               <div className="flex flex-1 flex-col p-5">
                 <h3 className="text-xl font-black leading-tight text-gray-950">{idea.name}</h3>
                 <p lang="bn" className="mt-0.5 text-sm font-semibold text-orange-800">{idea.nameBn}</p>

@@ -48,7 +48,7 @@ function RingTable({ items, title }: { items: Product[]; title?: string }) {
             <li key={product.id} data-wheel-card className="ring-item">
               <Link href={`/product/${product.slug || product.id}`} draggable={false} tabIndex={index === wheel.front ? 0 : -1} aria-hidden={index !== wheel.front} aria-label={product.name}
                 onClick={(event) => { if (index !== wheel.front) { event.preventDefault(); wheel.show(index); } }}>
-                <img src={wheel.near ? cutoutUrl(cutoutName(product.imageUrl)!) : undefined} alt="" width={800} height={800} decoding="async" draggable={false} />
+                <img src={wheel.near ? cutoutUrl(cutoutName(product.imageUrl)!) : undefined} alt="" width={800} height={800} draggable={false} />
               </Link>
             </li>
           ))}

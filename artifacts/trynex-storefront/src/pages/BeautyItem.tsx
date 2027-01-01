@@ -54,7 +54,7 @@ export default function BeautyItem() {
         <section className="mt-16">
           <h2 className="font-display text-2xl font-black tracking-tight sm:text-3xl">More in {group.label.toLowerCase()}</h2>
           <ul className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
-            {related.map((other) => <li key={other.slug}><Link href={`/beauty/${other.slug}`} className="bento-card block h-full rounded-3xl bg-[#FFF9F6] p-4 ring-1 ring-black/5"><img src={other.imageUrl} alt="" width={900} height={900} loading="lazy" decoding="async" className="bento-photo h-36 w-full object-contain mix-blend-multiply" /><span className="mt-3 block text-xs font-bold text-[#8E2F45]">{other.brand}</span><span className="block text-sm font-black leading-snug text-gray-900">{other.name}</span></Link></li>)}
+            {related.map((other) => <li key={other.slug}><Link href={`/beauty/${other.slug}`} className="bento-card block h-full rounded-3xl bg-[#FFF9F6] p-4 ring-1 ring-black/5"><img src={other.imageUrl} alt="" width={900} height={900} loading="lazy" className="bento-photo h-36 w-full object-contain mix-blend-multiply" /><span className="mt-3 block text-xs font-bold text-[#8E2F45]">{other.brand}</span><span className="block text-sm font-black leading-snug text-gray-900">{other.name}</span></Link></li>)}
           </ul>
           <Link href="/beauty" className="mt-7 inline-flex min-h-11 items-center gap-1.5 font-bold text-orange-700">See all products <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
         </section>

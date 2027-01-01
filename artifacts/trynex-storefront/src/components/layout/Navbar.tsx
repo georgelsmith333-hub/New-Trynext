@@ -704,7 +704,7 @@ export function Navbar() {
                                 className="flex items-center gap-3 px-2.5 py-2 rounded-xl hover:bg-orange-50 transition-colors group"
                               >
                                 {p.imageUrl ? (
-                                  <img src={resolveCardImageUrl(p.imageUrl)} alt="" loading="lazy" decoding="async" className="w-9 h-9 rounded-lg object-cover bg-gray-100 shrink-0" onError={e => { e.currentTarget.style.display = "none"; }} />
+                                  <img src={resolveCardImageUrl(p.imageUrl)} alt="" loading="lazy" className="w-9 h-9 rounded-lg object-cover bg-gray-100 shrink-0" onError={e => { e.currentTarget.style.display = "none"; }} />
                                 ) : (
                                   <div className="w-9 h-9 rounded-lg bg-gray-100 shrink-0" />
                                 )}
@@ -898,7 +898,7 @@ export function Navbar() {
                   title={customer?.name}
                 >
                   {customer?.avatar ? (
-                    <img src={customer.avatar} alt="" loading="lazy" decoding="async" className="w-7 h-7 rounded-full object-cover border-2 border-orange-200" />
+                    <img src={customer.avatar} alt="" loading="lazy" className="w-7 h-7 rounded-full object-cover border-2 border-orange-200" />
                   ) : (
                     <div className="w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-black" style={{ background: "linear-gradient(135deg,#E85D04,#FB8500)" }}>
                       {customer?.name?.[0]?.toUpperCase() || "U"}
@@ -989,7 +989,7 @@ export function Navbar() {
                 background: 'linear-gradient(135deg, #E85D04, #FB8500)',
                 boxShadow: '0 4px 16px rgba(232,93,4,0.3)'
               } : undefined}
-              aria-label={`Shopping cart with ${itemCount} items`}
+              aria-label={`Shopping cart with ${itemCount} ${itemCount === 1 ? "item" : "items"}`}
             >
               <ShoppingCart className="w-[1.05rem] h-[1.05rem]" />
               <span className="hidden sm:inline">
@@ -1087,7 +1087,7 @@ export function Navbar() {
                   <>
                     <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-orange-50 mb-1">
                       {customer?.avatar ? (
-                        <img src={customer.avatar} alt={customer.name ? `${customer.name}'s avatar` : "User avatar"} loading="lazy" decoding="async" className="w-9 h-9 rounded-full object-cover border-2 border-orange-200 shrink-0" />
+                        <img src={customer.avatar} alt={customer.name ? `${customer.name}'s avatar` : "User avatar"} loading="lazy" className="w-9 h-9 rounded-full object-cover border-2 border-orange-200 shrink-0" />
                       ) : (
                         <div className="w-9 h-9 rounded-full flex items-center justify-center text-white font-black shrink-0" style={{ background: "linear-gradient(135deg,#E85D04,#FB8500)" }} aria-hidden="true">
                           {customer?.name?.[0]?.toUpperCase() || "U"}
@@ -1208,7 +1208,7 @@ export function Navbar() {
                             className="flex items-center gap-3 px-2.5 py-2 rounded-xl hover:bg-orange-50 transition-colors"
                           >
                             {p.imageUrl ? (
-                              <img src={resolveCardImageUrl(p.imageUrl)} alt="" loading="lazy" decoding="async" className="w-9 h-9 rounded-lg object-cover bg-gray-100 shrink-0" />
+                              <img src={resolveCardImageUrl(p.imageUrl)} alt="" loading="lazy" className="w-9 h-9 rounded-lg object-cover bg-gray-100 shrink-0" />
                             ) : (
                               <div className="w-9 h-9 rounded-lg bg-gray-100 shrink-0" />
                             )}

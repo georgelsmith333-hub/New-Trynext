@@ -1,3 +1,4 @@
+import { rise } from "@/lib/rise";
 import { waNumber } from "@/lib/whatsapp";
 import { WATER_BOTTLE_PHOTO_FRONT } from "@/lib/legacy-mockup-url";
 import { Link, useLocation } from "wouter";
@@ -211,7 +212,7 @@ export function ProductCard({ product, index = 0, eagerImage = true }: ProductCa
 
     return (
       <>
-      <div className="reveal-in h-full" style={{ perspective: "800px" }}>
+      <div ref={rise} className="h-full" style={{ perspective: "800px" }}>
         <div
           ref={cardRef}
           onMouseEnter={() => { setHovered(true); prefetchDetail(); }}
@@ -239,7 +240,7 @@ export function ProductCard({ product, index = 0, eagerImage = true }: ProductCa
             {solid && (
               <>
                 <span className="card-stage" aria-hidden="true" />
-                <img src={shouldLoadImage ? cutoutUrl(solid, "small") : undefined} srcSet={shouldLoadImage ? `${cutoutUrl(solid, "small")} 360w, ${cutoutUrl(solid)} 800w` : undefined} sizes="(max-width: 640px) 46vw, 300px" alt={product.name} width={800} height={800} loading="lazy" decoding="async" className="card-solid" />
+                <img src={shouldLoadImage ? cutoutUrl(solid, "small") : undefined} srcSet={shouldLoadImage ? `${cutoutUrl(solid, "small")} 360w, ${cutoutUrl(solid)} 800w` : undefined} sizes="(max-width: 640px) 46vw, 300px" alt={product.name} width={800} height={800} loading="lazy" className="card-solid" />
               </>
             )}
             {!solid && <>
@@ -252,7 +253,6 @@ export function ProductCard({ product, index = 0, eagerImage = true }: ProductCa
                   width={400}
                   height={500}
                   loading={eagerImage && index === 0 ? "eager" : "lazy"}
-                  decoding="async"
                   fetchPriority={eagerImage && index === 0 ? "high" : "auto"}
                   onLoad={() => setImgLoaded(true)}
                   onError={e => {

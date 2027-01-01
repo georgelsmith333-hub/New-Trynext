@@ -101,7 +101,7 @@ export default function BulkOrders() {
               <div className="photo-fan-inner">
                 {FAN.map((card) => (
                   <div key={card.src} className="photo-fan-card" style={card.style}>
-                    <img src={PHOTO + card.src} alt="" width={480} height={480} decoding="async" className="aspect-square w-full object-cover" />
+                    <img src={PHOTO + card.src} alt="" width={480} height={480} className="aspect-square w-full object-cover" />
                   </div>
                 ))}
               </div>
@@ -129,7 +129,7 @@ export default function BulkOrders() {
                 <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
                   {BULK_PRODUCTS.map((item) => (
                     <button key={item.id} type="button" aria-pressed={productId === item.id} onClick={() => setProductId(item.id)} className={`${choice(productId === item.id)} overflow-hidden`}>
-                      <img src={PHOTO + item.photo} alt="" width={240} height={240} loading="lazy" decoding="async" className="aspect-square w-full object-cover mix-blend-multiply" />
+                      <img src={PHOTO + item.photo} alt="" width={240} height={240} loading="lazy" className="aspect-square w-full object-cover mix-blend-multiply" />
                       <span className="block px-3 pb-3 text-sm font-black text-gray-900">{item.label}</span>
                     </button>
                   ))}
