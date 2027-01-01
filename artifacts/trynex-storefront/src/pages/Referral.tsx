@@ -279,7 +279,7 @@ export default function Referral() {
                     {
                       lang: "ফেসবুক পোস্ট",
                       flag: "📘",
-                      text: `কাস্টম প্রিন্টেড টি-শার্ট বা হুডি চাই? 👕\n\nTrynext Lifestyle তোমার ডিজাইন প্রিন্ট করে দিচ্ছে মাত্র ২৪ ঘণ্টায়! বাংলাদেশের সেরা কাস্টম অ্যাপারেল ব্র্যান্ড 🔥\n\n👇 আমার লিঙ্ক দিয়ে অর্ডার করো, ১০% ছাড় পাবে!\n${referralCode ? `${window.location.origin}?ref=${referralCode}` : ''}\n\n#Trynext #CustomTshirt #Bangladesh #প্রিন্টেড_টিশার্ট`,
+                      text: `কাস্টম প্রিন্টেড টি-শার্ট বা হুডি চাই? 👕\n\nTrynext Lifestyle তোমার ডিজাইন প্রিন্ট করে দেয়, ১ পিস হলেও! বাংলাদেশের সেরা কাস্টম অ্যাপারেল ব্র্যান্ড 🔥\n\n👇 আমার লিঙ্ক দিয়ে অর্ডার করো, ১০% ছাড় পাবে!\n${referralCode ? `${window.location.origin}?ref=${referralCode}` : ''}\n\n#Trynext #CustomTshirt #Bangladesh #প্রিন্টেড_টিশার্ট`,
                     },
                   ].map(({ lang, flag, text }) => (
                     <div key={lang} className="border border-gray-100 rounded-xl overflow-hidden">
