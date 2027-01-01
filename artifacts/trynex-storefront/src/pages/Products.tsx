@@ -252,6 +252,7 @@ export default function Products() {
       <Navbar />
 
       <main className="flex-1 pt-header pb-20">
+        <h1 className="sr-only">{activeTab === "offers" ? "Special offers" : "Shop custom apparel and gifts"}</h1>
         {/* Page Header with Tab Switcher */}
         <div className="bg-white border-b border-gray-100 py-4 sm:py-6">
           <div className="container-wide mx-auto px-4 sm:px-6 lg:px-8">
