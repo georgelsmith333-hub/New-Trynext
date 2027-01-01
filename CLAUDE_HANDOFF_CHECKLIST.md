@@ -642,3 +642,8 @@ does not mean production was changed or verified.
 - [x] Restored the full handoff history after detecting a local truncation and appended the current project-wide audit checkpoint.
 - [x] Published the audit report, handoff update, and checklist update on `manus/seo-audit-bangladesh-2026-12-29` at `1b1860f`.
 - [ ] Open and review the documentation-only pull request; no application-code or stale local middleware changes are included.
+
+## 2027-01-01 beauty pack photos
+
+- [x] 27 more real pack photos added from Open Beauty Facts (111 of 123 items); three names corrected to match the pack shown.
+- [ ] Twelve items still have no openly licensed photo (list in `claude/claude dec 31 updates.md`); owner to upload photos in Admin > Beauty & Hamper Prices. Never use another variant or a drawn pack.
