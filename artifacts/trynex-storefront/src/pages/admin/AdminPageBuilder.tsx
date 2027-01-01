@@ -312,10 +312,10 @@ export default function AdminPageBuilder() {
                     <div className="flex flex-col gap-0.5">
                       <button onClick={(e) => { e.stopPropagation(); move(section.id, -1); }} disabled={idx === 0}
                         aria-label={`Move ${info.name} up`} title="Move up"
-                        className="p-1 rounded text-gray-400 hover:text-gray-700 hover:bg-gray-100 disabled:opacity-30"><ChevronUp className="w-4 h-4" /></button>
+                        className="p-2 rounded text-gray-500 hover:text-gray-700 hover:bg-gray-100 disabled:opacity-30"><ChevronUp className="w-4 h-4" /></button>
                       <button onClick={(e) => { e.stopPropagation(); move(section.id, 1); }} disabled={idx === layout.length - 1}
                         aria-label={`Move ${info.name} down`} title="Move down"
-                        className="p-1 rounded text-gray-400 hover:text-gray-700 hover:bg-gray-100 disabled:opacity-30"><ChevronDown className="w-4 h-4" /></button>
+                        className="p-2 rounded text-gray-500 hover:text-gray-700 hover:bg-gray-100 disabled:opacity-30"><ChevronDown className="w-4 h-4" /></button>
                     </div>
                     <div className="hidden sm:flex w-9 h-9 rounded-xl bg-gray-100 items-center justify-center text-gray-500 shrink-0">
                       <Icon className="w-4 h-4" />

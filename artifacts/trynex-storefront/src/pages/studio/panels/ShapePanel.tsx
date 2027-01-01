@@ -63,16 +63,16 @@ export function ShapePanel() {
   return (
     <div className="p-4 space-y-3">
       <div className="flex items-center gap-2">
-        <label className="text-[10px] font-bold text-gray-500">Fill</label>
+        <label className="text-[11px] font-bold text-gray-500">Fill</label>
         <button
           onClick={() => updateLayer(layer.id, { fill: typeof layer.fill === "string" ? layer.fill : "#E85D04" })}
-          className={`px-2 py-1 rounded-lg text-[10px] font-bold border ${!isGradientFill ? "bg-orange-50 border-orange-300 text-orange-600" : "bg-white border-gray-200 text-gray-600"}`}
+          className={`px-2 py-1 rounded-lg text-[11px] font-bold border ${!isGradientFill ? "bg-orange-50 border-orange-300 text-orange-600" : "bg-white border-gray-200 text-gray-600"}`}
         >
           Solid
         </button>
         <button
           onClick={() => updateLayer(layer.id, { fill: { type: "linear", angle: 90, stops: [{ offset: 0, color: "#E85D04" }, { offset: 1, color: "#4F46E5" }] } as GradientConfig })}
-          className={`px-2 py-1 rounded-lg text-[10px] font-bold border ${isGradientFill ? "bg-orange-50 border-orange-300 text-orange-600" : "bg-white border-gray-200 text-gray-600"}`}
+          className={`px-2 py-1 rounded-lg text-[11px] font-bold border ${isGradientFill ? "bg-orange-50 border-orange-300 text-orange-600" : "bg-white border-gray-200 text-gray-600"}`}
         >
           Gradient
         </button>
@@ -92,7 +92,7 @@ export function ShapePanel() {
         />
       )}
       <div className="flex items-center gap-2">
-        <label className="text-[10px] font-bold text-gray-500">Stroke</label>
+        <label className="text-[11px] font-bold text-gray-500">Stroke</label>
         <input
           type="color"
           value={layer.strokeColor || "#111111"}

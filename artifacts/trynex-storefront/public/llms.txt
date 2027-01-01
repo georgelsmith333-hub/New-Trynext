@@ -8,7 +8,7 @@ Trynext Lifestyle (trynext.shop) is a full-stack custom print-on-demand e-commer
 
 - **Website**: https://trynext.shop
 - **WhatsApp**: +8801903426915
-- **Email**: support@trynextshop.com
+- **Contact form**: https://trynext.shop/contact
 - **Location**: Dhaka, Bangladesh
 - **Delivery**: All 64 districts of Bangladesh
 
@@ -119,5 +119,5 @@ Customers can track their orders at: https://trynext.shop/track
 ## Contact
 
 - WhatsApp: +8801903426915
-- Email: support@trynextshop.com
+- Contact form: https://trynext.shop/contact
 - Website: https://trynext.shop

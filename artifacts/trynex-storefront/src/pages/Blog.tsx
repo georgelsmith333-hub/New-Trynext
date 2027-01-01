@@ -168,18 +168,18 @@ function PostCard({ post, idx }: { post: BlogPost; idx: number }) {
           <div className="p-6 flex flex-col flex-1">
             <div className="flex items-center gap-2 mb-3 flex-wrap">
               {post.category && (
-                <span className="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider"
+                <span className="px-2.5 py-1 rounded-lg text-[11px] font-black uppercase tracking-wider"
                   style={{ background: "rgba(232,93,4,0.08)", color: "var(--color-primary, #E85D04)" }}>
                   {post.category}
                 </span>
               )}
               {post.featured && (
-                <span className="px-2.5 py-1 rounded-lg text-[10px] font-black text-amber-600 bg-amber-50 border border-amber-100">
+                <span className="px-2.5 py-1 rounded-lg text-[11px] font-black text-amber-600 bg-amber-50 border border-amber-100">
                   ★ Featured
                 </span>
               )}
               {post.trending && (
-                <span className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-black text-red-600 bg-red-50 border border-red-100">
+                <span className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-black text-red-600 bg-red-50 border border-red-100">
                   <Flame className="w-3 h-3" /> Trending
                 </span>
               )}
@@ -372,7 +372,7 @@ export default function Blog() {
                   >
                     {cat}
                     {hasCount && (
-                      <span className={`ml-1.5 text-[10px] font-black tabular-nums ${isActive ? "text-white/80" : isEmpty ? "text-gray-300" : "text-gray-400"}`}>
+                      <span className={`ml-1.5 text-[11px] font-black tabular-nums ${isActive ? "text-white/80" : isEmpty ? "text-gray-300" : "text-gray-400"}`}>
                         ({count})
                       </span>
                     )}

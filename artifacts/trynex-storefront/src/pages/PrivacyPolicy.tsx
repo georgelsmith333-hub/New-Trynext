@@ -1,3 +1,4 @@
+import { ContactEmail } from "@/components/ContactEmail";
 import { GeneralOnly, PageIntro } from "@/themes/PageIntro";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -115,7 +116,7 @@ export default function PrivacyPolicy() {
               <h2 className="text-xl font-black text-gray-900 mb-3">7. Contact Us</h2>
               <p className="text-sm text-gray-600 leading-relaxed">
                 For any privacy-related questions or requests, contact us at{" "}
-                <a href="mailto:hello@trynextshop.com" className="text-orange-600 font-bold hover:underline">hello@trynextshop.com</a>{" "}
+                <ContactEmail />{" "}
                 or reach out via WhatsApp.
               </p>
             </section>

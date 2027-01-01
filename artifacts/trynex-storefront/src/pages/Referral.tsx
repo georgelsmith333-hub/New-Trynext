@@ -190,7 +190,7 @@ export default function Referral() {
                 </div>
 
                 <div className="pt-1">
-                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2 text-left">Direct Share</p>
+                  <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2 text-left">Direct Share</p>
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       onClick={() => {
@@ -224,15 +224,15 @@ export default function Referral() {
                   <div className="grid grid-cols-3 gap-3">
                     <div className="text-center p-3 rounded-xl bg-orange-50">
                       <p className="text-2xl font-black text-orange-600">{myReferral.totalUses || 0}</p>
-                      <p className="text-[10px] font-bold text-gray-500 uppercase mt-1">Sales</p>
+                      <p className="text-[11px] font-bold text-gray-500 uppercase mt-1">Sales</p>
                     </div>
                     <div className="text-center p-3 rounded-xl bg-green-50">
                       <p className="text-2xl font-black text-green-600">{formatPrice(myReferral.totalEarnings || 0)}</p>
-                      <p className="text-[10px] font-bold text-gray-500 uppercase mt-1">Earned</p>
+                      <p className="text-[11px] font-bold text-gray-500 uppercase mt-1">Earned</p>
                     </div>
                     <div className="text-center p-3 rounded-xl bg-blue-50">
                       <p className="text-2xl font-black text-blue-600">10%</p>
-                      <p className="text-[10px] font-bold text-gray-500 uppercase mt-1">Commission</p>
+                      <p className="text-[11px] font-bold text-gray-500 uppercase mt-1">Commission</p>
                     </div>
                   </div>
                   <p className="text-xs text-gray-400 mt-3 text-center">
@@ -246,7 +246,7 @@ export default function Referral() {
                   <h3 className="font-bold text-gray-900 text-sm flex items-center gap-2">
                     <ShoppingBag className="w-4 h-4 text-orange-500" /> QR Code
                   </h3>
-                  <span className="text-[10px] text-gray-400 font-medium">Scan to visit your link</span>
+                  <span className="text-[11px] text-gray-400 font-medium">Scan to visit your link</span>
                 </div>
                 <div className="p-4"><ReferralQr url={shareUrl} note="Print it on flyers or cards, or show it at a stall. Scanning opens your link." /></div>
               </div>

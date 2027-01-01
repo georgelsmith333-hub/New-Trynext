@@ -1,3 +1,4 @@
+import { useBottomBar } from "@/hooks/useBottomBar";
 import { Check, Loader2, Minus, Plus, ShoppingBag, ShieldAlert } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 
@@ -35,11 +36,13 @@ export function StudioStickyPurchaseBar({
   onChangeQuantity,
   onAddToCart,
 }: StudioStickyPurchaseBarProps) {
+  const bar = useBottomBar<HTMLDivElement>();
   const reason = disabledReason ?? (disabled ? "Add artwork to continue." : null);
   const actionLabel = isAdding ? "Preparing…" : added ? "Added" : "Add to cart";
 
   return (
     <div
+      ref={bar}
       className="fixed inset-x-0 bottom-0 z-[50] border-t border-gray-200/90 bg-white/95 shadow-[0_-10px_30px_rgba(17,24,39,0.12)] backdrop-blur-xl md:hidden"
       style={{ paddingBottom: "max(0.65rem, env(safe-area-inset-bottom, 0px))" }}
       data-testid="studio-sticky-purchase"
@@ -47,11 +50,11 @@ export function StudioStickyPurchaseBar({
       <div className="mx-auto flex max-w-2xl items-center gap-2 px-3 pt-2.5">
         <div className="min-w-0 flex-1">
           <p className="truncate text-[11px] font-black text-gray-900">{productName}</p>
-          <p className="truncate text-[10px] font-semibold text-gray-500">
+          <p className="truncate text-[11px] font-semibold text-gray-500">
             {colorName} · <span className="text-orange-600">{formatPrice(price * quantity)}</span>
           </p>
           {reason && (
-            <p className="mt-0.5 flex items-center gap-1 truncate text-[9px] font-bold text-amber-700" role="status">
+            <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] font-bold text-amber-700" role="status">
               <ShieldAlert className="h-3 w-3 shrink-0" aria-hidden="true" />
               {reason}
             </p>

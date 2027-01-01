@@ -111,7 +111,7 @@ export default function Hampers() {
                   <Package className="w-7 h-7 sm:w-8 sm:h-8 text-white" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-[10px] font-black uppercase tracking-widest text-orange-600 mb-1">Build Your Own</p>
+                  <p className="text-[11px] font-black uppercase tracking-widest text-orange-600 mb-1">Build Your Own</p>
                   <h3 className="text-xl sm:text-2xl font-black font-display text-gray-900">Pick your perfect gift bundle</h3>
                   <p className="text-sm text-gray-500 mt-0.5">Choose any 3+ products, add a gift message, we'll wrap it.</p>
                 </div>
@@ -184,13 +184,13 @@ export default function Hampers() {
                             </div>
                           )}
                           {h.featured && (
-                            <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider text-white"
+                            <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider text-white"
                               style={{ background: 'linear-gradient(135deg, #E85D04, #FB8500)' }}>
                               ⭐ Featured
                             </span>
                           )}
                           {h.occasion && (
-                            <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-white/95 text-gray-700">
+                            <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-white/95 text-gray-700">
                               {h.occasion}
                             </span>
                           )}

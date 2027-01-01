@@ -317,6 +317,8 @@ export default function SpinWheel({ autoOpen = true, forceOpen = false, onClose 
 
   const WHEEL_SIZE = 320;
   const RADIUS = WHEEL_SIZE / 2;
+  // The wheel is drawn at 320px; narrow phones get the same drawing, smaller.
+  const fit = typeof window === "undefined" ? 1 : Math.min(1, (window.innerWidth - 56) / WHEEL_SIZE);
   const LABEL_RADIUS = RADIUS - 58;
 
   return createPortal(
@@ -365,7 +367,7 @@ export default function SpinWheel({ autoOpen = true, forceOpen = false, onClose 
             </button>
 
             <div className="px-6 pt-7 pb-4 text-center">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest text-white"
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-widest text-white"
                 style={{ background: "linear-gradient(90deg, #ea580c, #f97316)" }}>
                 <Sparkles className="w-3 h-3" /> Free Spin
               </div>
@@ -373,7 +375,7 @@ export default function SpinWheel({ autoOpen = true, forceOpen = false, onClose 
               <p id="spinwheel-description" className="text-sm text-gray-500 mt-1">{subtitle}</p>
             </div>
 
-            <div className="relative mx-auto" style={{ width: WHEEL_SIZE, height: WHEEL_SIZE }}>
+            <div className="relative mx-auto" style={{ width: WHEEL_SIZE, height: WHEEL_SIZE, zoom: fit }}>
               {/* Pointer */}
               <div className="absolute left-1/2 -translate-x-1/2 -top-2 z-20"
                 style={{
@@ -474,7 +476,7 @@ export default function SpinWheel({ autoOpen = true, forceOpen = false, onClose 
                   >
                     {spinning ? "Spinning…" : spunTodayRef.current ? "Come back tomorrow!" : "SPIN NOW 🎰"}
                   </button>
-                  <p className="text-[10px] text-gray-400 mt-3 uppercase tracking-widest font-bold">
+                  <p className="text-[11px] text-gray-400 mt-3 uppercase tracking-widest font-bold">
                     One spin per day &middot; T&amp;Cs apply
                   </p>
                   {spinError && <p role="status" className="mt-2 text-xs font-semibold text-red-600">{spinError}</p>}

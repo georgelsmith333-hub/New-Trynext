@@ -42,7 +42,7 @@ export function TextPanel() {
 
   return (
     <div className="p-4 space-y-3">
-      <label className="text-[10px] font-black uppercase tracking-widest text-gray-400">Text</label>
+      <label className="text-[11px] font-black uppercase tracking-widest text-gray-400">Text</label>
       <textarea
         value={layer.text}
         onChange={(e) => updateLayer(layer.id, { text: e.target.value })}
@@ -76,7 +76,7 @@ export function TextPanel() {
         <button onClick={() => updateLayer(layer.id, { textAlign: "right" })} className={`flex-1 py-2 rounded-lg text-xs font-bold border ${layer.textAlign === "right" ? "bg-orange-50 border-orange-300 text-orange-600" : "bg-white border-gray-200"}`}><AlignRight className="w-3.5 h-3.5 mx-auto" /></button>
       </div>
       <div className="flex items-center gap-2">
-        <label className="text-[10px] font-bold text-gray-500">Color</label>
+        <label className="text-[11px] font-bold text-gray-500">Color</label>
         <input
           type="color"
           value={layer.color}
@@ -85,7 +85,7 @@ export function TextPanel() {
         />
       </div>
       <div className="pt-3 border-t border-gray-100">
-        <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-2 block">Gradient Fill</label>
+        <label className="text-[11px] font-black uppercase tracking-widest text-gray-400 mb-2 block">Gradient Fill</label>
         <GradientEditor
           value={layer.gradient ?? { type: "linear", angle: 90, stops: [{ offset: 0, color: layer.color }, { offset: 1, color: "#E85D04" }] }}
           onChange={(g) => updateLayer(layer.id, { gradient: g })}

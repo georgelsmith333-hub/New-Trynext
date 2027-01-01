@@ -19,7 +19,7 @@ export function LayerPanel() {
     <div className="p-4 space-y-3">
       <div className="flex items-center justify-between">
         <h3 className="text-[11px] font-black uppercase tracking-widest text-gray-400">Layers</h3>
-        <span className="text-[10px] text-gray-400 font-semibold">{currentFaceLayerCount} on this face</span>
+        <span className="text-[11px] text-gray-400 font-semibold">{currentFaceLayerCount} on this face</span>
       </div>
       <AnimatePresence initial={false}>
         {layers.length === 0 ? (

@@ -196,18 +196,18 @@ function SmartObjectStatusCard({ surface }: { surface: MockupResolution }) {
             </p>
           </div>
         </div>
-        <span className={`shrink-0 rounded-full px-2 py-1 text-[9px] font-black uppercase tracking-wider ${approved ? "bg-emerald-100 text-emerald-700" : "bg-amber-200 text-amber-900"}`}>
+        <span className={`shrink-0 rounded-full px-2 py-1 text-[11px] font-black uppercase tracking-wider ${approved ? "bg-emerald-100 text-emerald-700" : "bg-amber-200 text-amber-900"}`}>
           {surface.manifestRevision}
         </span>
       </div>
-      <div className="mt-1.5 hidden grid-cols-2 gap-x-3 gap-y-1 text-[10px] text-gray-600 sm:mt-2 sm:grid sm:grid-cols-5">
+      <div className="mt-1.5 hidden grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-gray-600 sm:mt-2 sm:grid sm:grid-cols-5">
          <span><strong className="text-gray-900">Source:</strong> {surface.sourceKitKey}</span>
          <span><strong className="text-gray-900">Master:</strong> {sourceState}</span>
         <span><strong className="text-gray-900">Roles:</strong> {roleCount}/6 ready</span>
          <span><strong className="text-gray-900">Print zone:</strong> protected</span>
          <span><strong className="text-gray-900">Displacement:</strong> {hasDisplacement ? "active" : "—"}</span>
       </div>
-       <p className="mt-1.5 text-[10px] font-semibold text-emerald-800 sm:hidden">
+       <p className="mt-1.5 text-[11px] font-semibold text-emerald-800 sm:hidden">
          {roleCount}/6 runtime roles ready · protected print zone{hasDisplacement ? " · displacement active" : ""}
        </p>
        <div className="mt-2 hidden flex-wrap gap-1 sm:flex" aria-label="Runtime role health">
@@ -216,7 +216,7 @@ function SmartObjectStatusCard({ surface }: { surface: MockupResolution }) {
            return (
              <span
                key={role}
-               className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-[9px] font-bold ${ready ? "bg-white/80 text-emerald-700" : "bg-amber-100 text-amber-800"}`}
+               className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-bold ${ready ? "bg-white/80 text-emerald-700" : "bg-amber-100 text-amber-800"}`}
              >
                <span className={`h-1.5 w-1.5 rounded-full ${ready ? "bg-emerald-500" : "bg-amber-500"}`} />
                {label}
@@ -225,7 +225,7 @@ function SmartObjectStatusCard({ surface }: { surface: MockupResolution }) {
          })}
        </div>
       {!approved && (
-         <div role="alert" className="mt-2 space-y-0.5 text-[10px] font-semibold text-amber-900">
+         <div role="alert" className="mt-2 space-y-0.5 text-[11px] font-semibold text-amber-900">
            <p>{surface.disabledReason ?? surface.contractErrors[0] ?? "This Smart Object surface is not ready."}</p>
            {surface.contractErrors.length > 1 && (
              <p className="font-medium text-amber-800">+{surface.contractErrors.length - 1} more contract checks need attention.</p>
@@ -1419,7 +1419,7 @@ export default function DesignStudioV2() {
             <h1 className="font-display font-black text-base sm:text-xl text-gray-900 truncate">Design Studio</h1>
             <p className="text-xs text-gray-500 mt-0.5 truncate">
               Designing: <strong className="text-gray-700">{linkedStoreProduct?.name ?? selectedProduct.name}</strong>
-              {linkedStoreProduct && <span className="ml-1 px-1.5 py-0.5 rounded-full text-[9px] font-black text-white bg-orange-500">STORE</span>}
+              {linkedStoreProduct && <span className="ml-1 px-1.5 py-0.5 rounded-full text-[11px] font-black text-white bg-orange-500">STORE</span>}
               <span className="text-gray-400"> · {isMug ? (mugMode === "side1" ? "Left Side" : mugMode === "side2" ? "Right Side" : "Full Wrap") : (activeZoneConfig?.label ?? activeFace)}</span>
             </p>
           </div>
@@ -1508,7 +1508,7 @@ export default function DesignStudioV2() {
                   return (
                     <button key={zone.face} onClick={() => setFace(zone.face)} className="relative shrink-0 px-3.5 py-2 rounded-xl text-xs font-black transition-all active:scale-95" style={{ background: isActive ? "#1C1C1E" : "white", color: isActive ? "white" : "#374151", border: isActive ? "1.5px solid #3a3a3c" : "1.5px solid #e5e7eb", boxShadow: isActive ? "0 4px 12px rgba(0,0,0,0.15)" : "none" }}>
                       {zone.shortLabel}
-                      {count > 0 && !isActive && <span className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-black text-white bg-orange-500 border-2 border-white">{count}</span>}
+                      {count > 0 && !isActive && <span className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full flex items-center justify-center text-[11px] font-black text-white bg-orange-500 border-2 border-white">{count}</span>}
                     </button>
                   );
                 })}
@@ -1556,7 +1556,7 @@ export default function DesignStudioV2() {
                  <div role="alert" className="absolute inset-x-4 top-4 z-30 rounded-2xl border border-amber-300 bg-amber-50/95 px-4 py-3 text-center shadow-lg backdrop-blur">
                    <div className="flex items-center justify-center gap-2 text-sm font-black text-amber-950"><ShieldCheck className="h-4 w-4" /> Surface unavailable</div>
                    <p className="mt-1 text-xs font-medium text-amber-900">{unavailableSurfaceReason}</p>
-                   <p className="mt-1 text-[10px] font-bold uppercase tracking-wider text-amber-700">Preview, export, and checkout are disabled for this surface</p>
+                   <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-amber-700">Preview, export, and checkout are disabled for this surface</p>
                  </div>
                )}
               <div style={{ position: "relative", width: canvasSize, height: canvasSize, margin: "0 auto" }}>
@@ -1628,7 +1628,7 @@ export default function DesignStudioV2() {
             </div>
 
             {currentFaceLayers.length > 0 && (
-              <div className="order-3 px-4 py-2 mt-2 text-[10px] font-semibold text-gray-500 flex items-center gap-2 bg-white border border-gray-200 rounded-xl md:order-none">
+              <div className="order-3 px-4 py-2 mt-2 text-[11px] font-semibold text-gray-500 flex items-center gap-2 bg-white border border-gray-200 rounded-xl md:order-none">
                 <Move className="w-3 h-3 text-orange-500" /> Drag · Pinch to scale & rotate · +/− to zoom
               </div>
             )}
@@ -1641,8 +1641,8 @@ export default function DesignStudioV2() {
 
           {/* ═══════ RIGHT PANEL / MOBILE BOTTOM SHEET ═══════ */}
           <div data-studio-tools className={`md:w-[320px] lg:w-[340px] shrink-0 flex flex-col gap-4 transition-all duration-300
-            ${isMobile ? `fixed bottom-0 left-0 right-0 z-[70] bg-[#faf9f6] rounded-t-[32px] shadow-2xl overflow-hidden transform ${mobileToolOpen ? 'translate-y-0' : 'translate-y-full'}` : 'relative'}`}
-            style={isMobile ? { maxHeight: "85vh" } : {}}>
+            ${isMobile ? `fixed bottom-0 left-0 right-0 z-[70] bg-[#faf9f6] rounded-t-[32px] shadow-2xl overflow-y-auto overscroll-contain transform ${mobileToolOpen ? 'translate-y-0' : 'translate-y-full'}` : 'relative'}`}
+            style={isMobile ? { maxHeight: "85dvh" } : {}}>
             
             {isMobile && (
               <div className="flex flex-col items-center pt-3 pb-1 shrink-0 sticky top-0 z-10 bg-[#faf9f6]" onClick={() => setMobileToolOpen(false)}>
@@ -1654,8 +1654,8 @@ export default function DesignStudioV2() {
               </div>
             )}
 
-            <div className={`rounded-2xl bg-white border border-gray-200 shadow-sm flex flex-col ${isMobile ? 'flex-1 overflow-hidden mx-2 mb-2' : ''}`}>
-              <div className="flex p-1.5 gap-1 bg-[#f8f7f5] rounded-t-2xl border-b border-gray-200 shrink-0">
+            <div className={`rounded-2xl bg-white border border-gray-200 shadow-sm flex flex-col ${isMobile ? 'shrink-0 mx-2' : ''}`}>
+              <div className={`flex p-1.5 gap-1 bg-[#f8f7f5] rounded-t-2xl border-b border-gray-200 shrink-0 ${isMobile ? 'sticky top-16 z-[9]' : ''}`}>
                 {[
                   { id: "upload" as const, label: "Upload", icon: Upload },
                   { id: "text" as const, label: "Text", icon: Type },
@@ -1664,13 +1664,13 @@ export default function DesignStudioV2() {
                   { id: "templates" as const, label: "Stickers", icon: Sparkles },
                   { id: "qrcode" as const, label: "QR", icon: Crosshair },
                 ].map(({ id, label, icon: Icon }) => (
-                  <button key={id} onClick={() => setActiveTab(id)} className="relative flex-1 flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl text-[9px] font-black transition-all active:scale-90" style={{ background: activeTab === id ? "white" : "transparent", color: activeTab === id ? "#E85D04" : "#9ca3af", boxShadow: activeTab === id ? "0 1px 6px rgba(0,0,0,0.10)" : "none" }}>
+                  <button key={id} onClick={() => setActiveTab(id)} className="relative flex-1 flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl text-[11px] font-black transition-all active:scale-90" style={{ background: activeTab === id ? "white" : "transparent", color: activeTab === id ? "#E85D04" : "#9ca3af", boxShadow: activeTab === id ? "0 1px 6px rgba(0,0,0,0.10)" : "none" }}>
                     <Icon className="w-4 h-4" />{label}
                     {id === "layers" && layers.length > 0 && <span className="absolute top-0.5 right-0.5 w-3.5 h-3.5 rounded-full flex items-center justify-center text-[7px] font-black text-white bg-orange-500 border border-white">{layers.length}</span>}
                   </button>
                 ))}
               </div>
-              <div className={`p-2 ${isMobile ? 'overflow-y-auto' : ''}`}>
+              <div className="p-2">
                 {activeTab === "upload" && (
                   <div className="p-4 space-y-3">
                     <button onClick={() => fileInputRef.current?.click()} className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-sm text-white shadow-md active:scale-95 transition-transform" style={{ background: "linear-gradient(135deg,#E85D04,#FB8500)" }}><Upload className="w-4 h-4" /> Upload Image</button>
@@ -1692,7 +1692,7 @@ export default function DesignStudioV2() {
                         <label className="block text-[11px] font-black uppercase tracking-widest text-gray-400 mb-2">Garment Size</label>
                         <div className="flex flex-wrap gap-1.5">
                           {SIZE_CHART.map(s => (
-                            <button key={s.size} onClick={() => setSize(s.size)} className="px-3 py-1.5 rounded-lg text-xs font-black transition-all active:scale-90" style={{ background: selectedSize === s.size ? "linear-gradient(135deg,#E85D04,#FB8500)" : "#f3f4f6", color: selectedSize === s.size ? "white" : "#374151", boxShadow: selectedSize === s.size ? "0 2px 8px rgba(232,93,4,0.2)" : "none" }}>{s.size}</button>
+                            <button key={s.size} onClick={() => setSize(s.size)} className="min-h-10 min-w-11 px-3 rounded-lg text-xs font-black transition-all active:scale-90" style={{ background: selectedSize === s.size ? "linear-gradient(135deg,#E85D04,#FB8500)" : "#f3f4f6", color: selectedSize === s.size ? "white" : "#374151", boxShadow: selectedSize === s.size ? "0 2px 8px rgba(232,93,4,0.2)" : "none" }}>{s.size}</button>
                           ))}
                         </div>
                       </div>
@@ -1716,7 +1716,7 @@ export default function DesignStudioV2() {
               </div>
             </div>
 
-            <div className={`p-4 rounded-2xl bg-white border border-gray-200 shadow-sm ${isMobile ? 'mx-2 mb-4' : ''}`}>
+            <div className={`p-4 rounded-2xl bg-white border border-gray-200 shadow-sm ${isMobile ? 'shrink-0 mx-2 mb-4' : ''}`}>
               <label className="text-[11px] font-black uppercase tracking-widest text-gray-400 mb-2 block">Export Design</label>
               <div className="flex gap-2">
                  <button onClick={handleExportPNG} disabled={isExporting || activeSurfaceUnavailable} title={activeSurfaceUnavailable ? "Export is unavailable for this surface" : "Export design as PNG"} className="flex-1 py-2 rounded-xl text-xs font-bold border border-gray-200 bg-white hover:bg-gray-50 active:scale-95 transition-all flex items-center justify-center gap-1 disabled:cursor-not-allowed disabled:opacity-60">{isExporting ? <Loader2 className="w-3 h-3 animate-spin" /> : <Download className="w-3 h-3" />} {isExporting ? "Preparing…" : "PNG"}</button>

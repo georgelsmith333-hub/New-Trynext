@@ -279,14 +279,14 @@ export function ProductCard({ product, index = 0, eagerImage = true }: ProductCa
               )}
               {isLowStock && (
                 <span
-                  className="px-2.5 py-1 rounded-lg text-[10px] font-black text-amber-700 flex items-center gap-1"
+                  className="px-2.5 py-1 rounded-lg text-[11px] font-black text-amber-700 flex items-center gap-1"
                   style={{ background: 'rgba(251,191,36,0.15)', border: '1px solid rgba(251,191,36,0.35)' }}>
                   <span className="live-dot bg-amber-500" />
                   Only {product.stock} left!
                 </span>
               )}
               {product.stock === 0 && (
-                <span className="px-2.5 py-1 rounded-lg text-[10px] font-black text-red-600"
+                <span className="px-2.5 py-1 rounded-lg text-[11px] font-black text-red-600"
                   style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.25)' }}>
                   Sold Out
                 </span>
@@ -374,7 +374,7 @@ export function ProductCard({ product, index = 0, eagerImage = true }: ProductCa
                   />
                 ))}
                 {productColors.length > 6 && (
-                  <span className="text-[10px] text-gray-400 font-semibold shrink-0">+{productColors.length - 6}</span>
+                  <span className="text-[11px] text-gray-400 font-semibold shrink-0">+{productColors.length - 6}</span>
                 )}
               </div>
             )}

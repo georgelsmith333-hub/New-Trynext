@@ -119,7 +119,7 @@ export function ProductSwitcher() {
       >
         <Package className="h-4 w-4 shrink-0 text-orange-600" />
         <span className="min-w-0 truncate">Change product</span>
-        <span className="hidden min-w-0 truncate text-[10px] font-bold text-stone-500 sm:inline">{selectedProduct.name}</span>
+        <span className="hidden min-w-0 truncate text-[11px] font-bold text-stone-500 sm:inline">{selectedProduct.name}</span>
         <ChevronDown className="h-3.5 w-3.5 shrink-0 text-orange-600 transition-transform group-hover:translate-y-0.5" />
       </button>
 
@@ -165,8 +165,8 @@ export function ProductSwitcher() {
                 </label>
                 <div className="min-w-0">
                   <div className="mb-1.5 flex items-center justify-between gap-2">
-                    <p className="text-[10px] font-black uppercase tracking-[0.14em] text-stone-500">Filter by product category</p>
-                    <p className="shrink-0 text-[10px] font-semibold text-orange-700">
+                    <p className="text-[11px] font-black uppercase tracking-[0.14em] text-stone-500">Filter by product category</p>
+                    <p className="shrink-0 text-[11px] font-semibold text-orange-700">
                       Showing {CATEGORY_LABELS.find((category) => category.id === safeCategory)?.label ?? "All products"}
                     </p>
                   </div>
@@ -210,7 +210,7 @@ export function ProductSwitcher() {
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
                               <div className="truncate text-xs font-black text-stone-950 sm:text-sm">{product.name}</div>
-                              <div className="mt-1 truncate text-[10px] font-semibold text-stone-500 sm:text-[11px]">{product.description}</div>
+                              <div className="mt-1 truncate text-[11px] font-semibold text-stone-500 sm:text-[11px]">{product.description}</div>
                             </div>
                             {active && (
                               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-orange-500 text-white shadow-md" aria-label="Selected">
@@ -220,11 +220,11 @@ export function ProductSwitcher() {
                           </div>
                           <div className="mt-2 flex items-center justify-between gap-2">
                             {product.badge ? (
-                              <span className="inline-flex rounded-full bg-orange-50 px-2 py-1 text-[9px] font-black uppercase tracking-wide text-orange-600">{product.badge}</span>
+                              <span className="inline-flex rounded-full bg-orange-50 px-2 py-1 text-[11px] font-black uppercase tracking-wide text-orange-600">{product.badge}</span>
                             ) : (
-                              <span className="text-[9px] font-bold uppercase tracking-wide text-stone-400">Studio blank</span>
+                              <span className="text-[11px] font-bold uppercase tracking-wide text-stone-400">Studio blank</span>
                             )}
-                            <span className="text-[9px] font-bold text-stone-400">Tap to customize</span>
+                            <span className="text-[11px] font-bold text-stone-400">Tap to customize</span>
                           </div>
                         </div>
                       </button>

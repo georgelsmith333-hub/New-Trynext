@@ -5,7 +5,7 @@ const source = readFileSync(new URL("./WhatsAppButton.tsx", import.meta.url), "u
 
 describe("WhatsAppButton mobile tooltip behavior", () => {
   it("hides the automatic help tooltip below the desktop breakpoint", () => {
-    expect(source).toContain('className="relative hidden md:block px-3 py-2 rounded-xl bg-gray-900 text-white text-xs font-semibold shadow-lg whitespace-nowrap"');
+    expect(source).toContain('className="absolute bottom-2 left-full ml-3 hidden md:block px-3 py-2 rounded-xl bg-gray-900 text-white text-xs font-semibold shadow-lg whitespace-nowrap"');
   });
 
   it("keeps the accessible user-invoked WhatsApp control", () => {

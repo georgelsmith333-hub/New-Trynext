@@ -56,7 +56,7 @@ export function QRCodePanel() {
 
   return (
     <div className="p-4 space-y-3">
-      <label className="text-[10px] font-black uppercase tracking-widest text-gray-400">QR Code</label>
+      <label className="text-[11px] font-black uppercase tracking-widest text-gray-400">QR Code</label>
       <input
         value={url}
         onChange={(e) => setUrl(e.target.value)}
@@ -65,18 +65,18 @@ export function QRCodePanel() {
       />
       <div className="grid grid-cols-2 gap-2">
         <div className="flex items-center gap-2">
-          <label className="text-[10px] font-bold text-gray-500">Color</label>
+          <label className="text-[11px] font-bold text-gray-500">Color</label>
           <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="w-6 h-6 rounded border border-gray-200 cursor-pointer" />
         </div>
         <div className="flex items-center gap-2">
-          <label className="text-[10px] font-bold text-gray-500">BG</label>
+          <label className="text-[11px] font-bold text-gray-500">BG</label>
           <input type="color" value={bg} onChange={(e) => setBg(e.target.value)} className="w-6 h-6 rounded border border-gray-200 cursor-pointer" />
         </div>
       </div>
       <div className="flex items-center gap-2">
-        <label className="text-[10px] font-bold text-gray-500">Size</label>
+        <label className="text-[11px] font-bold text-gray-500">Size</label>
         <input type="range" min={80} max={300} value={size} onChange={(e) => setSize(parseInt(e.target.value, 10))} className="flex-1" />
-        <span className="text-[10px] font-bold text-gray-600 w-8">{size}px</span>
+        <span className="text-[11px] font-bold text-gray-600 w-8">{size}px</span>
       </div>
       {svg && <div className="h-24 rounded-lg border border-gray-200 bg-white flex items-center justify-center" dangerouslySetInnerHTML={{ __html: atob(svg.split(",")[1]) }} />}
       <button

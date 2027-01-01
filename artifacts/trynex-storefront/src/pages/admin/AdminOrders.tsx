@@ -363,7 +363,7 @@ export default function AdminOrders() {
           <div key={s.label} className="p-4 rounded-2xl text-center"
             style={{ background: '#f9fafb', border: '1px solid #f3f4f6' }}>
             <p className={`text-2xl font-black ${s.cls}`}>{s.count}</p>
-            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mt-1">{s.label}</p>
+            <p className="text-xs font-semibold text-gray-500 uppercase tracking-tight xl:tracking-wide mt-1">{s.label}</p>
           </div>
         ))}
       </div>

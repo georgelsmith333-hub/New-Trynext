@@ -625,7 +625,7 @@ export function CanvasArea({
               className="absolute border border-dashed border-orange-400/45"
               style={{ left: pz.x, top: pz.y, width: pz.w, height: pz.h }}
             />
-            <span className="absolute -top-5 left-0 rounded-full bg-slate-900/85 px-2 py-1 text-[8px] font-black uppercase tracking-[0.14em] text-white shadow-sm">
+            <span className="absolute -top-5 left-0 rounded-full bg-slate-900/85 px-2 py-1 text-[10.5px] font-black uppercase tracking-[0.14em] text-white shadow-sm">
               Print area
             </span>
             <div
@@ -670,7 +670,7 @@ export function CanvasArea({
               >
                 <RotateCw className="h-4 w-4" aria-hidden="true" />
               </button>
-              <span className="absolute -bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-slate-200 bg-white/95 px-2 py-1 text-[9px] font-bold text-slate-600 shadow-sm">
+              <span className="absolute -bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-slate-200 bg-white/95 px-2 py-1 text-[11px] font-bold text-slate-600 shadow-sm">
                 Drag · resize · rotate
               </span>
             </div>
@@ -686,7 +686,7 @@ export function CanvasArea({
           >
             <button
               type="button"
-              className="flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[10px] font-black text-slate-700 transition hover:bg-orange-50 hover:text-orange-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-300"
+              className="flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-black text-slate-700 transition hover:bg-orange-50 hover:text-orange-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-300"
               aria-label="Open artwork edit tools"
               style={{ touchAction: "manipulation" }}
               onPointerDown={(event) => { event.stopPropagation(); }}
@@ -698,7 +698,7 @@ export function CanvasArea({
             <span className="h-4 w-px bg-slate-200" aria-hidden="true" />
             <button
               type="button"
-              className="flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[10px] font-black text-slate-700 transition hover:bg-orange-50 hover:text-orange-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-300"
+              className="flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-black text-slate-700 transition hover:bg-orange-50 hover:text-orange-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-300"
               aria-label="Open crop and extend tools"
               style={{ touchAction: "manipulation" }}
               onPointerDown={(event) => { event.stopPropagation(); }}

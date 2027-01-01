@@ -1,3 +1,4 @@
+import { CUSTOMER_BADGE } from "@/lib/customer-proof";
 import { createContext, useContext, useEffect, type ReactNode } from "react";
 import { useGetSettings } from "@workspace/api-client-react";
 
@@ -205,8 +206,8 @@ const defaults: SiteSettings = {
   trustBadge2Desc: c("trustBadge2Desc") || "All 64 districts of Bangladesh",
   trustBadge3Title: c("trustBadge3Title") || "Quality Guarantee",
   trustBadge3Desc: c("trustBadge3Desc") || "Cotton tees, 320 & 340 GSM hoodies",
-  trustBadge4Title: c("trustBadge4Title") || "Design Studio Ready",
-  trustBadge4Desc: c("trustBadge4Desc") || "Preview artwork before checkout",
+  trustBadge4Title: c("trustBadge4Title") || CUSTOMER_BADGE,
+  trustBadge4Desc: c("trustBadge4Desc") || "Thank you for your trust",
   sectionFeaturedEnabled: c("sectionFeaturedEnabled") ?? true,
   sectionCategoriesEnabled: c("sectionCategoriesEnabled") ?? true,
   sectionFlashSaleEnabled: c("sectionFlashSaleEnabled") ?? true,

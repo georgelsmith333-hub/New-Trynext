@@ -1,15 +1,17 @@
 import { GeneralOnly, PageIntro } from "@/themes/PageIntro";
 import { motion } from "framer-motion";
-import { Shirt, Heart, Award, Globe, Package, Layers } from "lucide-react";
+import { Shirt, Heart, Award, Globe, Package, Layers, Users } from "lucide-react";
 import { Link } from "wouter";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { SEOHead } from "@/components/SEOHead";
+import { useSiteSettings } from "@/context/SiteSettingsContext";
+import { customerCount } from "@/lib/customer-proof";
 
+const printSides = { value: "2", label: "T-Shirt Print Sides", icon: Layers };
 const stats = [
   { value: "6", label: "Product Families", icon: Shirt },
   { value: "64", label: "Districts Covered", icon: Globe },
-  { value: "2", label: "T-Shirt Print Sides", icon: Layers },
   { value: "Custom", label: "Made to Order", icon: Package },
 ];
 
@@ -65,6 +67,7 @@ const timeline = [
 ];
 
 export default function About() {
+  const customers = customerCount(useSiteSettings().trustBadge4Title);
   return (
     <div className="min-h-screen flex flex-col bg-white">
       <SEOHead
@@ -107,7 +110,7 @@ export default function About() {
 
         <div className="max-w-5xl mx-auto px-4 py-16">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-20">
-            {stats.map((stat, i) => (
+            {[customers ? { value: customers, label: "Happy Customers", icon: Users } : printSides, ...stats].map((stat, i) => (
               <motion.div
                 key={stat.label}
                 initial={{ opacity: 0, y: 20 }}

@@ -162,12 +162,12 @@ function ReviewsSection({ productId }: { productId: number }) {
             const pct = total > 0 ? (count / total) * 100 : 0;
             return (
               <div key={s} className="flex items-center gap-2 sm:gap-3">
-                <span className="text-[10px] sm:text-xs font-bold text-gray-500 w-3 sm:w-4">{s}</span>
+                <span className="text-[11px] sm:text-xs font-bold text-gray-500 w-3 sm:w-4">{s}</span>
                 <Star className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-amber-400 text-amber-400 shrink-0" />
                 <div className="flex-1 h-1.5 sm:h-2 rounded-full bg-gray-100 overflow-hidden">
                   <div className="h-full rounded-full" style={{ width: `${pct}%`, background: '#FB8500' }} />
                 </div>
-                <span className="text-[10px] sm:text-xs text-gray-400 w-5 sm:w-6 text-right shrink-0">{count}</span>
+                <span className="text-[11px] sm:text-xs text-gray-400 w-5 sm:w-6 text-right shrink-0">{count}</span>
               </div>
             );
           })}
@@ -222,7 +222,7 @@ function ReviewsSection({ productId }: { productId: number }) {
               <div>
                 <p className="font-bold text-gray-900 text-sm flex items-center gap-1.5">
                   {review.customerName}
-                  {review.verified && <span className="text-[10px] bg-green-50 text-green-600 px-1.5 py-0.5 rounded-full font-bold border border-green-100">Verified</span>}
+                  {review.verified && <span className="text-[11px] bg-green-50 text-green-600 px-1.5 py-0.5 rounded-full font-bold border border-green-100">Verified</span>}
                 </p>
                 <p className="text-xs text-gray-400">{new Date(review.createdAt).toLocaleDateString()}</p>
               </div>
@@ -419,26 +419,6 @@ export default function ProductDetail() {
     const y = ((e.clientY - rect.top) / rect.height) * 100;
     setZoomPos({ x, y });
   }, []);
-
-  useEffect(() => {
-    if (!product || product.stock < 1) return;
-    const root = document.documentElement;
-    const setOffset = () => {
-      const isMobile = window.innerWidth < 768;
-      const stickyVisible = root.dataset.stickyAddVisible === '1';
-      root.style.setProperty('--mobile-sticky-offset', isMobile && stickyVisible ? '76px' : '0px');
-    };
-    setOffset();
-    window.addEventListener('resize', setOffset, { passive: true });
-    const observer = new MutationObserver(setOffset);
-    observer.observe(root, { attributes: true, attributeFilter: ['data-sticky-add-visible'] });
-    return () => {
-      window.removeEventListener('resize', setOffset);
-      observer.disconnect();
-      root.style.setProperty('--mobile-sticky-offset', '0px');
-      delete root.dataset.stickyAddVisible;
-    };
-  }, [product?.id, product?.stock]);
 
   // Auto-open Reviews tab and scroll to review form when ?review=1 is in URL
   useEffect(() => {
@@ -1052,7 +1032,7 @@ export default function ProductDetail() {
                         <p className="text-xs font-black text-blue-700">
                           Order today → Receive by {formatDeliveryDate(minDate)}–{formatDeliveryDate(maxDate)}
                         </p>
-                        <p className="text-[10px] text-blue-500 font-medium">
+                        <p className="text-[11px] text-blue-500 font-medium">
                           Nationwide delivery across all 64 districts
                         </p>
                       </div>
@@ -1066,7 +1046,7 @@ export default function ProductDetail() {
                 <div className="mb-6" id="variant-picker">
                   <p className="font-bold text-gray-900 text-sm mb-3">
                     {hasApparelSizing ? "Fit" : "Style"}
-                    <span className="ml-1.5 text-[10px] font-bold text-orange-500 uppercase tracking-wider">· Required</span>
+                    <span className="ml-1.5 text-[11px] font-bold text-orange-500 uppercase tracking-wider">· Required</span>
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {productVariants.map((variant: any) => {
@@ -1106,7 +1086,7 @@ export default function ProductDetail() {
                   <div className="flex items-center justify-between mb-3">
                     <p className="font-bold text-gray-900 text-sm">
                       Size
-                      {!selectedSize && <span className="ml-1.5 text-[10px] font-bold text-orange-500 uppercase tracking-wider">· Required</span>}
+                      {!selectedSize && <span className="ml-1.5 text-[11px] font-bold text-orange-500 uppercase tracking-wider">· Required</span>}
                     </p>
                      <button
                        type="button"
@@ -1686,7 +1666,7 @@ export default function ProductDetail() {
                 >
                   <ShoppingCart className="w-4 h-4" /> Add Bundle to Bag
                 </button>
-                <p className="text-[10px] text-gray-400 text-center mt-2">Items added separately to your cart</p>
+                <p className="text-[11px] text-gray-400 text-center mt-2">Items added separately to your cart</p>
               </div>
             </div>
           </div>

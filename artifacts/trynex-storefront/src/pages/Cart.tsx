@@ -1,3 +1,4 @@
+import { useBottomBar } from "@/hooks/useBottomBar";
 import { GeneralOnly, PageIntro } from "@/themes/PageIntro";
 import { resolveCardImageUrl } from "@/lib/utils";
 import { Link, useLocation } from "wouter";
@@ -45,7 +46,7 @@ const HamperCartLine = memo(function HamperCartLine({ item, onChangeQuantity, on
         <div className="flex-1 flex flex-col justify-between min-w-0">
           <div className="flex justify-between items-start gap-3">
             <div className="min-w-0">
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-widest text-white mb-1.5"
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-black uppercase tracking-widest text-white mb-1.5"
                 style={{ background: 'linear-gradient(135deg, #E85D04, #FB8500)' }}>
                 <Gift className="w-2.5 h-2.5" /> Gift Hamper
               </span>
@@ -87,7 +88,7 @@ const HamperCartLine = memo(function HamperCartLine({ item, onChangeQuantity, on
           ))}
           {h.giftMessage && (
             <div className="mt-3 p-2.5 rounded-lg bg-orange-50 border border-orange-100">
-              <p className="text-[10px] font-black uppercase tracking-widest text-orange-600 mb-1">Gift Message</p>
+              <p className="text-[11px] font-black uppercase tracking-widest text-orange-600 mb-1">Gift Message</p>
               <p className="text-xs text-gray-700 italic">"{h.giftMessage}"</p>
             </div>
           )}
@@ -220,6 +221,7 @@ const CatalogCartLine = memo(function CatalogCartLine({ item, onChangeQuantity, 
 
 export default function Cart() {
   const { items, subtotal } = useCartState();
+  const bar = useBottomBar<HTMLDivElement>(items.length > 0);
   const { changeQuantity, removeFromCart: removeFromCartRaw, clearCart: clearCartRaw } = useCartActions();
   const { toast } = useToast();
   const removeFromCart = useCallback((id: string) => {
@@ -271,7 +273,7 @@ export default function Cart() {
               >
                 <ShoppingBag className="w-11 h-11 text-orange-400" />
                 <motion.div
-                  className="absolute -top-1 -right-1 w-6 h-6 rounded-full flex items-center justify-center text-white text-[10px] font-black"
+                  className="absolute -top-1 -right-1 w-6 h-6 rounded-full flex items-center justify-center text-white text-[11px] font-black"
                   style={{ background: '#d1d5db' }}
                   animate={{ scale: [1, 1.1, 1] }}
                   transition={{ duration: 2, repeat: Infinity }}
@@ -301,7 +303,7 @@ export default function Cart() {
                     onClick={() => {
                       if (confirm("Remove all items from your cart?")) clearCart();
                     }}
-                    className="btn-press flex items-center gap-1.5 text-xs font-bold text-gray-400 hover:text-red-500 transition-colors px-3 py-1.5 rounded-lg hover:bg-red-50"
+                    className="btn-press flex min-h-10 items-center gap-1.5 text-xs font-bold text-gray-500 hover:text-red-500 transition-colors px-3 rounded-lg hover:bg-red-50"
                   >
                     <XCircle className="w-3.5 h-3.5" /> Clear Cart
                   </button>
@@ -390,10 +392,10 @@ export default function Cart() {
 
       {/* Mobile sticky checkout bar — visible only when cart has items, on small screens */}
       {items.length > 0 && (
-        <div className="mobile-sticky-bar lg:hidden fixed bottom-0 inset-x-0 z-40 px-4 pt-3 bg-white/95 backdrop-blur border-t border-gray-200" style={{ boxShadow: '0 -8px 24px rgba(0,0,0,0.06)' }}>
+        <div ref={bar} className="mobile-sticky-bar lg:hidden fixed bottom-0 inset-x-0 z-40 px-4 pt-3 bg-white/95 backdrop-blur border-t border-gray-200" style={{ boxShadow: '0 -8px 24px rgba(0,0,0,0.06)' }}>
           <div className="flex items-center gap-3">
             <div className="flex flex-col min-w-0">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Total</span>
+              <span className="text-[11px] font-bold uppercase tracking-widest text-gray-400">Total</span>
               <span className="font-black text-xl text-orange-600 leading-none tabular-nums">{formatPrice(total)}</span>
             </div>
             <button

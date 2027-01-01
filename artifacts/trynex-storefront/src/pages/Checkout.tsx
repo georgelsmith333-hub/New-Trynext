@@ -1225,11 +1225,11 @@ export default function Checkout() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="p-3 rounded-xl bg-gray-50 border border-gray-100">
-                  <p className="text-[10px] font-black uppercase text-gray-400 mb-1">Order #</p>
+                  <p className="text-[11px] font-black uppercase text-gray-400 mb-1">Order #</p>
                   <p className="font-black text-sm font-mono text-orange-600">{createdOrder?.orderNumber as string}</p>
                 </div>
                 <div className="p-3 rounded-xl bg-gray-50 border border-gray-100">
-                  <p className="text-[10px] font-black uppercase text-gray-400 mb-1">Order Total</p>
+                  <p className="text-[11px] font-black uppercase text-gray-400 mb-1">Order Total</p>
                   <p className="font-black text-sm text-gray-900">{formatPrice(snapTotal)}</p>
                 </div>
               </div>
@@ -1273,13 +1273,13 @@ export default function Checkout() {
                 <p className="text-xs font-black uppercase tracking-widest text-gray-400 mb-3">Send Money To</p>
                 <div className="flex items-center gap-3">
                   <div className="flex-1">
-                    <p className="text-[10px] font-bold text-gray-400 mb-1">{theme.name} Personal Number</p>
+                    <p className="text-[11px] font-bold text-gray-400 mb-1">{theme.name} Personal Number</p>
                     <p className="text-3xl font-black tracking-widest font-mono" style={{ color: theme.primary }}>
                       {effectivePaymentNumber}
                     </p>
-                    <p className="text-[10px] text-gray-400 mt-1">Tap COPY then paste directly in {theme.name} app</p>
+                    <p className="text-[11px] text-gray-400 mt-1">Tap COPY then paste directly in {theme.name} app</p>
                     {!paymentNumberReady && (
-                      <p className="text-[10px] text-red-500 mt-1 font-bold">Admin number not configured — use WhatsApp to confirm payment.</p>
+                      <p className="text-[11px] text-red-500 mt-1 font-bold">Admin number not configured — use WhatsApp to confirm payment.</p>
                     )}
                   </div>
                   <button
@@ -1296,7 +1296,7 @@ export default function Checkout() {
                     }}
                   >
                     {copiedNumber ? <Check className="w-5 h-5" /> : <Copy className="w-5 h-5" />}
-                    <span className="text-[8px] font-black">{copiedNumber ? 'COPIED' : 'COPY'}</span>
+                    <span className="text-[11px] font-black">{copiedNumber ? 'COPIED' : 'COPY'}</span>
                   </button>
                 </div>
                 {copiedNumber && (
@@ -1486,7 +1486,7 @@ export default function Checkout() {
                         <CartItemThumbnail item={item} size={48} />
                         <div className="flex-1 min-w-0">
                           <p className="font-bold text-xs truncate">{item.name}</p>
-                          <p className="text-[10px] text-gray-400">Qty: {item.quantity}</p>
+                          <p className="text-[11px] text-gray-400">Qty: {item.quantity}</p>
                         </div>
                         <span className="font-bold text-xs">{formatPrice(item.price * item.quantity)}</span>
                       </div>
@@ -1533,7 +1533,7 @@ export default function Checkout() {
                       {s.done ? <Check className="w-4 h-4" /> : s.num}
                     </div>
                     {/* Hide label on very small screens, show only for active/done or on larger screens */}
-                    <span className={`text-[10px] sm:text-xs font-bold uppercase tracking-wider whitespace-nowrap ${s.active ? 'text-orange-600' : s.done ? 'text-green-600' : 'text-gray-400'}`}>
+                    <span className={`text-[11px] sm:text-xs font-bold uppercase tracking-wider whitespace-nowrap ${s.active ? 'text-orange-600' : s.done ? 'text-green-600' : 'text-gray-400'}`}>
                       {s.label}
                     </span>
                   </div>
@@ -1599,7 +1599,7 @@ export default function Checkout() {
                   setHideAuthBanner(true);
                   try { sessionStorage.setItem("checkout_auth_banner_dismissed", "1"); } catch {}
                 }}
-                className="text-gray-400 hover:text-gray-700 p-1 rounded-lg transition-colors shrink-0">
+                className="-m-2 flex h-10 w-10 items-center justify-center text-gray-500 hover:text-gray-700 rounded-lg transition-colors shrink-0">
                 <XIcon className="w-4 h-4" />
               </button>
             </div>
@@ -1809,7 +1809,7 @@ export default function Checkout() {
                         boxShadow: paymentMode === 'advance' ? '0 2px 16px rgba(22,163,74,0.10)' : 'none',
                       }}
                     >
-                      <span className="absolute -top-2.5 right-3 text-[10px] font-black bg-green-500 text-white px-2 py-0.5 rounded-full">RECOMMENDED</span>
+                      <span className="absolute -top-2.5 right-3 text-[11px] font-black bg-green-500 text-white px-2 py-0.5 rounded-full">RECOMMENDED</span>
                       <div className="flex items-center gap-2 mb-2">
                         <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${paymentMode === 'advance' ? 'border-green-500' : 'border-gray-300'}`}>
                           {paymentMode === 'advance' && <div className="w-2 h-2 rounded-full bg-green-500" />}
@@ -1896,7 +1896,7 @@ export default function Checkout() {
                       <div className="flex items-center justify-between mb-4">
                         <div>{theme.logo}</div>
                         <div className="text-right">
-                          <p className="text-[10px] font-black uppercase text-gray-400">Send Amount</p>
+                          <p className="text-[11px] font-black uppercase text-gray-400">Send Amount</p>
                           <p className="text-2xl font-black font-display" style={{ color: theme.primary }}>
                             {formatPrice(amountDueNow)}
                           </p>
@@ -1907,12 +1907,12 @@ export default function Checkout() {
                         <p className="text-xs font-black uppercase tracking-widest text-gray-400 mb-2">Send Money To</p>
                         <div className="flex items-center gap-3">
                           <div className="flex-1">
-                            <p className="text-[10px] text-gray-400 mb-1">{theme.name} Personal Number</p>
+                            <p className="text-[11px] text-gray-400 mb-1">{theme.name} Personal Number</p>
                             <p className="text-2xl font-black tracking-widest font-mono" style={{ color: theme.primary }}>
                               {effectivePaymentNumber || "Not configured"}
                             </p>
                             {!paymentNumberReady && (
-                              <p className="text-[10px] text-red-500 mt-1 font-bold">Admin number not configured — contact us on WhatsApp to confirm payment.</p>
+                              <p className="text-[11px] text-red-500 mt-1 font-bold">Admin number not configured — contact us on WhatsApp to confirm payment.</p>
                             )}
                           </div>
                           {paymentNumberReady && (
@@ -1926,7 +1926,7 @@ export default function Checkout() {
                               }}
                             >
                               {copiedNumber ? <Check className="w-5 h-5" /> : <Copy className="w-5 h-5" />}
-                              <span className="text-[8px] font-black">{copiedNumber ? 'COPIED' : 'COPY'}</span>
+                              <span className="text-[11px] font-black">{copiedNumber ? 'COPIED' : 'COPY'}</span>
                             </button>
                           )}
                         </div>
@@ -1971,7 +1971,7 @@ export default function Checkout() {
                         )}
                       </div>
                       <div className="rounded-xl p-4 bg-white mb-4" style={{ border: `1px solid ${theme.border}` }}>
-                        <p className="text-[10px] font-black uppercase text-gray-400 mb-1">Send Amount</p>
+                        <p className="text-[11px] font-black uppercase text-gray-400 mb-1">Send Amount</p>
                         <p className="text-2xl font-black font-display" style={{ color: theme.primary }}>{formatPrice(paymentMode === 'full' ? total : advanceAmount)}</p>
                       </div>
                       <div className="space-y-3">
@@ -2063,7 +2063,7 @@ export default function Checkout() {
                     <div className="p-4 rounded-2xl bg-gray-50 border border-gray-100">
                       <div className="flex justify-between items-center mb-2">
                         <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Delivery To</p>
-                        <button type="button" onClick={() => goToStep(1)} className="text-[10px] font-black text-orange-600 uppercase">Edit</button>
+                        <button type="button" onClick={() => goToStep(1)} className="text-[11px] font-black text-orange-600 uppercase">Edit</button>
                       </div>
                       <p className="text-sm font-bold text-gray-900">{watch("firstName")} {watch("lastName")}</p>
                       <p className="text-xs text-gray-500 mt-0.5">{watch("customerPhone")}</p>
@@ -2075,7 +2075,7 @@ export default function Checkout() {
                     <div className="p-4 rounded-2xl bg-gray-50 border border-gray-100">
                       <div className="flex justify-between items-center mb-2">
                         <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Payment Method</p>
-                        <button type="button" onClick={() => goToStep(2)} className="text-[10px] font-black text-orange-600 uppercase">Edit</button>
+                        <button type="button" onClick={() => goToStep(2)} className="text-[11px] font-black text-orange-600 uppercase">Edit</button>
                       </div>
                       <p className="text-sm font-bold text-gray-900">
                          {paymentMode === 'full' ? 'Full Payment' : '25% Advance + Pay on Delivery'}
@@ -2176,7 +2176,7 @@ export default function Checkout() {
                         value={promoInput}
                         onChange={e => { setPromoInput(e.target.value.toUpperCase()); setPromoError(null); }}
                         placeholder="Promo or referral code"
-                        className="flex-1 border border-gray-200 rounded-xl px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-100 focus:border-orange-400"
+                        className="min-w-0 flex-1 border border-gray-200 rounded-xl px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-100 focus:border-orange-400"
                       />
                       <button
                         type="button"

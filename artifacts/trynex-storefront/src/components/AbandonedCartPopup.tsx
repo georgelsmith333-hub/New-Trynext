@@ -131,14 +131,14 @@ export function AbandonedCartPopup() {
                 ))}
                 {items.length > 4 && (
                   <div className="w-10 h-10 rounded-lg bg-gray-100 border border-gray-200 flex items-center justify-center shrink-0">
-                    <span className="text-[10px] font-black text-gray-500">+{items.length - 4}</span>
+                    <span className="text-[11px] font-black text-gray-500">+{items.length - 4}</span>
                   </div>
                 )}
                 <div className="ml-auto text-right">
-                  <p className="text-[10px] text-gray-400 font-medium">Subtotal</p>
+                  <p className="text-[11px] text-gray-400 font-medium">Subtotal</p>
                   <p className="text-sm font-black text-gray-900">{formatPrice(subtotal)}</p>
                   {savingsAmount > 0 && (
-                    <p className="text-[10px] font-bold text-green-600">Save {formatPrice(savingsAmount)}</p>
+                    <p className="text-[11px] font-bold text-green-600">Save {formatPrice(savingsAmount)}</p>
                   )}
                 </div>
               </div>
@@ -153,7 +153,7 @@ export function AbandonedCartPopup() {
                       {` to save ${formatPrice(savingsAmount)}`}
                     </p>
                     {showFreeShipNudge && (
-                      <p className="text-[10px] text-orange-600 mt-1 opacity-80">
+                      <p className="text-[11px] text-orange-600 mt-1 opacity-80">
                         Add {formatPrice(remainingForFreeShip)} more for FREE delivery!
                       </p>
                     )}
@@ -165,7 +165,7 @@ export function AbandonedCartPopup() {
                   <Truck className="w-4 h-4 text-orange-600 shrink-0" />
                   <p className="text-xs font-bold text-orange-700 leading-tight">
                     Only {formatPrice(remainingForFreeShip)} more for FREE delivery!
-                    <span className="block mt-0.5 text-[10px] opacity-80">Free shipping on orders above {formatPrice(freeShippingThreshold)}</span>
+                    <span className="block mt-0.5 text-[11px] opacity-80">Free shipping on orders above {formatPrice(freeShippingThreshold)}</span>
                   </p>
                 </div>
               ) : null}

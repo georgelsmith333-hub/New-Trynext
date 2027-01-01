@@ -280,7 +280,7 @@ export default function Wishlist() {
                       <div className="flex gap-2">
                         <button
                           onClick={() => handleAddToCart(item)}
-                          className="flex-1 py-2 sm:py-2.5 rounded-xl font-bold text-[10px] sm:text-sm text-white flex items-center justify-center gap-1.5 sm:gap-2 transition-all hover:opacity-90 min-h-[44px]"
+                          className="flex-1 py-2 sm:py-2.5 rounded-xl font-bold text-[11px] sm:text-sm text-white flex items-center justify-center gap-1.5 sm:gap-2 transition-all hover:opacity-90 min-h-[44px]"
                           style={{ background: 'linear-gradient(135deg, #E85D04, #FB8500)' }}
                         >
                           <ShoppingCart className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> Add

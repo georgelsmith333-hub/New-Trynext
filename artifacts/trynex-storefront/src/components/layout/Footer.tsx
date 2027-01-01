@@ -155,7 +155,7 @@ export function Footer() {
 
         {/* Popular Searches — SEO internal links to keyword landing pages */}
         <div className="py-6 border-b border-white/5">
-          <p className="text-[10px] font-black uppercase tracking-widest text-gray-600 mb-3 text-center">Popular Searches</p>
+          <p className="text-[11px] font-black uppercase tracking-widest text-gray-600 mb-3 text-center">Popular Searches</p>
           <div className="flex flex-wrap justify-center gap-2">
             {[
               { label: "Custom T-Shirt Bangladesh", href: "/custom-tshirt-bangladesh" },
@@ -207,7 +207,7 @@ export function Footer() {
                   const tail = parts.slice(1).join(' ');
                   return (
                     <>{head}{tail && <span style={{ color: '#FB8500' }}>{` ${tail}`}</span>}
-                      <span className="block text-[9px] font-semibold text-gray-500 tracking-[0.2em] uppercase">{settings.tagline || "You imagine, we craft"}</span>
+                      <span className="block text-[11px] font-semibold text-gray-500 tracking-[0.2em] uppercase">{settings.tagline || "You imagine, we craft"}</span>
                     </>
                   );
                 })()}
@@ -217,7 +217,7 @@ export function Footer() {
               {settings.tagline || ""} {settings.footerDescription || ""}
             </p>
 
-            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-600 mb-3">We Accept</p>
+            <p className="text-[11px] font-bold uppercase tracking-widest text-gray-600 mb-3">We Accept</p>
             <div className="flex flex-wrap gap-2 mb-6">
               {PAYMENT_BADGES.filter((p) => wallets.includes(p.name as PaymentName)).map((p) => (
                 <span key={p.name}

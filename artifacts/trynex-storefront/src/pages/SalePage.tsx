@@ -102,7 +102,7 @@ function ProductCard({ product }: { product: any }) {
         </div>
 
         <div className="p-5">
-          <h3 className="font-bold text-gray-900 mb-3 leading-tight">{product.name}</h3>
+          <h3 className="font-bold text-gray-900 mb-3 break-words leading-tight">{product.name}</h3>
 
           <div className="flex items-center gap-2 mb-4">
             <span className="text-2xl font-black" style={{ color: "#E85D04" }}>{formatPrice(price)}</span>

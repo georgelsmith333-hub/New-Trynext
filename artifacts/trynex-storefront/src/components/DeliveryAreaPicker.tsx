@@ -165,7 +165,7 @@ export function DeliveryAreaPicker({
           type="button"
           onClick={onGPSDetect}
           disabled={gpsLoading}
-          className="flex items-center gap-1.5 text-xs font-bold text-orange-500 hover:text-orange-600 transition-colors disabled:opacity-50"
+          className="-my-3 flex min-h-10 items-center gap-1.5 text-xs font-bold text-orange-600 hover:text-orange-700 transition-colors disabled:opacity-50"
         >
           {gpsLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <LocateFixed className="w-3.5 h-3.5" />}
           {gpsLoading ? "Detecting..." : "Auto-detect"}

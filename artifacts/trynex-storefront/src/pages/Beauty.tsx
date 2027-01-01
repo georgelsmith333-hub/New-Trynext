@@ -242,7 +242,7 @@ function Details({ item, quantity, onChange, onClose }: { item: BeautyProduct; q
         initial={{ y: 60 }} animate={{ y: 0 }} exit={{ y: 60 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
         className="relative grid max-h-[90dvh] w-full max-w-3xl overflow-y-auto rounded-t-[2rem] bg-white sm:grid-cols-[0.85fr_1fr] sm:rounded-[2rem]">
         <button ref={closeRef} type="button" onClick={onClose} aria-label="Close" className="absolute right-4 top-4 z-10 grid h-11 w-11 place-items-center rounded-full bg-white shadow"><X className="h-5 w-5" /></button>
-        <div className="grid place-items-center" style={{ background: BEAUTY_TONES[item.category] }}><ProductPicture item={item} className="h-56 sm:h-80" /></div>
+        <div style={{ background: BEAUTY_TONES[item.category] }}><div className="grid h-full place-items-center sm:sticky sm:top-0 sm:max-h-[90dvh]" style={{ background: BEAUTY_TONES[item.category] }}><ProductPicture item={item} className="h-56 max-h-[85dvh] sm:h-80" /></div></div>
         <div className="p-6 sm:p-8">
           <p className="text-sm font-bold text-[#8E2F45]">{item.brand}</p>
           <h2 id="beauty-details-title" className="mt-1 pr-8 text-2xl font-black leading-tight text-gray-950">{item.name}</h2>

@@ -414,7 +414,7 @@ export default function Account() {
                     <Icon className="w-4 h-4" />
                     {label}
                     {badge > 0 && (
-                      <span className="ml-0.5 min-w-[1.1rem] h-[1.1rem] px-1 text-[9px] font-black text-white rounded-full flex items-center justify-center bg-red-500">
+                      <span className="ml-0.5 min-w-[1.1rem] h-[1.1rem] px-1 text-[11px] font-black text-white rounded-full flex items-center justify-center bg-red-500">
                         {badge > 99 ? "99+" : badge}
                       </span>
                     )}
@@ -462,7 +462,7 @@ export default function Account() {
                         <div className="flex items-start gap-3">
                           <User className="w-5 h-5 text-gray-400 mt-0.5 shrink-0" />
                           <div className="flex-1 min-w-0">
-                            <p className="text-[10px] text-gray-400 uppercase tracking-wider font-bold">Name</p>
+                            <p className="text-[11px] text-gray-400 uppercase tracking-wider font-bold">Name</p>
                             {editing ? (
                               <input type="text" value={editName} onChange={(e) => setEditName(e.target.value)}
                                 className="w-full mt-1 px-3 py-2 rounded-lg border border-gray-200 focus:border-orange-400 focus:ring-2 focus:ring-orange-100 outline-none text-sm" />
@@ -475,7 +475,7 @@ export default function Account() {
                         <div className="flex items-start gap-3">
                           <Mail className="w-5 h-5 text-gray-400 mt-0.5 shrink-0" />
                           <div className="flex-1 min-w-0">
-                            <p className="text-[10px] text-gray-400 uppercase tracking-wider font-bold">Email</p>
+                            <p className="text-[11px] text-gray-400 uppercase tracking-wider font-bold">Email</p>
                             <p className="text-gray-900 font-medium text-sm truncate">{customer.email}</p>
                           </div>
                         </div>
@@ -483,7 +483,7 @@ export default function Account() {
                         <div className="flex items-start gap-3">
                           <Phone className="w-5 h-5 text-gray-400 mt-0.5 shrink-0" />
                           <div className="flex-1 min-w-0">
-                            <p className="text-[10px] text-gray-400 uppercase tracking-wider font-bold">Phone</p>
+                            <p className="text-[11px] text-gray-400 uppercase tracking-wider font-bold">Phone</p>
                             {editing ? (
                               <input type="tel" value={editPhone} onChange={(e) => setEditPhone(e.target.value)} placeholder="01XXXXXXXXX"
                                 className="w-full mt-1 px-3 py-2 rounded-lg border border-gray-200 focus:border-orange-400 focus:ring-2 focus:ring-orange-100 outline-none text-sm" />
@@ -615,11 +615,11 @@ export default function Account() {
                             <div className="flex items-center justify-between px-4 py-3 bg-gray-50/60">
                               <div className="flex items-center gap-2 flex-wrap">
                                 <span className="text-xs font-black text-gray-900 font-mono">#{order.orderNumber}</span>
-                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${STATUS_COLORS[order.status] || "bg-gray-100 text-gray-600"}`}>
+                                <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${STATUS_COLORS[order.status] || "bg-gray-100 text-gray-600"}`}>
                                   {STATUS_LABELS[order.status] || order.status}
                                 </span>
                               </div>
-                              <div className="flex items-center gap-1 text-[10px] text-gray-400">
+                              <div className="flex items-center gap-1 text-[11px] text-gray-400">
                                 <Calendar className="w-3 h-3" />
                                 {new Date(order.createdAt).toLocaleDateString("en-BD", { day: "numeric", month: "short", year: "numeric" })}
                               </div>
@@ -664,7 +664,7 @@ export default function Account() {
                                               )
                                             )}
                                             <span className="text-xs text-gray-700 font-medium whitespace-nowrap">{item.productName}</span>
-                                            <span className="text-[10px] text-gray-400">×{item.quantity}</span>
+                                            <span className="text-[11px] text-gray-400">×{item.quantity}</span>
                                           </div>
                                         );
                                       })}
@@ -699,8 +699,8 @@ export default function Account() {
                                 </div>
                                 <div className="text-right">
                                   <p className="text-sm font-black text-gray-900">{formatPrice(parseFloat(order.total))}</p>
-                                  <p className="text-[10px] text-gray-400 capitalize">{order.paymentMethod}</p>
-                                  <p className={`mt-1 text-[10px] font-black uppercase tracking-wide ${['paid', 'verified'].includes(String(order.paymentStatus).toLowerCase()) ? 'text-green-600' : String(order.paymentStatus).toLowerCase() === 'wrong' ? 'text-red-600' : 'text-amber-600'}`}>
+                                  <p className="text-[11px] text-gray-400 capitalize">{order.paymentMethod}</p>
+                                  <p className={`mt-1 text-[11px] font-black uppercase tracking-wide ${['paid', 'verified'].includes(String(order.paymentStatus).toLowerCase()) ? 'text-green-600' : String(order.paymentStatus).toLowerCase() === 'wrong' ? 'text-red-600' : 'text-amber-600'}`}>
                                     {['paid', 'verified'].includes(String(order.paymentStatus).toLowerCase()) ? 'Payment Confirmed' : String(order.paymentStatus).toLowerCase() === 'submitted' ? 'Payment Under Review' : 'Payment ' + (order.paymentStatus || 'Pending')}
                                   </p>
                                 </div>
@@ -751,7 +751,7 @@ export default function Account() {
                             <Bell className="w-4 h-4 text-orange-500" />
                             Messages &amp; Support
                           </h3>
-                          <p className="text-[10px] text-gray-400">Tap an order to chat</p>
+                          <p className="text-[11px] text-gray-400">Tap an order to chat</p>
                         </div>
                         {/* Direct contact CTA — only when admin support contact is configured */}
                         {waNum && <a
@@ -802,7 +802,7 @@ export default function Account() {
                                   <div className="flex-1 min-w-0">
                                     <div className="flex items-center gap-2">
                                       <span className="text-xs font-black text-gray-900 font-mono">#{order.orderNumber}</span>
-                                      <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${STATUS_COLORS[order.status] || "bg-gray-100 text-gray-600"}`}>
+                                      <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded-full ${STATUS_COLORS[order.status] || "bg-gray-100 text-gray-600"}`}>
                                         {STATUS_LABELS[order.status] || order.status}
                                       </span>
                                     </div>
@@ -814,12 +814,12 @@ export default function Account() {
                                   </div>
                                   <div className="flex flex-col items-end gap-1 shrink-0">
                                     {unread > 0 && (
-                                      <span className="min-w-[1.1rem] h-[1.1rem] px-1 text-[9px] font-black text-white rounded-full flex items-center justify-center bg-red-500">
+                                      <span className="min-w-[1.1rem] h-[1.1rem] px-1 text-[11px] font-black text-white rounded-full flex items-center justify-center bg-red-500">
                                         {unread}
                                       </span>
                                     )}
                                     {lastMsg && (
-                                      <span className="text-[10px] text-gray-400">{new Date(lastMsg.created_at).toLocaleDateString("en-BD", { day: "numeric", month: "short" })}</span>
+                                      <span className="text-[11px] text-gray-400">{new Date(lastMsg.created_at).toLocaleDateString("en-BD", { day: "numeric", month: "short" })}</span>
                                     )}
                                     <ChevronLeft className="w-3.5 h-3.5 text-gray-300 rotate-180" />
                                   </div>
@@ -842,7 +842,7 @@ export default function Account() {
                             <p className="text-sm font-bold text-gray-900">
                               #{orders.find(o => o.id === selectedOrderId)?.orderNumber}
                             </p>
-                            <p className="text-[10px] text-gray-400">Conversation with Trynext Team</p>
+                            <p className="text-[11px] text-gray-400">Conversation with Trynext Team</p>
                           </div>
                         </div>
 
@@ -866,10 +866,10 @@ export default function Account() {
                                     : "bg-gray-100 text-gray-900 rounded-bl-sm"
                                 }`}>
                                   {msg.sender_type === "admin" && (
-                                    <p className="text-[10px] font-bold text-orange-600 mb-0.5">{msg.sender_name}</p>
+                                    <p className="text-[11px] font-bold text-orange-600 mb-0.5">{msg.sender_name}</p>
                                   )}
                                   <p className="text-xs leading-relaxed whitespace-pre-line">{msg.message}</p>
-                                  <p className={`text-[10px] mt-1 ${msg.sender_type === "customer" ? "text-orange-100" : "text-gray-400"}`}>
+                                  <p className={`text-[11px] mt-1 ${msg.sender_type === "customer" ? "text-orange-100" : "text-gray-400"}`}>
                                     {new Date(msg.created_at).toLocaleTimeString("en-BD", { hour: "2-digit", minute: "2-digit" })}
                                   </p>
                                 </div>
@@ -912,10 +912,10 @@ export default function Account() {
                       <div className="space-y-4">
                         {/* Code + stats */}
                         <div className="bg-gradient-to-br from-orange-50 to-amber-50 border border-orange-100 rounded-2xl p-4">
-                          <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1 text-center">Your Affiliate Link</p>
+                          <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1 text-center">Your Affiliate Link</p>
                           <p className="text-2xl font-black font-mono tracking-wider text-orange-600 text-center mb-2">{myReferral.code}</p>
                           <div className="bg-white rounded-lg px-3 py-2 border border-orange-100 flex items-center gap-2">
-                            <p className="text-[10px] text-gray-500 font-mono break-all flex-1">{window.location.origin}?ref={myReferral.code}</p>
+                            <p className="text-[11px] text-gray-500 font-mono break-all flex-1">{window.location.origin}?ref={myReferral.code}</p>
                             <button
                               onClick={async () => {
                                 await navigator.clipboard.writeText(`${window.location.origin}?ref=${myReferral.code}`);
@@ -934,23 +934,23 @@ export default function Account() {
                           <div className="text-center p-3 rounded-xl bg-orange-50 border border-orange-100">
                             <TrendingUp className="w-4 h-4 text-orange-500 mx-auto mb-1" />
                             <p className="text-xl font-black text-orange-600">{myReferral.totalUses || 0}</p>
-                            <p className="text-[10px] font-bold text-gray-400 uppercase">Sales</p>
+                            <p className="text-[11px] font-bold text-gray-400 uppercase">Sales</p>
                           </div>
                           <div className="text-center p-3 rounded-xl bg-green-50 border border-green-100">
                             <Wallet className="w-4 h-4 text-green-500 mx-auto mb-1" />
                             <p className="text-xl font-black text-green-600">{formatPrice(myReferral.totalEarnings || 0)}</p>
-                            <p className="text-[10px] font-bold text-gray-400 uppercase">Earned</p>
+                            <p className="text-[11px] font-bold text-gray-400 uppercase">Earned</p>
                           </div>
                           <div className="text-center p-3 rounded-xl bg-blue-50 border border-blue-100">
                             <Gift className="w-4 h-4 text-blue-500 mx-auto mb-1" />
                             <p className="text-xl font-black text-blue-600">10%</p>
-                            <p className="text-[10px] font-bold text-gray-400 uppercase">Rate</p>
+                            <p className="text-[11px] font-bold text-gray-400 uppercase">Rate</p>
                           </div>
                         </div>
 
                         {/* Share buttons */}
                         <div>
-                          <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">Share Directly</p>
+                          <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2">Share Directly</p>
                           <div className="grid grid-cols-2 gap-2">
                             <button
                               onClick={() => {

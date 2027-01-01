@@ -62,7 +62,7 @@ export function StudioFirstUseGuide({
             </p>
           </div>
         </div>
-        <button type="button" onClick={dismissGuide} className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition hover:bg-slate-50 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500" aria-label="Dismiss studio guidance">
+        <button type="button" onClick={dismissGuide} className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition hover:bg-slate-50 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500" aria-label="Dismiss studio guidance">
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
@@ -78,7 +78,7 @@ export function StudioFirstUseGuide({
         <ol className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {steps.map((step, index) => (
             <li key={step.id} className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-violet-700">Step {index + 1}</p>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-violet-700">Step {index + 1}</p>
               <p className="mt-1 text-xs font-semibold text-slate-900 sm:text-sm">{step.title}</p>
               <p className="mt-1 text-xs leading-5 text-slate-600 sm:text-sm sm:leading-6">{step.description}</p>
             </li>

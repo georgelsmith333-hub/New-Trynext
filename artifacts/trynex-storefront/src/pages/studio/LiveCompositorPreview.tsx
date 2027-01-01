@@ -92,7 +92,7 @@ export function LiveCompositorPreview({
       />
       {!hasFrameRef.current && renderState !== "ready" && (
         <span
-          className={`pointer-events-none absolute right-3 top-3 z-[3] rounded-full px-2.5 py-1 text-[10px] font-bold shadow-sm backdrop-blur ${
+          className={`pointer-events-none absolute right-3 top-3 z-[3] rounded-full px-2.5 py-1 text-[11px] font-bold shadow-sm backdrop-blur ${
             renderState === "error" ? "bg-red-50/95 text-red-700" : "bg-white/90 text-slate-500"
           }`}
           role="status"

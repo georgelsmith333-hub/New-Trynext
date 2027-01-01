@@ -281,7 +281,7 @@ export default function Products() {
                     <span>All Products</span>
                     {!isLoading && (
                       <span className={cn(
-                        "text-[10px] font-black px-1.5 py-0.5 rounded-full",
+                        "text-[11px] font-black px-1.5 py-0.5 rounded-full",
                         activeTab === "all" ? "bg-orange-100 text-orange-600" : "bg-gray-200 text-gray-500"
                       )}>
                         {productsData?.total ?? products.length}
@@ -301,7 +301,7 @@ export default function Products() {
                     <Zap className={cn("w-3.5 h-3.5 sm:w-4 sm:h-4", activeTab === "offers" ? "animate-pulse" : "")} />
                     <span className="whitespace-nowrap max-[480px]:text-[11px]">Special Offers</span>
                     <span className={cn(
-                      "text-[10px] font-black px-1.5 py-0.5 rounded-full max-[480px]:px-1 max-[480px]:text-[9px]",
+                      "text-[11px] font-black px-1.5 py-0.5 rounded-full max-[480px]:px-1 max-[480px]:text-[11px]",
                       activeTab === "offers" ? "bg-white/25 text-white" : "bg-orange-100 text-orange-600"
                     )}>
                       DEALS
@@ -554,7 +554,7 @@ export default function Products() {
                               data-testid={`button-price-preset-${preset.key}`}
                               onClick={() => { setPriceMin(preset.min); setPriceMax(preset.max); }}
                               className={cn(
-                                "px-2.5 py-1 rounded-lg text-xs font-bold transition-all",
+                                "px-3 py-2 rounded-lg text-xs font-bold transition-all",
                                 priceMin === preset.min && priceMax === preset.max
                                   ? "bg-orange-500 text-white"
                                   : "bg-gray-100 text-gray-600 hover:bg-orange-50 hover:text-orange-600"
@@ -575,7 +575,7 @@ export default function Products() {
                           aria-checked={inStockOnly}
                           data-testid="checkbox-stock-only"
                           onClick={() => setInStockOnly(!inStockOnly)}
-                          className="flex items-center gap-3 w-full group"
+                          className="flex min-h-10 items-center gap-3 w-full group"
                         >
                           <div
                             className="w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all shrink-0"

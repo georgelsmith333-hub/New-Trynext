@@ -106,7 +106,8 @@ export function AnnouncementBar() {
         </div>
         <button
           onClick={handleClose}
-          className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-full text-white/70 hover:text-white hover:bg-white/15 transition-all flex-shrink-0 z-10 touch-target"
+          style={{ background: `linear-gradient(90deg, transparent, ${barColor} 35%)` }}
+          className="absolute right-0 inset-y-0 w-14 pl-3 flex items-center justify-center text-white/80 hover:text-white transition-colors flex-shrink-0 z-10"
           aria-label="Close announcement"
         >
           <X className="w-4 h-4" />
