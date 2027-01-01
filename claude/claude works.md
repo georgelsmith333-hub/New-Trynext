@@ -5,6 +5,9 @@ What Claude did, what is live, and what is waiting for the owner. Newest first.
 
 ## 2027-01-01: General restored and improved, 3D Dynamic built new
 
+**Status: live on trynext.shop since 2027-01-01 22:24 UTC (commit `59dab60`).** General is the theme customers see. 3D Dynamic is there too, but switched off.
+Checked on the live site, viewing only: six pages in both themes at phone and desktop size, photos on home, shop and beauty, the cart with two tabs, and the API. No fault found. The one photo that could not be checked is the picture of `/hampers/surprise-gifts`: it is on an outside site (postimg) that the test machine cannot reach.
+
 ### General theme (the live one)
 - The homepage is again the one from before the redesign: same sections, same order, same words, with the turning "You Imagine, We Craft Hoodies / T-Shirts / Mugs…" line back.
 - Hero: six real products. Each card turns from the blank product to the printed one. On a phone all six fit under the buttons.
