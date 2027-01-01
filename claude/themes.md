@@ -21,8 +21,10 @@ Preview without saving: open the site with `?preview_theme=3d-dynamic`. It stays
 | What | Where |
 | --- | --- |
 | The site before the homepage redesign ("yesterday") | commit `c9653131` on `main` (pull request 173) |
-| The redesigned homepage, before themes | tag `backup-general-theme-2026-12-31` (commit `bc5feadc`) |
+| The redesigned homepage, before themes | commit `bc5feadf` (pull request 174) |
 | Last code before themes | commit `84c0d140` (pull request 175) |
+
+These commits are part of `main`, so they stay as long as nobody rewrites its history. (Claude may not push tags. The owner can add one on GitHub: Releases > Draft a new release > choose the commit.)
 
 To bring something back: new branch from `main`, then `git checkout <commit> -- <path>`, test, pull request. Never rewrite `main`.
 To switch the look only: Admin > Theme. No deployment is needed.

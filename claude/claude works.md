@@ -30,7 +30,7 @@ What Claude did, what is live, and what is waiting for the owner. Newest first.
 - Not checked: real phones. Please try both themes on yours.
 
 ## Backups
-- Site before the redesign: commit `c9653131`. Redesigned homepage: tag `backup-general-theme-2026-12-31`. Details and how to restore: `claude/themes.md`.
+- Site before the redesign: commit `c9653131`. Redesigned homepage: commit `bc5feadf`. Both are on `main` in GitHub. Details and how to restore: `claude/themes.md`.
 
 ## Waiting for the owner
 1. "35% OFF, 1st order" banner: there is no code behind it. Give a real code or new words.
