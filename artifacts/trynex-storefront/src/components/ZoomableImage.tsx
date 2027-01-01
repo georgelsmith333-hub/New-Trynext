@@ -260,7 +260,7 @@ export function ItemPreviewThumb({
       )}
       {isStudio && (
         <span
-          className="absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full text-[8px] font-black uppercase tracking-widest text-white shadow"
+          className="absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full text-[10.5px] font-black uppercase tracking-widest text-white shadow"
           style={{ background: 'linear-gradient(135deg, #E85D04, #FB8500)' }}
         >
           Custom

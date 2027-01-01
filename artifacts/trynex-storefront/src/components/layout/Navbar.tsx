@@ -237,7 +237,7 @@ export function Navbar() {
 
   useEffect(() => {
     if (searchOpen && searchInputRef.current) {
-      setTimeout(() => searchInputRef.current?.focus(), 50);
+      setTimeout(() => searchInputRef.current?.focus({ preventScroll: true }), 50);
     }
   }, [searchOpen]);
 
@@ -373,7 +373,7 @@ export function Navbar() {
           <Link href="/" className="flex shrink-0 items-center gap-2 min-[360px]:gap-3 group select-none">
             {/* Premium dark-gold luxury icon */}
             <div
-              className="w-11 h-11 rounded-[14px] flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"
+              className="w-9 h-9 min-[360px]:w-11 min-[360px]:h-11 rounded-[14px] flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"
               style={{
                 background: 'linear-gradient(150deg, #1E1508 0%, #2C1E0E 55%, #1A1207 100%)',
                 boxShadow: '0 0 0 1.5px rgba(212,160,23,0.55), 0 6px 20px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,215,100,0.1)',
@@ -565,7 +565,7 @@ export function Navbar() {
                   {link.label}
                   {link.badge && (
                     <span
-                      className="text-[9px] font-black tracking-wider px-1.5 py-0.5 rounded-full text-white"
+                      className="text-[11px] font-black tracking-wider px-1.5 py-0.5 rounded-full text-white"
                       style={{ background: 'linear-gradient(135deg, #E85D04, #FB8500)' }}
                     >
                       {link.badge}
@@ -612,7 +612,7 @@ export function Navbar() {
                       <X className="w-3.5 h-3.5" />
                     </button>
                   ) : (
-                    <kbd className="hidden xl:flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold text-gray-400 border border-gray-200 bg-white shrink-0">
+                    <kbd className="hidden xl:flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold text-gray-400 border border-gray-200 bg-white shrink-0">
                       ⌘K
                     </kbd>
                   )}
@@ -636,11 +636,11 @@ export function Navbar() {
                         {recentSearches.length > 0 && (
                           <div className="px-2 pb-1">
                             <div className="flex items-center justify-between px-2 py-1.5">
-                              <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">Recent</span>
+                              <span className="text-[11px] font-black uppercase tracking-widest text-gray-400">Recent</span>
                               <button
                                 onClick={clearRecentSearches}
                                   type="button"
-                                  className="text-[10px] font-bold text-gray-400 hover:text-red-400 transition-colors"
+                                  className="text-[11px] font-bold text-gray-400 hover:text-red-400 transition-colors"
                               >
                                 Clear
                               </button>
@@ -659,7 +659,7 @@ export function Navbar() {
                           </div>
                         )}
                         <div className={cn("px-2 pb-1", recentSearches.length > 0 && "border-t border-gray-100 mt-1 pt-1")}>
-                          <div className="text-[10px] font-black uppercase tracking-widest text-gray-400 px-2 py-1.5">Trending</div>
+                          <div className="text-[11px] font-black uppercase tracking-widest text-gray-400 px-2 py-1.5">Trending</div>
                           <div className="flex flex-wrap gap-1.5 px-2 pb-1">
                             {TRENDING_SEARCHES.map((term) => (
                               <button
@@ -679,7 +679,7 @@ export function Navbar() {
                       <div className="py-2 max-h-[26rem] overflow-y-auto">
                         {matchedCategories.length > 0 && (
                           <div className="px-2 pb-1">
-                            <div className="text-[10px] font-black uppercase tracking-widest text-gray-400 px-2 py-1.5">Categories</div>
+                            <div className="text-[11px] font-black uppercase tracking-widest text-gray-400 px-2 py-1.5">Categories</div>
                             {matchedCategories.map((cat) => (
                               <Link
                                 key={`cat-${cat.id}`}
@@ -695,7 +695,7 @@ export function Navbar() {
                         )}
                         {matchedProducts.length > 0 && (
                           <div className={cn("px-2 pt-1", matchedCategories.length > 0 && "border-t border-gray-100 mt-1")}>
-                            <div className="text-[10px] font-black uppercase tracking-widest text-gray-400 px-2 py-1.5">Products</div>
+                            <div className="text-[11px] font-black uppercase tracking-widest text-gray-400 px-2 py-1.5">Products</div>
                             {matchedProducts.map((p) => (
                               <Link
                                 key={`p-${p.id}`}
@@ -742,7 +742,7 @@ export function Navbar() {
                 matching the user's requested header order on mobile + desktop) */}
             <Link
               href="/wishlist"
-              className="btn-press relative flex items-center justify-center w-11 h-11 rounded-full text-gray-500 hover:text-orange-600 hover:bg-orange-50/60 transition-all"
+              className="btn-press relative flex items-center justify-center w-9 min-[360px]:w-11 h-11 rounded-full text-gray-500 hover:text-orange-600 hover:bg-orange-50/60 transition-all"
               title="Wishlist"
               aria-label={`Wishlist with ${wishlistCount} items`}
               data-testid="link-wishlist"
@@ -750,7 +750,7 @@ export function Navbar() {
               <Heart className="w-[1.1rem] h-[1.1rem]" />
               {wishlistCount > 0 && (
                 <span
-                  className="absolute -top-0.5 -right-0.5 min-w-[1.15rem] h-[1.15rem] px-1 text-[9px] font-black text-white rounded-full flex items-center justify-center ring-2 ring-white"
+                  className="absolute -top-0.5 -right-0.5 min-w-[1.15rem] h-[1.15rem] px-1 text-[11px] font-black text-white rounded-full flex items-center justify-center ring-2 ring-white"
                   style={{ background: '#E85D04' }}
                   data-testid="badge-wishlist-count"
                 >
@@ -763,7 +763,7 @@ export function Navbar() {
             <button
               onClick={() => setSearchOpen(prev => !prev)}
               className={cn(
-                "btn-press flex lg:hidden items-center justify-center w-10 h-10 rounded-full transition-all",
+                "btn-press flex lg:hidden items-center justify-center w-9 min-[360px]:w-10 h-10 rounded-full transition-all",
                 searchOpen
                   ? "text-orange-600 bg-orange-50"
                   : "text-gray-500 hover:text-orange-600 hover:bg-orange-50/60"
@@ -790,7 +790,7 @@ export function Navbar() {
                   <Bell className="w-[1.1rem] h-[1.1rem]" />
                   {unreadNotificationsCount > 0 && (
                     <span
-                      className="absolute top-1 right-1 min-w-[1.1rem] h-[1.1rem] px-1 text-[9px] font-black text-white rounded-full flex items-center justify-center ring-2 ring-white animate-pulse"
+                      className="absolute top-1 right-1 min-w-[1.1rem] h-[1.1rem] px-1 text-[11px] font-black text-white rounded-full flex items-center justify-center ring-2 ring-white animate-pulse"
                       style={{ background: '#EF4444' }}
                     >
                       {unreadNotificationsCount > 99 ? "99+" : unreadNotificationsCount}
@@ -811,7 +811,7 @@ export function Navbar() {
                         {unreadNotificationsCount > 0 && (
                           <button 
                             onClick={markNotificationsAsRead}
-                            className="text-[10px] font-bold text-orange-600 hover:text-orange-700 flex items-center gap-1"
+                            className="text-[11px] font-bold text-orange-600 hover:text-orange-700 flex items-center gap-1"
                           >
                             <Check className="w-3 h-3" /> Mark all as read
                           </button>
@@ -851,13 +851,13 @@ export function Navbar() {
                                 <div className="min-w-0 flex-1">
                                   <div className="flex justify-between items-start gap-2">
                                     <p className="text-[13px] font-bold text-gray-900 leading-tight mb-1">{n.title}</p>
-                                    <span className="text-[10px] text-gray-400 whitespace-nowrap font-medium">
+                                    <span className="text-[11px] text-gray-400 whitespace-nowrap font-medium">
                                       {new Date(n.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                                     </span>
                                   </div>
                                   <p className="text-[12px] text-gray-600 leading-relaxed line-clamp-2">{n.message}</p>
                                   {n.link && (
-                                    <div className="mt-2 flex items-center gap-1 text-[10px] font-bold text-orange-600 uppercase tracking-wider">
+                                    <div className="mt-2 flex items-center gap-1 text-[11px] font-bold text-orange-600 uppercase tracking-wider">
                                       View Details <ExternalLink className="w-2.5 h-2.5" />
                                     </div>
                                   )}
@@ -939,7 +939,7 @@ export function Navbar() {
                         >
                           <span className="flex items-center gap-2.5"><MessageSquare className="w-4 h-4" /> Messages</span>
                           {unreadMessages > 0 && (
-                            <span className="min-w-[1.1rem] h-[1.1rem] px-1 text-[9px] font-black text-white rounded-full flex items-center justify-center bg-red-500">
+                            <span className="min-w-[1.1rem] h-[1.1rem] px-1 text-[11px] font-black text-white rounded-full flex items-center justify-center bg-red-500">
                               {unreadMessages > 99 ? "99+" : unreadMessages}
                             </span>
                           )}
@@ -982,7 +982,7 @@ export function Navbar() {
               className={cn(
                 "relative flex items-center gap-2 rounded-full font-bold text-[0.8125rem] transition-all active:scale-95",
                 itemCount > 0
-                  ? "text-white px-5 py-2.5"
+                  ? "text-white px-2.5 min-[360px]:px-3.5 min-[400px]:px-5 py-2.5"
                   : "text-gray-600 px-2.5 min-[360px]:px-4 py-2.5 border border-gray-200 bg-white hover:border-orange-300 hover:text-orange-600"
               )}
               style={itemCount > 0 ? {
@@ -1021,14 +1021,14 @@ export function Navbar() {
             <div className="px-5 py-5 space-y-1 max-h-[85dvh] overflow-y-auto">
               {/* Mobile search */}
               <form onSubmit={handleSearch} className="flex items-center gap-2 mb-3">
-                <div className="flex-1 flex items-center gap-2 px-3 py-2.5 rounded-2xl border border-gray-200 bg-gray-50">
+                <div className="min-w-0 flex-1 flex items-center gap-2 px-3 py-2.5 rounded-2xl border border-gray-200 bg-gray-50">
                   <Search className="w-4 h-4 text-gray-400 shrink-0" />
                   <input
                     type="search"
                     placeholder="Search products..."
                     value={searchQuery}
                     onChange={e => setSearchQuery(e.target.value)}
-                    className="flex-1 bg-transparent outline-none text-gray-800 text-sm placeholder:text-gray-400"
+                    className="min-w-0 flex-1 bg-transparent outline-none text-gray-800 text-sm placeholder:text-gray-400"
                     autoComplete="off"
                   />
                 </div>
@@ -1054,7 +1054,7 @@ export function Navbar() {
                   {link.label}
                   {link.badge && (
                     <span
-                      className="text-[9px] font-black tracking-wider px-1.5 py-0.5 rounded-full text-white"
+                      className="text-[11px] font-black tracking-wider px-1.5 py-0.5 rounded-full text-white"
                       style={{ background: 'linear-gradient(135deg, #E85D04, #FB8500)' }}
                     >
                       {link.badge}
@@ -1064,7 +1064,7 @@ export function Navbar() {
               ))}
               {/* Help section in mobile */}
               <div className="pt-2 border-t border-gray-100 mt-1">
-                <div className="text-[10px] font-black uppercase tracking-widest text-gray-400 px-4 mb-1">Help</div>
+                <div className="text-[11px] font-black uppercase tracking-widest text-gray-400 px-4 mb-1">Help</div>
                 {HELP_LINKS.map((item) => (
                   <Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)}
                     className="flex items-center gap-3 px-4 py-2.5 rounded-2xl font-semibold text-[0.875rem] text-gray-700 hover:text-orange-600 hover:bg-orange-50 transition-all">
@@ -1074,7 +1074,7 @@ export function Navbar() {
               </div>
               {/* Company section in mobile */}
               <div className="pt-2 border-t border-gray-100 mt-1">
-                <div className="text-[10px] font-black uppercase tracking-widest text-gray-400 px-4 mb-1">Company</div>
+                <div className="text-[11px] font-black uppercase tracking-widest text-gray-400 px-4 mb-1">Company</div>
                 {COMPANY_LINKS.map((item) => (
                   <Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)}
                     className="flex items-center gap-3 px-4 py-2.5 rounded-2xl font-semibold text-[0.875rem] text-gray-700 hover:text-orange-600 hover:bg-orange-50 transition-all">
@@ -1145,8 +1145,8 @@ export function Navbar() {
             className="overflow-hidden bg-white border-t border-gray-100 shadow-lg"
           >
             <div className="container-wide mx-auto px-4 sm:px-6 lg:px-8 py-4">
-              <form onSubmit={handleSearch} className="flex items-center gap-3">
-                <div className="flex-1 flex items-center gap-3 px-4 py-3 rounded-2xl border-2 border-orange-200 bg-orange-50/40 focus-within:border-orange-400 transition-colors">
+              <form onSubmit={handleSearch} className="flex items-center gap-2 sm:gap-3">
+                <div className="min-w-0 flex-1 flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-3 rounded-2xl border-2 border-orange-200 bg-orange-50/40 focus-within:border-orange-400 transition-colors">
                   <Search className="w-4 h-4 text-orange-400 shrink-0" />
                   <input
                     ref={searchInputRef}
@@ -1154,16 +1154,16 @@ export function Navbar() {
                     placeholder="Search T-shirts, Hoodies, Caps, Mugs..."
                     value={searchQuery}
                     onChange={e => setSearchQuery(e.target.value)}
-                    className="flex-1 bg-transparent outline-none text-gray-800 font-medium text-sm placeholder:text-gray-400"
+                    className="min-w-0 flex-1 bg-transparent outline-none text-gray-800 font-medium text-sm placeholder:text-gray-400"
                     autoComplete="off"
                   />
-                  <kbd className="hidden sm:flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold text-gray-400 border border-gray-200 bg-white">
+                  <kbd className="hidden sm:flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold text-gray-400 border border-gray-200 bg-white">
                     ESC
                   </kbd>
                 </div>
                 <button
                   type="submit"
-                  className="px-6 py-3 rounded-2xl font-bold text-white text-sm transition-all hover:opacity-90"
+                  className="shrink-0 px-4 sm:px-6 py-3 rounded-2xl font-bold text-white text-sm transition-all hover:opacity-90"
                   style={{ background: 'linear-gradient(135deg, #E85D04, #FB8500)' }}
                 >
                   Search
@@ -1171,7 +1171,8 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={() => setSearchOpen(false)}
-                  className="btn-press w-10 h-10 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-all"
+                  aria-label="Close search"
+                  className="btn-press hidden w-10 h-10 shrink-0 min-[400px]:flex items-center justify-center rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-all"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -1181,7 +1182,7 @@ export function Navbar() {
                   <div className="mt-3 rounded-2xl border border-gray-100 bg-white shadow-sm overflow-hidden">
                     {matchedCategories.length > 0 && (
                       <div className="px-2 py-2">
-                        <div className="text-[10px] font-black uppercase tracking-widest text-gray-400 px-2 py-1">Categories</div>
+                        <div className="text-[11px] font-black uppercase tracking-widest text-gray-400 px-2 py-1">Categories</div>
                         <div className="flex flex-wrap gap-1.5 px-2">
                           {matchedCategories.map((cat) => (
                             <Link
@@ -1199,7 +1200,7 @@ export function Navbar() {
                     )}
                     {matchedProducts.length > 0 && (
                       <div className={cn("px-2 py-2", matchedCategories.length > 0 && "border-t border-gray-100")}>
-                        <div className="text-[10px] font-black uppercase tracking-widest text-gray-400 px-2 py-1">Products</div>
+                        <div className="text-[11px] font-black uppercase tracking-widest text-gray-400 px-2 py-1">Products</div>
                         {matchedProducts.map((p) => (
                           <Link
                             key={`mp-${p.id}`}
@@ -1237,10 +1238,10 @@ export function Navbar() {
                   {recentSearches.length > 0 && (
                     <div>
                       <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">Recent Searches</span>
+                        <span className="text-[11px] font-black uppercase tracking-widest text-gray-400">Recent Searches</span>
                         <button
                           onClick={clearRecentSearches}
-                          className="text-[10px] font-bold text-gray-400 hover:text-red-400 transition-colors"
+                          className="text-[11px] font-bold text-gray-400 hover:text-red-400 transition-colors"
                         >
                           Clear
                         </button>
@@ -1260,7 +1261,7 @@ export function Navbar() {
                     </div>
                   )}
                   <div>
-                    <div className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-1.5">Trending</div>
+                    <div className="text-[11px] font-black uppercase tracking-widest text-gray-400 mb-1.5">Trending</div>
                     <div className="flex flex-wrap gap-1.5">
                       {TRENDING_SEARCHES.map((term) => (
                         <button

@@ -1,3 +1,4 @@
+import { ContactEmail } from "@/components/ContactEmail";
 import { GeneralOnly, PageIntro } from "@/themes/PageIntro";
 import { joinNames, useAcceptedWallets } from "@/lib/paymentNames";
 import { Navbar } from "@/components/layout/Navbar";
@@ -107,7 +108,7 @@ export default function TermsOfService() {
               <h2 className="text-xl font-black text-gray-900 mb-3">10. Contact</h2>
               <p className="text-sm text-gray-600 leading-relaxed">
                 For any questions about these terms, please contact us at{" "}
-                <a href="mailto:hello@trynextshop.com" className="text-orange-600 font-bold hover:underline">hello@trynextshop.com</a>.
+                <ContactEmail />.
               </p>
             </section>
           </div>

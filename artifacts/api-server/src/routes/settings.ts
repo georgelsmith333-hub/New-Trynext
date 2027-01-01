@@ -6,6 +6,7 @@ import { logActivity, getAdminId } from "../lib/activityLog";
 import { testEmailConnection } from "../lib/email";
 import { isSiteThemeId, resolveSiteThemeId } from "../lib/siteThemes";
 import { redisCacheGet, redisCacheSet, redisCacheDel } from "../lib/redis";
+import { currentCustomerBadge } from "../lib/customerBadge";
 
 const router: IRouter = Router();
 
@@ -182,7 +183,7 @@ async function buildSettings(map: Record<string, string | null>) {
     trustBadge2Desc: map["trustBadge2Desc"] ?? "All 64 districts of Bangladesh",
     trustBadge3Title: map["trustBadge3Title"] ?? "Quality Guarantee",
     trustBadge3Desc: map["trustBadge3Desc"] ?? "Cotton tees, 320 & 340 GSM hoodies",
-    trustBadge4Title: map["trustBadge4Title"] ?? "5,000+ Happy Customers",
+    trustBadge4Title: currentCustomerBadge(map["trustBadge4Title"]),
     trustBadge4Desc: map["trustBadge4Desc"] ?? "98% satisfaction rate",
     sectionFeaturedEnabled: (map["sectionFeaturedEnabled"] ?? "true") !== "false",
     sectionCategoriesEnabled: (map["sectionCategoriesEnabled"] ?? "true") !== "false",
@@ -417,7 +418,7 @@ router.get("/admin/designer-settings", requireAdmin, async (req, res) => {
       trustBadge2Desc: s["trustBadge2Desc"] ?? "",
       trustBadge3Title: s["trustBadge3Title"] ?? "",
       trustBadge3Desc: s["trustBadge3Desc"] ?? "",
-      trustBadge4Title: s["trustBadge4Title"] ?? "",
+      trustBadge4Title: currentCustomerBadge(s["trustBadge4Title"] as string | null),
       trustBadge4Desc: s["trustBadge4Desc"] ?? "",
       trustBadge1Icon: s["trustBadge1Icon"] ?? "shield",
       trustBadge2Icon: s["trustBadge2Icon"] ?? "truck",

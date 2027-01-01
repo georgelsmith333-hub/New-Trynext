@@ -499,7 +499,7 @@ export default function TrackOrder() {
                                   >
                                     <Icon className="w-3 h-3 sm:w-4 sm:h-4" />
                                   </motion.div>
-                                  <span className={cn("text-[8px] sm:text-[10px] font-black text-center leading-tight sm:max-w-none w-full", isActive ? "text-gray-700" : "text-gray-300")}>
+                                  <span className={cn("text-[10.5px] tracking-tight sm:text-[11px] sm:tracking-normal font-black text-center leading-tight sm:max-w-none w-full", isActive ? "text-gray-700" : "text-gray-300")}>
                                     <span className="hidden sm:inline">{step.label}</span>
                                     <span className="sm:hidden">{shortLabels[step.label] ?? step.label}</span>
                                   </span>
@@ -543,7 +543,7 @@ export default function TrackOrder() {
                             href={displayOrder.trackingUrl as string}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="px-3 py-1.5 bg-blue-500 text-white text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-blue-600 transition-colors"
+                            className="px-3 py-1.5 bg-blue-500 text-white text-[11px] font-black uppercase tracking-widest rounded-lg hover:bg-blue-600 transition-colors"
                           >
                             Track Link
                           </a>
@@ -576,11 +576,11 @@ export default function TrackOrder() {
                                   <p className={cn("text-xs font-black", i === timeline.length - 1 ? "text-gray-900" : "text-gray-500")}>
                                     {step?.label || t.status.charAt(0).toUpperCase() + t.status.slice(1)}
                                   </p>
-                                  <span className="text-[10px] text-gray-400 font-medium">
+                                  <span className="text-[11px] text-gray-400 font-medium">
                                     {new Date(t.timestamp).toLocaleDateString('en-BD', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                                   </span>
                                 </div>
-                                <p className="text-[10px] text-gray-400 mt-0.5">{t.note}</p>
+                                <p className="text-[11px] text-gray-400 mt-0.5">{t.note}</p>
                               </div>
                             </div>
                           );
@@ -621,16 +621,16 @@ export default function TrackOrder() {
                     <p className="text-xs font-black uppercase tracking-widest text-gray-400 mb-3">Delivery Details</p>
                     <div className="grid grid-cols-2 gap-3">
                       <div className="p-3 rounded-xl" style={{ background: '#f9fafb', border: '1px solid #e5e7eb' }}>
-                        <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-1">Customer</p>
+                        <p className="text-[11px] font-black uppercase tracking-widest text-gray-400 mb-1">Customer</p>
                         <p className="font-bold text-sm text-gray-800">{String(displayOrder.customerName ?? '')}</p>
                       </div>
                       <div className="p-3 rounded-xl" style={{ background: '#f9fafb', border: '1px solid #e5e7eb' }}>
-                        <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-1">Payment</p>
+                        <p className="text-[11px] font-black uppercase tracking-widest text-gray-400 mb-1">Payment</p>
                         <p className="font-bold text-sm text-gray-800">{paymentMethodLabel[String(displayOrder.paymentMethod ?? '')] || String(displayOrder.paymentMethod ?? '')}</p>
                       </div>
                       {!!displayOrder.shippingDistrict && (
                         <div className="col-span-2 p-3 rounded-xl" style={{ background: '#f9fafb', border: '1px solid #e5e7eb' }}>
-                          <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-1">Shipping District</p>
+                          <p className="text-[11px] font-black uppercase tracking-widest text-gray-400 mb-1">Shipping District</p>
                           <p className="font-bold text-sm text-gray-800">{String(displayOrder.shippingDistrict)}</p>
                         </div>
                       )}
@@ -670,7 +670,7 @@ export default function TrackOrder() {
                                   <Gift className="w-6 h-6 text-white" />
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-widest text-white mb-1"
+                                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-black uppercase tracking-widest text-white mb-1"
                                     style={{ background: 'linear-gradient(135deg, #E85D04, #FB8500)' }}>
                                     <Gift className="w-2 h-2" /> Gift Hamper
                                   </span>
@@ -692,7 +692,7 @@ export default function TrackOrder() {
                                 ))}
                                 {hamper.giftMessage && (
                                   <div className="mt-2 p-2 rounded-lg bg-orange-50 border border-orange-100">
-                                    <p className="text-[10px] font-black uppercase tracking-widest text-orange-600">Gift Message</p>
+                                    <p className="text-[11px] font-black uppercase tracking-widest text-orange-600">Gift Message</p>
                                     <p className="text-xs text-gray-700 italic mt-0.5">"{hamper.giftMessage}"</p>
                                   </div>
                                 )}
@@ -756,7 +756,7 @@ export default function TrackOrder() {
                         <MessageSquare className="w-4 h-4 text-orange-500" />
                         Messages from Trynext
                         {orderMessages.length > 0 && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-orange-100 text-orange-600">
+                          <span className="px-2 py-0.5 rounded-full text-[11px] font-black bg-orange-100 text-orange-600">
                             {orderMessages.length}
                           </span>
                         )}
@@ -788,10 +788,10 @@ export default function TrackOrder() {
                                     }}
                                   >
                                     {isAdmin && (
-                                      <p className="text-[10px] font-bold mb-0.5 text-orange-600">{msg.sender_name || "Trynext Team"}</p>
+                                      <p className="text-[11px] font-bold mb-0.5 text-orange-600">{msg.sender_name || "Trynext Team"}</p>
                                     )}
                                     <p className="leading-snug">{msg.message}</p>
-                                    <p className="text-[10px] opacity-60 mt-0.5">
+                                    <p className="text-[11px] opacity-60 mt-0.5">
                                       {new Date(msg.created_at).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
                                     </p>
                                   </div>

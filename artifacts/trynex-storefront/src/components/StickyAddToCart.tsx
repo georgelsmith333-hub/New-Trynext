@@ -1,3 +1,4 @@
+import { useBottomBar } from "@/hooks/useBottomBar";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { ShoppingBag, Check, Minus, Plus } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
@@ -48,17 +49,7 @@ export function StickyAddToCart({
     };
   }, [triggerRef]);
 
-  useEffect(() => {
-    const isMobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
-    if (visible && isMobile && product.stock >= 1) {
-      document.documentElement.dataset.stickyAddVisible = '1';
-    } else {
-      delete document.documentElement.dataset.stickyAddVisible;
-    }
-    return () => {
-      delete document.documentElement.dataset.stickyAddVisible;
-    };
-  }, [visible, product.stock]);
+  const bar = useBottomBar<HTMLDivElement>(visible && product.stock >= 1);
 
   if (product.stock < 1) return null;
 
@@ -67,6 +58,7 @@ export function StickyAddToCart({
 
   return (
     <div
+      ref={bar}
       className="fixed left-0 right-0 z-30 md:hidden transition-transform duration-300"
       style={{
         background: "rgba(255,255,255,0.97)",

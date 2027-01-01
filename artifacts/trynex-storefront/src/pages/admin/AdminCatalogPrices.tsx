@@ -164,12 +164,12 @@ export default function AdminCatalogPrices() {
                 const dirty = slug in draft[section];
                 const number = (value: string) => (value === "" ? null : Math.max(0, Math.round(Number(value))));
                 return (
-                  <li key={slug} className={`grid items-center gap-3 p-3 sm:grid-cols-[4.5rem_minmax(0,1fr)_7rem_7rem_auto] sm:p-4 ${dirty ? "bg-[#fff9f4]" : ""} ${entry.hidden ? "opacity-60" : ""}`}>
-                    <button type="button" onClick={() => { uploadFor.current = slug; fileInput.current?.click(); }} disabled={uploading !== null} aria-label={`${entry.imageUrl ? "Change" : "Add"} photo of ${row.title}`} className="group relative grid h-16 w-[4.5rem] place-items-center overflow-hidden rounded-xl bg-[#f4f6f2]">
+                  <li key={slug} className={`grid items-center gap-3 p-3 sm:grid-cols-[4.5rem_7rem_7rem_minmax(0,1fr)] xl:grid-cols-[4.5rem_minmax(0,1fr)_7rem_7rem_auto] sm:p-4 ${dirty ? "bg-[#fff9f4]" : ""} ${entry.hidden ? "opacity-60" : ""}`}>
+                    <button type="button" onClick={() => { uploadFor.current = slug; fileInput.current?.click(); }} disabled={uploading !== null} aria-label={`${entry.imageUrl ? "Change" : "Add"} photo of ${row.title}`} className="group relative grid h-16 w-[4.5rem] sm:max-xl:row-span-2 place-items-center overflow-hidden rounded-xl bg-[#f4f6f2]">
                       {uploading === slug ? <Loader2 className="h-5 w-5 animate-spin text-[#e85d04]" /> : entry.imageUrl ? <img src={entry.imageUrl} alt="" className="h-full w-full object-cover" /> : row.art}
                       <span className="absolute bottom-0.5 right-0.5 grid h-6 w-6 place-items-center rounded-full bg-white text-[#e85d04] shadow"><Camera className="h-3.5 w-3.5" /></span>
                     </button>
-                    <div className="min-w-0"><p className="font-bold leading-snug">{row.title}{entry.custom && <span className="ml-2 rounded bg-[#edf5ff] px-1.5 py-0.5 text-[10px] font-black text-[#3972a8]">ADDED</span>}</p><p className="line-clamp-2 text-xs text-[#687468]">{row.sub}</p></div>
+                    <div className="min-w-0 sm:max-xl:col-span-3"><p className="font-bold leading-snug">{row.title}{entry.custom && <span className="ml-2 rounded bg-[#edf5ff] px-1.5 py-0.5 text-[10px] font-black text-[#3972a8]">ADDED</span>}</p><p className="line-clamp-2 text-xs text-[#687468]">{row.sub}</p></div>
                     <label className="text-[11px] font-bold text-[#687468]">Price ৳<input type="number" min={1} inputMode="numeric" value={entry.price ?? ""} placeholder={row.basePrice ? String(row.basePrice) : "Not set"} onChange={(event) => edit(slug, { price: number(event.target.value) })} className={INPUT} /></label>
                     <label className="text-[11px] font-bold text-[#687468]">Old price ৳<input type="number" min={1} inputMode="numeric" value={entry.oldPrice ?? ""} placeholder="None" onChange={(event) => edit(slug, { oldPrice: number(event.target.value) })} className={INPUT} /></label>
                     <div className="flex items-center gap-1.5 sm:pt-4">

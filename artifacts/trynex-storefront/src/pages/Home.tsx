@@ -1,3 +1,4 @@
+import { customerCount, lastOrderLabel, splitCount } from "@/lib/customer-proof";
 import { rise } from "@/lib/rise";
 import { WATER_BOTTLE_PHOTO_FRONT } from "@/lib/legacy-mockup-url";
 import { Link, useLocation } from "wouter";
@@ -87,9 +88,9 @@ const PROCESS = [
   { step: "03", title: "Fast Delivery", desc: "Packed with care, delivered express anywhere in Bangladesh in 3–5 days.", icon: Truck },
 ];
 
+const PRINT_SIDES = { value: "2", suffix: "", label: "T-Shirt Print Sides", icon: Layers, color: "#2563eb" };
 const BASE_STATS = [
   { value: "6", suffix: "", label: "Product Families", icon: Shirt, color: "var(--color-primary)" },
-  { value: "2", suffix: "", label: "T-Shirt Print Sides", icon: Layers, color: "#2563eb" },
   { value: "25", suffix: "%", label: "Advance at Checkout", icon: ShieldCheck, color: "#d97706" },
   { value: "64", suffix: "", label: "Districts Served", icon: Truck, color: "#16a34a" },
 ];
@@ -205,7 +206,7 @@ function CountdownTimer({ until }: { until: string }) {
     <div className="flex flex-col items-center gap-3 relative">
       <div className="flex items-center gap-2">
         <div className="h-px w-8 sm:w-12" style={{ background: 'linear-gradient(90deg, transparent, rgba(232,93,4,0.4))' }} />
-        <p className="text-gray-500 text-[10px] sm:text-xs font-bold uppercase tracking-[0.25em]">Offer ends in</p>
+        <p className="text-gray-500 text-[11px] sm:text-xs font-bold uppercase tracking-[0.25em]">Offer ends in</p>
         <div className="h-px w-8 sm:w-12" style={{ background: 'linear-gradient(90deg, rgba(232,93,4,0.4), transparent)' }} />
       </div>
       <div className="flex items-center gap-2 sm:gap-3">
@@ -220,7 +221,7 @@ function CountdownTimer({ until }: { until: string }) {
                 <FlipDigit value={pad(v)[0]} prevValue={pad(p)[0]} />
                 <FlipDigit value={pad(v)[1]} prevValue={pad(p)[1]} />
               </div>
-              <p className="text-[8px] sm:text-[10px] font-bold text-gray-400 mt-1.5 tracking-[0.2em] uppercase">{l}</p>
+              <p className="text-[11px] font-bold text-gray-400 mt-1.5 tracking-[0.2em] uppercase">{l}</p>
             </div>
             {i < 2 && (
               <div className="flex flex-col gap-1.5 sm:gap-2 mb-5">
@@ -236,41 +237,27 @@ function CountdownTimer({ until }: { until: string }) {
 }
 
 function AnimatedCounter({ target, suffix = "", duration = 2200 }: { target: string; suffix?: string; duration?: number }) {
-  const numTarget = parseFloat(target);
+  const { number, tail } = splitCount(target);
   const ref = useRef<HTMLSpanElement>(null);
-  const [display, setDisplay] = useState(0);
-  const startedRef = useRef(false);
-
-  const startCount = useCallback(() => {
-    if (startedRef.current) return;
-    startedRef.current = true;
-    const t0 = Date.now();
-    const tick = () => {
-      const elapsed = Date.now() - t0;
-      const progress = Math.min(elapsed / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 4);
-      setDisplay(Math.round(eased * numTarget));
-      if (progress < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  }, [numTarget, duration]);
+  const [progress, setProgress] = useState(0);
+  const seen = useInView(ref, { once: true, amount: 0.1 });
+  const still = usePrefersReducedMotion();
 
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight && rect.bottom > 0) {
-      startCount();
-      return;
-    }
-    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) startCount(); }, { threshold: 0.1 });
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, [startCount]);
+    if (!seen) return;
+    let frame = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const part = Math.min(1, Math.max(0, now - start) / duration);
+      setProgress(1 - Math.pow(1 - part, 4));
+      if (part < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [seen, duration]);
 
-  return <span ref={ref}>{display.toLocaleString()}{suffix}</span>;
+  return <span ref={ref}>{Math.round((still ? 1 : progress) * number).toLocaleString("en-US")}{tail}{suffix}</span>;
 }
-
 
 function SplitTextReveal({ text, className, delay = 0 }: { text: string; className?: string; delay?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -426,7 +413,6 @@ function HowItWorksConnector({ active }: { active: boolean }) {
 
 type PublicStats = {
   todayOrders: number;
-  totalOrders: number;
   minutesSinceLastOrder: number | null;
 } | null;
 
@@ -448,18 +434,10 @@ function usePublicStats(): PublicStats {
   return stats;
 }
 
-function LiveSocialProof({ stats, primaryColor = 'var(--color-primary)' }: { stats: PublicStats; primaryColor?: string }) {
-  if (!stats) return null;
-
-  const lastOrderLabel = stats.minutesSinceLastOrder === null
-    ? null
-    : stats.minutesSinceLastOrder < 2
-    ? "Last order just now"
-    : stats.minutesSinceLastOrder < 60
-    ? `Last order ${stats.minutesSinceLastOrder}m ago`
-    : stats.minutesSinceLastOrder < 1440
-    ? `Last order ${Math.floor(stats.minutesSinceLastOrder / 60)}h ago`
-    : "Last order today";
+function LiveSocialProof({ stats, customers, primaryColor = 'var(--color-primary)' }: { stats: PublicStats; customers: string | null; primaryColor?: string }) {
+  const lastOrder = lastOrderLabel(stats?.minutesSinceLastOrder ?? null);
+  const today = stats?.todayOrders ?? 0;
+  if (!customers && !lastOrder && !today) return null;
 
   return (
     <motion.div
@@ -468,7 +446,7 @@ function LiveSocialProof({ stats, primaryColor = 'var(--color-primary)' }: { sta
       transition={{ duration: 0.4 }}
       className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mt-3"
     >
-      {stats.todayOrders > 0 && (
+      {today > 0 && (
         <span className="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold"
           style={{ background: '#fff4ee', color: primaryColor, border: '1.5px solid #fdd5b4' }}>
           <motion.span
@@ -477,10 +455,10 @@ function LiveSocialProof({ stats, primaryColor = 'var(--color-primary)' }: { sta
             className="w-2 h-2 rounded-full inline-block"
             style={{ background: primaryColor }}
           />
-          {stats.todayOrders.toLocaleString()} orders placed today
+          {today.toLocaleString()} {today === 1 ? "order" : "orders"} placed today
         </span>
       )}
-      {stats.todayOrders === 0 && stats.totalOrders > 0 && (
+      {customers && (
         <span className="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold"
           style={{ background: '#fff4ee', color: primaryColor, border: '1.5px solid #fdd5b4' }}>
           <motion.span
@@ -489,10 +467,10 @@ function LiveSocialProof({ stats, primaryColor = 'var(--color-primary)' }: { sta
             className="w-2 h-2 rounded-full inline-block"
             style={{ background: primaryColor }}
           />
-          {stats.totalOrders.toLocaleString()} orders placed
+          {customers} happy customers
         </span>
       )}
-      {lastOrderLabel && (
+      {lastOrder && (
         <span className="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold"
           style={{ background: '#f0fdf4', color: '#16a34a', border: '1.5px solid #bbf7d0' }}>
           <motion.span
@@ -501,7 +479,7 @@ function LiveSocialProof({ stats, primaryColor = 'var(--color-primary)' }: { sta
             className="w-2 h-2 rounded-full inline-block"
             style={{ background: '#16a34a' }}
           />
-          {lastOrderLabel}
+          {lastOrder}
         </span>
       )}
     </motion.div>
@@ -552,6 +530,7 @@ export default function Home() {
   const howItWorksRef = useRef<HTMLDivElement>(null);
   const howItWorksInView = useInView(howItWorksRef, { once: true, margin: "-80px" });
   const settings = useSiteSettings();
+  const customers = customerCount(settings.trustBadge4Title);
   const wallets = useAcceptedWallets();
   const is3D = useSiteTheme() === "3d-dynamic";
 
@@ -717,7 +696,7 @@ export default function Home() {
             <div className="absolute -bottom-12 -left-12 w-56 h-56 rounded-full opacity-10" style={{ background: '#FFB703' }} />
             <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-6">
               <div className="text-white">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-white/15 backdrop-blur-sm">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-widest bg-white/15 backdrop-blur-sm">
                   <Sparkles className="w-3 h-3" /> Limited Time
                 </span>
                 <h2 className="font-display font-black text-2xl sm:text-3xl lg:text-4xl mt-3 leading-tight">
@@ -833,7 +812,7 @@ export default function Home() {
                 </span>
               </div>
             </div>
-            <LiveSocialProof stats={publicStats} primaryColor="var(--color-primary)" />
+            <LiveSocialProof stats={publicStats} customers={customers} primaryColor="var(--color-primary)" />
           </motion.div>
         </div>
       </section>
@@ -909,7 +888,7 @@ export default function Home() {
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-orange-500/15 to-transparent pointer-events-none" />
                           <div className="absolute top-3 right-3 pointer-events-none">
-                            <span className="bg-orange-500 text-white text-[9px] font-black px-2.5 py-1 rounded-full uppercase tracking-widest shadow-md">
+                            <span className="bg-orange-500 text-white text-[11px] font-black px-2.5 py-1 rounded-full uppercase tracking-widest shadow-md">
                               ✦ Studio
                             </span>
                           </div>
@@ -1219,7 +1198,7 @@ export default function Home() {
               >
                 <div className="text-2xl mb-2">{step.icon}</div>
                 <div className="text-xs font-black text-white mb-0.5">{step.label}</div>
-                <div className="text-[10px] text-gray-400">{step.desc}</div>
+                <div className="text-[11px] text-gray-400">{step.desc}</div>
               </motion.div>
             ))}
           </motion.div>)}
@@ -1234,7 +1213,7 @@ export default function Home() {
         "stats": () => settings.sectionStatsEnabled !== false && (<section className="py-12 bg-gray-50/50">
         <div className="container-wide mx-auto px-4 md:px-8 lg:px-16">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
-            {BASE_STATS.map((stat, i) => {
+            {[customers ? { value: customers, suffix: "", label: "Happy Customers", icon: Users, color: "#2563eb" } : PRINT_SIDES, ...BASE_STATS].map((stat, i) => {
               const liveValue = stat.value;
               return (
                 <motion.div

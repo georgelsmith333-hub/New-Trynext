@@ -311,7 +311,7 @@ function RelatedPostCard({ post }: { post: BlogPostData }) {
         <div className="p-4">
           <div className="flex items-center gap-2 flex-wrap">
             {post.category && (
-              <span className="text-[10px] font-black uppercase tracking-wider text-orange-500">{post.category}</span>
+              <span className="text-[11px] font-black uppercase tracking-wider text-orange-500">{post.category}</span>
             )}
             {post.trending && (
               <span className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-black text-red-600 bg-red-50 border border-red-100">

@@ -49,7 +49,7 @@ export function GradientEditor({ value, onChange }: Props) {
           <button
             key={t}
             onClick={() => onChange({ ...value, type: t })}
-            className={`flex-1 py-1.5 rounded-lg text-[10px] font-bold border capitalize ${
+            className={`flex-1 py-1.5 rounded-lg text-[11px] font-bold border capitalize ${
               value.type === t ? "bg-orange-50 border-orange-300 text-orange-600" : "bg-white border-gray-200 text-gray-600"
             }`}
           >
@@ -59,7 +59,7 @@ export function GradientEditor({ value, onChange }: Props) {
       </div>
       {value.type === "linear" && (
         <div className="flex items-center gap-2">
-          <label className="text-[10px] font-bold text-gray-500">Angle</label>
+          <label className="text-[11px] font-bold text-gray-500">Angle</label>
           <input
             type="range"
             min={0}
@@ -68,7 +68,7 @@ export function GradientEditor({ value, onChange }: Props) {
             onChange={(e) => onChange({ ...value, angle: parseInt(e.target.value, 10) })}
             className="flex-1"
           />
-          <span className="text-[10px] font-bold text-gray-600 w-8 text-right">{value.angle ?? 90}°</span>
+          <span className="text-[11px] font-bold text-gray-600 w-8 text-right">{value.angle ?? 90}°</span>
         </div>
       )}
       <div className="h-8 rounded-lg border border-gray-200" style={{ background: gradientCss }} />
@@ -91,7 +91,7 @@ export function GradientEditor({ value, onChange }: Props) {
               onChange={(e) => updateStop(idx, { offset: parseInt(e.target.value, 10) / 100 })}
               className="flex-1"
             />
-            <span className="text-[10px] font-bold text-gray-600 w-8">{Math.round(stop.offset * 100)}%</span>
+            <span className="text-[11px] font-bold text-gray-600 w-8">{Math.round(stop.offset * 100)}%</span>
             <button onClick={() => removeStop(idx)} disabled={value.stops.length <= 2} className="p-1 rounded hover:bg-red-50 text-red-500 disabled:opacity-30">
               <Trash2 className="w-3 h-3" />
             </button>
@@ -100,7 +100,7 @@ export function GradientEditor({ value, onChange }: Props) {
       </div>
       <button
         onClick={addStop}
-        className="w-full py-1.5 rounded-lg text-[10px] font-bold border border-gray-200 bg-white hover:bg-gray-50 flex items-center justify-center gap-1"
+        className="w-full py-1.5 rounded-lg text-[11px] font-bold border border-gray-200 bg-white hover:bg-gray-50 flex items-center justify-center gap-1"
       >
         <Plus className="w-3 h-3" /> Add color stop
       </button>

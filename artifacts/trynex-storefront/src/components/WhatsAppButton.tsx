@@ -40,12 +40,13 @@ export function WhatsAppButton() {
   };
 
   if (!whatsappNumber) return null;
-  if (pathname.startsWith("/design-studio")) return null;
+  // The studio has its own bar here, and the shop owner does not need to chat with the shop.
+  if (pathname.startsWith("/design-studio") || pathname.startsWith("/admin")) return null;
 
   return (
       <div
-        className="fixed left-4 z-[9998] flex flex-col items-start gap-2" data-floating-help
-        style={{ bottom: 'calc(1.5rem + var(--mobile-sticky-offset, 0px) + env(safe-area-inset-bottom, 0px))' }}
+        className="fixed left-4 z-[39] flex flex-col items-start gap-2" data-floating-help
+        style={{ bottom: 'calc(1.25rem + max(var(--mobile-sticky-offset, 0px), env(safe-area-inset-bottom, 0px)))' }}
       >
       <AnimatePresence>
         {expanded && (
@@ -98,10 +99,10 @@ export function WhatsAppButton() {
             initial={{ opacity: 0, x: -10, scale: 0.9 }}
             animate={{ opacity: 1, x: 0, scale: 1 }}
             exit={{ opacity: 0, x: -10, scale: 0.9 }}
-            className="relative hidden md:block px-3 py-2 rounded-xl bg-gray-900 text-white text-xs font-semibold shadow-lg whitespace-nowrap"
+            className="absolute bottom-2 left-full ml-3 hidden md:block px-3 py-2 rounded-xl bg-gray-900 text-white text-xs font-semibold shadow-lg whitespace-nowrap"
           >
             Need help? Chat with us!
-            <div className="absolute -bottom-1 left-5 w-2 h-2 bg-gray-900 rotate-45" />
+            <div className="absolute -left-1 top-1/2 -mt-1 w-2 h-2 bg-gray-900 rotate-45" />
           </motion.div>
         )}
       </AnimatePresence>

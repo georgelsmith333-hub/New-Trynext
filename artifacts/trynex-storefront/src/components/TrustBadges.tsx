@@ -34,13 +34,13 @@ export function TrustBadges() {
             </div>
             <div className="min-w-0">
               <p className="text-[11px] font-bold text-gray-800 leading-tight truncate">{label}</p>
-              <p className="text-[10px] text-gray-400 leading-tight truncate">{sub}</p>
+              <p className="text-[11px] text-gray-400 leading-tight truncate">{sub}</p>
             </div>
           </div>
         ))}
       </div>
       <div className="mt-2 flex items-center justify-center gap-2 flex-wrap">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">We accept:</span>
+        <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">We accept:</span>
         {wallets.map((name) => <span key={name} className="text-[11px] font-black px-2 py-0.5 rounded" style={WALLET_STYLE[name]}>{name}</span>)}
       </div>
     </div>

@@ -78,7 +78,7 @@ export class AppErrorBoundary extends Component<Props, State> {
               : "A temporary error occurred. You can go back to the home page or refresh the app."}
         </p>
         {!isChunkError && this.state.error && (
-          <p className="text-[10px] text-gray-400 font-mono bg-gray-100 rounded px-3 py-2 max-w-sm mb-4 text-left break-all">
+          <p className="text-[11px] text-gray-400 font-mono bg-gray-100 rounded px-3 py-2 max-w-sm mb-4 text-left break-all">
             {this.state.error.message}
           </p>
         )}

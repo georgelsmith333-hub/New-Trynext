@@ -65,12 +65,12 @@ const CartLine = memo(function CartLine({ item, onChangeQuantity, onRemove, onCl
         </Link>
         <div className="flex flex-wrap gap-1.5 mt-1">
           {item.size && (
-            <span className="text-[10px] px-1.5 py-0.5 rounded font-semibold bg-gray-200/60 text-gray-500">
+            <span className="text-[11px] px-1.5 py-0.5 rounded font-semibold bg-gray-200/60 text-gray-500">
               Size: {item.size}
             </span>
           )}
           {item.color && (
-            <span className="text-[10px] px-1.5 py-0.5 rounded font-semibold bg-gray-200/60 text-gray-500 capitalize">
+            <span className="text-[11px] px-1.5 py-0.5 rounded font-semibold bg-gray-200/60 text-gray-500 capitalize">
               Color: {item.color}
             </span>
           )}
@@ -78,13 +78,13 @@ const CartLine = memo(function CartLine({ item, onChangeQuantity, onRemove, onCl
         
         <div className="flex flex-wrap items-center gap-2 mt-2">
           {studioMeta && (
-            <span className="text-[10px] inline-flex items-center gap-1 px-1.5 py-0.5 rounded font-bold bg-orange-50 text-orange-600">
+            <span className="text-[11px] inline-flex items-center gap-1 px-1.5 py-0.5 rounded font-bold bg-orange-50 text-orange-600">
               <Sparkles className="w-2.5 h-2.5" />
               Custom
             </span>
           )}
           {studioMeta?.category === "mug" && studioMeta.mugMode && (
-            <span className="text-[10px] inline-flex items-center px-1.5 py-0.5 rounded font-bold bg-gray-100 text-gray-600">
+            <span className="text-[11px] inline-flex items-center px-1.5 py-0.5 rounded font-bold bg-gray-100 text-gray-600">
               Mug: {studioMeta.mugMode === "side1" ? "Side 1" : studioMeta.mugMode === "side2" ? "Side 2" : "Full wrap"}
             </span>
           )}
@@ -92,14 +92,14 @@ const CartLine = memo(function CartLine({ item, onChangeQuantity, onRemove, onCl
           {studioMeta?.sessionId && (
             <button
               onClick={handleReedit}
-              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-orange-50 text-orange-600 text-[10px] font-bold hover:bg-orange-100 transition-colors border border-orange-100"
+              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-orange-50 text-orange-600 text-[11px] font-bold hover:bg-orange-100 transition-colors border border-orange-100"
             >
               ✏️ Re-edit
             </button>
           )}
         </div>
 
-        <div className="flex items-center justify-between mt-2">
+        <div className="flex items-center justify-between gap-2 mt-2">
           <div className="flex flex-col gap-2">
             <div className="flex items-center rounded-lg border border-gray-200 overflow-hidden bg-white">
               <button
@@ -202,7 +202,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-            className="fixed top-0 right-0 w-full max-w-md bg-white shadow-2xl flex flex-col"
+            className="fixed top-0 right-0 w-full max-w-md bg-white shadow-2xl flex flex-col [@media(max-height:500px)]:overflow-y-auto"
             style={{ zIndex: 99991, height: '100dvh', maxHeight: '100dvh' }}
             role="dialog"
             aria-label="Shopping cart"
@@ -241,7 +241,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                     </span>
                   </div>
                   {!hasFreeShipping && (
-                    <span className="text-[10px] font-bold text-gray-400">{Math.round(shippingProgress)}%</span>
+                    <span className="text-[11px] font-bold text-gray-400">{Math.round(shippingProgress)}%</span>
                   )}
                 </div>
                 <div className="shipping-progress-track">
@@ -255,7 +255,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                 {hasFreeShipping && (
                   <div className="flex items-center gap-1 mt-1">
                     <Sparkles className="w-3 h-3 text-green-500" />
-                    <span className="text-[10px] font-bold text-green-600">Free shipping applied at checkout</span>
+                    <span className="text-[11px] font-bold text-green-600">Free shipping applied at checkout</span>
                   </div>
                 )}
               </div>
@@ -281,7 +281,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
               <>
                 {/* Cart items */}
                 <div
-                  className="flex-1 overflow-y-auto px-5 py-3 space-y-3 overscroll-contain"
+                  className="flex-1 overflow-y-auto px-5 py-3 space-y-3 overscroll-contain [@media(max-height:500px)]:flex-none [@media(max-height:500px)]:overflow-visible"
                   style={{ WebkitOverflowScrolling: 'touch' } as React.CSSProperties}
 
                 >
@@ -300,11 +300,11 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                 </div>
 
                 {/* Footer */}
-                <div className="border-t border-gray-100 px-5 py-4 space-y-3 shrink-0 pb-safe">
+                <div className="border-t border-gray-100 bg-white px-5 py-4 space-y-3 shrink-0 pb-safe [@media(max-height:500px)]:sticky [@media(max-height:500px)]:bottom-0 [@media(max-height:500px)]:mt-auto [@media(max-height:500px)]:py-2 [@media(max-height:500px)]:space-y-2">
                   {/* Hint about editing quantities */}
-                  <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-orange-50 border border-orange-100">
-                    <span className="text-[10px] font-bold text-orange-600">💡 Tip:</span>
-                    <span className="text-[10px] text-orange-700">Edit quantities above, then checkout</span>
+                  <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-orange-50 border border-orange-100 [@media(max-height:500px)]:hidden">
+                    <span className="text-[11px] font-bold text-orange-600">💡 Tip:</span>
+                    <span className="text-[11px] text-orange-700">Edit quantities above, then checkout</span>
                   </div>
                   {(() => {
                     const totalSavings = items.reduce((acc, item) => {
@@ -328,25 +328,26 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                   <div className="flex justify-between items-center">
                     <div>
                       <span className="text-sm text-gray-500">Subtotal</span>
-                      <p className="text-[10px] text-gray-400">Shipping calculated at checkout</p>
+                      <p className="text-[11px] text-gray-400">Shipping calculated at checkout</p>
                     </div>
                     <span className="text-xl font-black text-gray-900">{formatPrice(subtotal)}</span>
                   </div>
 
-                  <div className="flex items-center justify-center gap-4 py-1">
-                    <div className="flex items-center gap-1 text-[10px] text-gray-400 font-semibold">
+                  <div className="flex items-center justify-center gap-4 py-1 [@media(max-height:500px)]:hidden">
+                    <div className="flex items-center gap-1 text-[11px] text-gray-400 font-semibold">
                       <Lock className="w-3 h-3" /> Secure Checkout
                     </div>
                     <div className="w-px h-3 bg-gray-200" />
-                    <div className="flex items-center gap-1 text-[10px] text-gray-400 font-semibold">
-                      <Gift className="w-3 h-3" /> Free Returns
+                    <div className="flex items-center gap-1 text-[11px] text-gray-400 font-semibold">
+                      <Gift className="w-3 h-3" /> 7-Day Returns
                     </div>
                     <div className="w-px h-3 bg-gray-200" />
-                    <div className="flex items-center gap-1 text-[10px] text-gray-400 font-semibold">
+                    <div className="flex items-center gap-1 text-[11px] text-gray-400 font-semibold">
                       <Sparkles className="w-3 h-3" /> Premium Quality
                     </div>
                   </div>
 
+                  <div className="flex flex-col gap-3 [@media(max-height:500px)]:flex-row-reverse">
                   <button
                     onClick={handleCheckout}
                     className="w-full rounded-xl font-bold text-white text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-transform shimmer-btn"
@@ -354,7 +355,6 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                   >
                     Checkout Now <ArrowRight className="w-4 h-4" />
                   </button>
-
                   <button
                     onClick={handleViewCart}
                     className="w-full py-2.5 rounded-xl font-bold text-sm text-orange-600 hover:text-orange-700 hover:bg-orange-50 transition-colors text-center border border-orange-200"
@@ -362,6 +362,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                   >
                     View & Edit Full Cart
                   </button>
+                  </div>
                 </div>
               </>
             )}

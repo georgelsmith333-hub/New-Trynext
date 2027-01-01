@@ -222,7 +222,7 @@ export function ProductOffersSection({ fullPage = false }: { fullPage?: boolean 
                   {product.tag && (
                     <div className="absolute top-3 right-3 z-10">
                       <span
-                        className="px-2.5 py-1 rounded-full text-[10px] font-black text-white uppercase tracking-wide"
+                        className="px-2.5 py-1 rounded-full text-[11px] font-black text-white uppercase tracking-wide"
                         style={{ background: product.tagColor ?? "#E85D04" }}
                       >
                         {product.tag}
@@ -270,7 +270,7 @@ export function ProductOffersSection({ fullPage = false }: { fullPage?: boolean 
                           </span>
                           {savings > 0 && (
                             <span
-                              className="text-[10px] font-black px-2 py-0.5 rounded-full text-white"
+                              className="text-[11px] font-black px-2 py-0.5 rounded-full text-white"
                               style={{ background: "#16a34a" }}
                             >
                               Save ৳{savings.toLocaleString()}

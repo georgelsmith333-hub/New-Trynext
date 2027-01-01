@@ -5,6 +5,7 @@ import {
   ArrowRight, Pen, Flame, Zap, Truck, Layers, ShieldCheck, Sparkles,
 } from "lucide-react";
 import { useSiteSettings } from "@/context/SiteSettingsContext";
+import { customerCount } from "@/lib/customer-proof";
 import { HeroShowcase } from "./HeroShowcase";
 import { shouldRotatePhrases, toLocalPoint, toTilt } from "./heroMotion";
 
@@ -20,9 +21,9 @@ const DEFAULT_PHRASES: string[] = [
   "আপনার ডিজাইন.",
 ];
 
+const PRINT_SIDES = { value: "2", label: "T-Shirt Print Sides" };
 const HERO_STATS = [
   { value: "6", label: "Product Families" },
-  { value: "2", label: "T-Shirt Print Sides" },
   { value: "64", label: "Districts" },
   { value: "Custom", label: "Made for Your Idea" },
 ];
@@ -169,6 +170,7 @@ function usePhraseRotation(phrases: string[], enabled: boolean, holdMs = 2300) {
 
 export function TypewriterHero() {
   const settings = useSiteSettings();
+  const customers = customerCount(settings.trustBadge4Title);
   const reduced = usePrefersReducedMotion();
 
   const phrases = useMemo(() => {
@@ -303,7 +305,7 @@ export function TypewriterHero() {
               <Flame className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>Custom apparel made for your idea</span>
               <span
-                className="px-1.5 py-0.5 rounded-full text-[9px] text-white font-black tracking-wider shrink-0"
+                className="px-1.5 py-0.5 rounded-full text-[11px] text-white font-black tracking-wider shrink-0"
                 style={{ background: "var(--color-primary)" }}
               >
                 NEW
@@ -406,7 +408,7 @@ export function TypewriterHero() {
               className="storefront-motion-target inline-flex items-center justify-center gap-2 px-3 sm:px-8 py-3.5 sm:py-4 rounded-2xl font-bold text-gray-800 text-[0.95rem] sm:text-base bg-white/90 backdrop-blur-sm border-2 border-gray-200 hover:border-orange-300 hover:text-orange-600 hover:shadow-lg transition-all"
               data-testid="hero-cta-secondary"
             >
-              <Sparkles className="w-4 h-4" aria-hidden="true" />
+              <Sparkles className="w-4 h-4 shrink-0 max-[359px]:hidden" aria-hidden="true" />
               {settings.heroCTAText?.trim() || "Shop Best Sellers"}
             </Link>
           </motion.div>
@@ -446,20 +448,20 @@ export function TypewriterHero() {
             initial={reduced ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.45 }}
-            className="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-2 sm:gap-5 w-full max-w-[280px] sm:max-w-none"
+            className="mt-3 sm:mt-0 grid grid-cols-2 sm:grid-cols-[1.25fr_1fr_0.9fr_1.15fr] gap-x-3 gap-y-3 sm:gap-4 w-full max-w-[280px] sm:max-w-none"
           >
-            {HERO_STATS.map((s) => (
+            {[customers ? { value: customers, label: "Happy Customers" } : PRINT_SIDES, ...HERO_STATS].map((s) => (
               <div
                 key={s.label}
                 className="flex flex-col items-center md:items-start lg:px-5 lg:border-l lg:border-orange-200 first:lg:border-l-0 first:lg:pl-0 min-w-0"
               >
                 <span
-                  className="font-black text-base sm:text-2xl lg:text-3xl leading-none text-center md:text-left whitespace-nowrap"
+                  className="font-black text-lg sm:text-2xl md:text-xl lg:text-2xl xl:text-3xl leading-none text-center md:text-left whitespace-nowrap"
                   style={{ color: "var(--color-primary)" }}
                 >
                   {s.value}
                 </span>
-                <span className="text-[9px] sm:text-[11px] uppercase tracking-wide text-gray-500 font-semibold mt-1 text-center lg:text-left leading-tight">
+                <span className="text-[11px] uppercase tracking-wide text-gray-500 font-semibold mt-1 text-center md:text-left leading-tight">
                   {s.label}
                 </span>
               </div>

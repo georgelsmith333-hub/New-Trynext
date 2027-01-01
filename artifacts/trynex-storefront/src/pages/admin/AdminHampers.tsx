@@ -191,7 +191,7 @@ export default function AdminHampers() {
             <button
               type="button"
               onClick={() => setEditing({ ...empty })}
-              className="px-4 py-2.5 rounded-xl font-bold text-white text-sm flex items-center gap-2"
+              className="px-4 py-2.5 rounded-xl font-bold text-white text-sm flex items-center gap-2 whitespace-nowrap"
               style={{ background: "linear-gradient(135deg, #E85D04, #FB8500)" }}
             >
               <Plus className="w-4 h-4" /> New Hamper

@@ -135,7 +135,7 @@ export function ConnectWithUs() {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-2">
                       <p className="font-bold text-gray-900 text-sm md:text-base truncate">{c.label}</p>
-                      <span className="hidden md:inline text-[10px] font-bold uppercase tracking-wider text-gray-400 group-hover:text-orange-500 transition-colors">
+                      <span className="hidden md:inline text-[11px] font-bold uppercase tracking-wider text-gray-400 group-hover:text-orange-500 transition-colors">
                         {c.cta} →
                       </span>
                     </div>

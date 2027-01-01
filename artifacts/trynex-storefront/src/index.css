@@ -276,10 +276,10 @@
   }
   .hero-card, .hero-card-turn { border-radius: clamp(1rem, 2vw, 1.6rem); }
   .hero-card-face[data-side="printed"] { transform: rotateY(180deg); background: radial-gradient(120% 90% at 50% 20%, #fff 0%, var(--tint) 92%); }
-  .hero-card-badge { white-space: nowrap; position: absolute; left: 0.45rem; top: 0.45rem; z-index: 1; padding: 0.16rem 0.45rem; border-radius: 999px; color: #fff; font-size: 0.5625rem; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.35; }
+  .hero-card-badge { white-space: nowrap; position: absolute; left: 0.45rem; top: 0.45rem; z-index: 1; padding: 0.16rem 0.45rem; border-radius: 999px; color: #fff; font-size: 0.65625rem; font-weight: 900; letter-spacing: 0.01em; text-transform: uppercase; line-height: 1.35; }
   .hero-card-photo { flex: 1; min-height: 0; width: 100%; object-fit: contain; padding: 15% 7% 0; filter: drop-shadow(0 10px 10px rgba(70, 34, 10, 0.24)); user-select: none; }
   .hero-card-label { padding: 0.45rem 0.25rem 0.7rem; text-align: center; color: #1f2937; font-weight: 900; font-size: clamp(0.6875rem, 1.05vw, 0.875rem); line-height: 1.15; }
-  @media (min-width: 640px) { .hero-card-badge { left: 0.65rem; top: 0.65rem; font-size: 0.625rem; padding: 0.2rem 0.55rem; } }
+  @media (min-width: 640px) { .hero-card-badge { left: 0.65rem; top: 0.65rem; font-size: 0.6875rem; padding: 0.2rem 0.55rem; } }
   @media (hover: hover) and (pointer: fine) { .hero-card:hover { translate: 0 -6px; } }
 
   /* Products on a round table. */
@@ -847,18 +847,16 @@
   .scroll-snap-x::-webkit-scrollbar { display: none; }
   .scroll-snap-item { scroll-snap-align: start; }
 
-  /* Prevent iOS zoom on form inputs */
-  @media (max-width: 640px) {
-    input[type="text"],
-    input[type="email"],
-    input[type="tel"],
-    input[type="number"],
-    input[type="password"],
+  /* iPhones and iPads zoom into a field with text under 16px and stay zoomed. */
+  @media (max-width: 767px), (pointer: coarse) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
     select,
     textarea {
       font-size: 16px !important;
     }
+  }
 
+  @media (max-width: 640px) {
     .section-heading {
       font-size: clamp(1.75rem, 8vw, 2.5rem);
     }
@@ -1033,8 +1031,8 @@
    than its container. */
 .hero-phrase-slot { min-width: 13ch; }
 .hero-phrase { white-space: nowrap; }
-@media (max-width: 640px) {
-  /* Its own line on phones, so changing words never move the page. */
+@media (max-width: 767px) {
+  /* Its own line while the hero is centred, so changing words never move the page. */
   .hero-phrase-slot { min-width: 100%; }
   .hero-phrase { white-space: nowrap; }
 }
